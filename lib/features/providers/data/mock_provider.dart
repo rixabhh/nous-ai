@@ -51,8 +51,7 @@ class MockProvider implements AIProvider {
       final wantsTime = lastUser.contains('time') || lastUser.contains('date');
       final wantsCalc =
           lastUser.contains('calculate') || lastUser.contains('calc');
-      if (wantsTime &&
-          request.tools.any((t) => t.name == 'get_current_time')) {
+      if (wantsTime && request.tools.any((t) => t.name == 'get_current_time')) {
         yield const TextDeltaEvent('Let me check the current time.\n\n');
         await Future<void>.delayed(const Duration(milliseconds: 400));
         yield const ToolCallsEvent([
@@ -102,7 +101,7 @@ class MockProvider implements AIProvider {
   }
 
   static const _cannedReply = '''
-I'm the **PocketStrike demo provider** — running fully offline.
+I'm the **Nous demo provider** — running fully offline.
 
 Here's what I can render:
 
@@ -112,7 +111,7 @@ Here's what I can render:
 
 ```dart
 void main() {
-  print('Hello from PocketStrike!');
+  print('Hello from Nous!');
 }
 ```
 

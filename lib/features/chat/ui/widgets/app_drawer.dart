@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/app_logo.dart';
-import 'package:pocketstrike/features/agent/data/cron_task_store.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/gallery/application/gallery_controller.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
-import 'package:pocketstrike/features/mcp/ui/connect_mcp_sheet.dart';
+import 'package:nous/app/router.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/app_logo.dart';
+import 'package:nous/features/agent/data/cron_task_store.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
+import 'package:nous/features/gallery/application/gallery_controller.dart';
+import 'package:nous/features/providers/application/providers_controller.dart';
+import 'package:nous/features/mcp/ui/connect_mcp_sheet.dart';
 import 'conversation_list.dart';
 
 /// Sidebar: compact new chat pill, searchable grouped history,
@@ -101,21 +101,12 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                               ),
                             ],
                           ),
-                          child: Center(
-                            child: AppLogo(
-                              size: 20,
-                              color: tokens.accent,
-                              eyeColor: isDark ? Colors.black : Colors.white,
-                              showGlow: false,
-                            ),
-                          ),
+                          child: Center(child: AppLogo(size: 20)),
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          'PocketStrike',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          'Nous',
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
@@ -133,26 +124,34 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                             onTap: () {
                               HapticFeedback.lightImpact();
                               ref
-                                  .read(currentConversationIdProvider.notifier)
-                                  .state = null;
+                                      .read(
+                                        currentConversationIdProvider.notifier,
+                                      )
+                                      .state =
+                                  null;
                               context.go(AppRoutes.chat);
                               Navigator.of(context).maybePop();
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 5),
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                    color: tokens.accent
-                                        .withValues(alpha: 0.35),
-                                    width: 0.8),
+                                  color: tokens.accent.withValues(alpha: 0.35),
+                                  width: 0.8,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(AppIcons.plus,
-                                      size: 13, color: tokens.accent),
+                                  Icon(
+                                    AppIcons.plus,
+                                    size: 13,
+                                    color: tokens.accent,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     'New',
@@ -174,7 +173,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
                   // ---- Dedicated Reminders & Scheduled Tasks Bar (Above Search Chats) ----
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 3,
+                    ),
                     child: Material(
                       color: tokens.glassColor,
                       borderRadius: BorderRadius.circular(tokens.radiusSm),
@@ -185,19 +187,32 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                           context.push(AppRoutes.settingsTasks);
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(tokens.radiusSm),
-                            border: Border.all(color: tokens.glassBorder, width: 0.8),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
+                            border: Border.all(
+                              color: tokens.glassBorder,
+                              width: 0.8,
+                            ),
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.alarm_on, size: 16, color: tokens.accent),
+                              Icon(
+                                Icons.alarm_on,
+                                size: 16,
+                                color: tokens.accent,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'Tasks & Reminders',
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -209,13 +224,19 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                   final taskCount = tasks.length;
                                   return Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: tokens.accent.withValues(alpha: 0.15),
+                                      color: tokens.accent.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                          color: tokens.accent
-                                              .withValues(alpha: 0.4)),
+                                        color: tokens.accent.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                      ),
                                     ),
                                     child: Text(
                                       '$taskCount Tasks',
@@ -237,7 +258,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
                   // ---- Dedicated AI Image Gallery Bar (Below Tasks & Reminders) ----
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 3,
+                    ),
                     child: Material(
                       color: tokens.glassColor,
                       borderRadius: BorderRadius.circular(tokens.radiusSm),
@@ -248,19 +272,32 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                           context.push(AppRoutes.gallery);
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(tokens.radiusSm),
-                            border: Border.all(color: tokens.glassBorder, width: 0.8),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
+                            border: Border.all(
+                              color: tokens.glassBorder,
+                              width: 0.8,
+                            ),
                           ),
                           child: Row(
                             children: [
-                              Icon(AppIcons.image, size: 16, color: tokens.accent),
+                              Icon(
+                                AppIcons.image,
+                                size: 16,
+                                color: tokens.accent,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'AI Image Gallery',
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
                                         fontSize: 12.5,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -268,17 +305,25 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                               ),
                               Consumer(
                                 builder: (context, ref, _) {
-                                  final images = ref.watch(galleryImagesProvider);
+                                  final images = ref.watch(
+                                    galleryImagesProvider,
+                                  );
                                   final count = images.valueOrNull?.length ?? 0;
                                   return Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: tokens.accent.withValues(alpha: 0.15),
+                                      color: tokens.accent.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                          color: tokens.accent
-                                              .withValues(alpha: 0.4)),
+                                        color: tokens.accent.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                      ),
                                     ),
                                     child: Text(
                                       '$count Img',
@@ -306,32 +351,43 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       height: 34,
                       child: TextField(
                         onChanged: (v) => setState(() => _query = v),
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(fontSize: 12),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(fontSize: 12),
                         decoration: InputDecoration(
                           hintText: 'Search chats',
                           hintStyle: TextStyle(
-                              color: tokens.textSecondary, fontSize: 11.5),
-                          prefixIcon: Icon(AppIcons.search,
-                              size: 14, color: tokens.textSecondary),
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 6),
+                            color: tokens.textSecondary,
+                            fontSize: 11.5,
+                          ),
+                          prefixIcon: Icon(
+                            AppIcons.search,
+                            size: 14,
+                            color: tokens.textSecondary,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                          ),
                           isDense: true,
                           filled: true,
                           fillColor: tokens.glassColor,
                           border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(tokens.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
                             borderSide: BorderSide(
-                                color: tokens.glassBorder, width: 0.8),
+                              color: tokens.glassBorder,
+                              width: 0.8,
+                            ),
                           ),
                           enabledBorder: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(tokens.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
                             borderSide: BorderSide(
-                                color: tokens.glassBorder, width: 0.8),
+                              color: tokens.glassBorder,
+                              width: 0.8,
+                            ),
                           ),
                         ),
                       ),
@@ -366,7 +422,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                         ),
                       ),
                     ),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -377,11 +436,14 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                             const SizedBox(width: 6),
                             Text(
                               'MCP SERVERS',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 0.8,
-                                    color: Theme.of(context).colorScheme.onSurface,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
                                   ),
                             ),
                             const Spacer(),
@@ -409,29 +471,42 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                               child: SizedBox(
                                 height: 32,
                                 child: OutlinedButton.icon(
-                                  icon: Icon(AppIcons.cpu,
-                                      size: 13, color: tokens.accent),
+                                  icon: Icon(
+                                    AppIcons.cpu,
+                                    size: 13,
+                                    color: tokens.accent,
+                                  ),
                                   label: Text(
                                     activeAiName,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: tokens.glassColor,
-                                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
                                     side: BorderSide(
-                                        color: tokens.accent.withValues(alpha: 0.4),
-                                        width: 0.8),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(tokens.radiusSm),
+                                      color: tokens.accent.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      width: 0.8,
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        tokens.radiusSm,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
                                   ),
                                   onPressed: () {
                                     Navigator.of(context).maybePop();
@@ -447,26 +522,40 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                               child: SizedBox(
                                 height: 32,
                                 child: OutlinedButton.icon(
-                                  icon: Icon(AppIcons.plus, size: 13, color: tokens.accent),
+                                  icon: Icon(
+                                    AppIcons.plus,
+                                    size: 13,
+                                    color: tokens.accent,
+                                  ),
                                   label: Text(
                                     'Connect',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                     ),
                                   ),
                                   style: OutlinedButton.styleFrom(
                                     backgroundColor: tokens.glassColor,
-                                    foregroundColor: Theme.of(context).colorScheme.onSurface,
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
                                     side: BorderSide(
-                                        color: tokens.accent.withValues(alpha: 0.4),
-                                        width: 0.8),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(tokens.radiusSm),
+                                      color: tokens.accent.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      width: 0.8,
                                     ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        tokens.radiusSm,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                    ),
                                   ),
                                   onPressed: () {
                                     Navigator.of(context).maybePop();
@@ -477,13 +566,16 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                             ),
                             const SizedBox(width: 6),
 
-                             // 3. Settings Gear Icon Button
+                            // 3. Settings Gear Icon Button
                             Material(
                               color: tokens.glassColor,
-                              borderRadius: BorderRadius.circular(tokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                tokens.radiusSm,
+                              ),
                               child: InkWell(
-                                borderRadius:
-                                    BorderRadius.circular(tokens.radiusSm),
+                                borderRadius: BorderRadius.circular(
+                                  tokens.radiusSm,
+                                ),
                                 onTap: () {
                                   Navigator.of(context).maybePop();
                                   context.push(AppRoutes.settings);
@@ -492,13 +584,23 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                   width: 32,
                                   height: 32,
                                   decoration: BoxDecoration(
-                                    borderRadius:
-                                        BorderRadius.circular(tokens.radiusSm),
+                                    borderRadius: BorderRadius.circular(
+                                      tokens.radiusSm,
+                                    ),
                                     border: Border.all(
-                                        color: tokens.accent.withValues(alpha: 0.4), width: 0.8),
+                                      color: tokens.accent.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      width: 0.8,
+                                    ),
                                   ),
-                                  child: Icon(AppIcons.settings,
-                                      size: 15, color: Theme.of(context).colorScheme.onSurface),
+                                  child: Icon(
+                                    AppIcons.settings,
+                                    size: 15,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurface,
+                                  ),
                                 ),
                               ),
                             ),
@@ -512,26 +614,26 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             ),
           ),
 
-    // 2. Right Side Frosted Glass Blur Area ONLY (strictly clipped to right side)
-    Expanded(
-      child: ClipRect(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Navigator.of(context).pop();
-          },
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-            child: Container(
-              color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.28),
+          // 2. Right Side Frosted Glass Blur Area ONLY (strictly clipped to right side)
+          Expanded(
+            child: ClipRect(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  Navigator.of(context).pop();
+                },
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
+                  child: Container(
+                    color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.28),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
-    ),
-  ],
-),
-);
+    );
   }
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/core/db/app_database.dart' show Persona;
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
+import 'package:nous/core/db/app_database.dart' show Persona;
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
 
 class PersonaEditDialog extends ConsumerStatefulWidget {
   const PersonaEditDialog({super.key, this.persona});
@@ -50,7 +50,9 @@ class _PersonaEditDialogState extends ConsumerState<PersonaEditDialog> {
     final prompt = _promptController.text.trim();
     if (name.isEmpty || prompt.isEmpty) return;
 
-    await ref.read(personaActionsProvider).save(
+    await ref
+        .read(personaActionsProvider)
+        .save(
           id: widget.persona?.id,
           name: name,
           systemPrompt: prompt,

@@ -2,14 +2,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/models/chat_models.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
-import 'package:pocketstrike/features/providers/data/provider_registry.dart';
-import 'package:pocketstrike/features/providers/domain/provider_types.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/models/chat_models.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/providers/application/providers_controller.dart';
+import 'package:nous/features/providers/data/provider_registry.dart';
+import 'package:nous/features/providers/domain/provider_types.dart';
+import 'package:nous/core/db/app_database.dart';
 
 class ProviderEditScreen extends ConsumerStatefulWidget {
   const ProviderEditScreen({super.key, this.configId});
@@ -77,10 +77,12 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
     final apiKey = _keyController.text.trim();
 
     try {
-      final dio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 8),
-      ));
+      final dio = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 8),
+        ),
+      );
 
       List<String> models = [];
 
@@ -90,20 +92,21 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
         if (resp.data is Map<String, dynamic> && resp.data['models'] is List) {
           final list = resp.data['models'] as List;
           models = list
-              .map((m) =>
-                  m['name']?.toString().replaceFirst('models/', '') ?? '')
+              .map(
+                (m) => m['name']?.toString().replaceFirst('models/', '') ?? '',
+              )
               .where((s) => s.isNotEmpty)
               .toList();
         }
       } else if (_selectedType == ProviderType.anthropic) {
-        final url =
-            baseUrl.endsWith('/v1') ? '$baseUrl/models' : '$baseUrl/v1/models';
+        final url = baseUrl.endsWith('/v1')
+            ? '$baseUrl/models'
+            : '$baseUrl/v1/models';
         final resp = await dio.get(
           url,
-          options: Options(headers: {
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-          }),
+          options: Options(
+            headers: {'x-api-key': apiKey, 'anthropic-version': '2023-06-01'},
+          ),
         );
         if (resp.data is Map<String, dynamic> && resp.data['data'] is List) {
           final list = resp.data['data'] as List;
@@ -149,7 +152,8 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'Could not fetch remote models: ${e.toString().split("\n").first}'),
+              'Could not fetch remote models: ${e.toString().split("\n").first}',
+            ),
             backgroundColor: Colors.orangeAccent,
           ),
         );
@@ -173,8 +177,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
           ),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(16)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
             border: Border(top: BorderSide(color: tokens.glassBorder)),
           ),
           padding: const EdgeInsets.all(16),
@@ -203,8 +206,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                   itemCount: models.length,
                   itemBuilder: (context, index) {
                     final model = models[index];
-                    final isSelected =
-                        _modelController.text.trim() == model;
+                    final isSelected = _modelController.text.trim() == model;
                     return Container(
                       margin: const EdgeInsets.only(bottom: 6),
                       decoration: BoxDecoration(
@@ -230,8 +232,11 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                           ),
                         ),
                         trailing: isSelected
-                            ? Icon(AppIcons.checkCircle2,
-                                color: tokens.accent, size: 18)
+                            ? Icon(
+                                AppIcons.checkCircle2,
+                                color: tokens.accent,
+                                size: 18,
+                              )
                             : const Icon(AppIcons.chevronRight, size: 16),
                         onTap: () {
                           setState(() {
@@ -274,9 +279,12 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       );
 
       final provider = ProviderRegistry.build(
-          tempConfig, apiKey.isNotEmpty ? apiKey : null);
-      final error =
-          await ref.read(providerActionsProvider).testConnection(provider);
+        tempConfig,
+        apiKey.isNotEmpty ? apiKey : null,
+      );
+      final error = await ref
+          .read(providerActionsProvider)
+          .testConnection(provider);
 
       setState(() {
         _testSuccess = error == null;
@@ -297,7 +305,9 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
 
-    await ref.read(providerActionsProvider).saveProvider(
+    await ref
+        .read(providerActionsProvider)
+        .saveProvider(
           id: widget.configId,
           type: _selectedType,
           name: name,
@@ -340,10 +350,9 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
             ),
             items: ProviderType.values
                 .where((t) => t != ProviderType.mock)
-                .map((t) => DropdownMenuItem(
-                      value: t,
-                      child: Text(t.displayName),
-                    ))
+                .map(
+                  (t) => DropdownMenuItem(value: t, child: Text(t.displayName)),
+                )
                 .toList(),
             onChanged: (val) {
               if (val != null) {
@@ -444,7 +453,8 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: tokens.accent,
                     side: BorderSide(
-                        color: tokens.accent.withValues(alpha: 0.4)),
+                      color: tokens.accent.withValues(alpha: 0.4),
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(tokens.radiusSm),
                     ),
@@ -472,7 +482,8 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                     : Colors.redAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(tokens.radiusSm),
                 border: Border.all(
-                    color: _testSuccess ? tokens.accent : Colors.redAccent),
+                  color: _testSuccess ? tokens.accent : Colors.redAccent,
+                ),
               ),
               child: SelectableText(
                 _testResult!,
@@ -501,7 +512,8 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                     foregroundColor: tokens.accent,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     side: BorderSide(
-                        color: tokens.accent.withValues(alpha: 0.4)),
+                      color: tokens.accent.withValues(alpha: 0.4),
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(tokens.radiusSm),
                     ),

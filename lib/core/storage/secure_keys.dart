@@ -3,16 +3,18 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Keystore/Keychain-backed storage for API keys and bot tokens.
 ///
-/// Keys are stored as `apikey_<providerConfigId>`; Telegram token as
-/// `telegram_bot_token`. Nothing sensitive ever lands in SharedPreferences.
+/// All keys use the `nous_sec_` namespace. Nothing sensitive ever lands in
+/// SharedPreferences.
 class SecureKeyStore {
   SecureKeyStore()
-      // v11+ defaults: AES-GCM storage + RSA-OAEP key wrapping (API 23+).
-      : _storage = const FlutterSecureStorage(aOptions: AndroidOptions());
+    // v11+ defaults: AES-GCM storage + RSA-OAEP key wrapping (API 23+).
+    : _storage = const FlutterSecureStorage(aOptions: AndroidOptions());
 
   final FlutterSecureStorage _storage;
 
-  static String _providerKey(String configId) => 'apikey_$configId';
+  static const _prefix = 'nous_sec_';
+
+  static String _providerKey(String configId) => '${_prefix}provider_$configId';
 
   Future<String?> readProviderKey(String configId) =>
       _storage.read(key: _providerKey(configId));
@@ -23,7 +25,7 @@ class SecureKeyStore {
   Future<void> deleteProviderKey(String configId) =>
       _storage.delete(key: _providerKey(configId));
 
-  static const _telegramTokenKey = 'telegram_bot_token';
+  static const _telegramTokenKey = '${_prefix}telegram_bot_token';
 
   Future<String?> readTelegramToken() => _storage.read(key: _telegramTokenKey);
 
@@ -32,7 +34,8 @@ class SecureKeyStore {
 
   Future<void> deleteTelegramToken() => _storage.delete(key: _telegramTokenKey);
 
-  static String _mcpHeadersKey(String serverId) => 'mcp_headers_$serverId';
+  static String _mcpHeadersKey(String serverId) =>
+      '${_prefix}mcp_headers_$serverId';
 
   Future<String?> readMcpHeaders(String serverId) =>
       _storage.read(key: _mcpHeadersKey(serverId));
@@ -46,5 +49,6 @@ class SecureKeyStore {
   Future<void> wipeAll() => _storage.deleteAll();
 }
 
-final secureKeyStoreProvider =
-    Provider<SecureKeyStore>((ref) => SecureKeyStore());
+final secureKeyStoreProvider = Provider<SecureKeyStore>(
+  (ref) => SecureKeyStore(),
+);

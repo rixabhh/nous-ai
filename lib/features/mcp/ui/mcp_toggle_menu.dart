@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
+import 'package:nous/features/mcp/application/mcp_controller.dart';
 
 /// AppBar icon menu allowing the user to toggle which connected MCP
 /// servers supply tools to the current conversation.
@@ -43,9 +43,9 @@ class McpToggleMenu extends ConsumerWidget {
           child: Text(
             'ACTIVE MCP SERVERS',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+            ),
           ),
         ),
         for (final server in servers)

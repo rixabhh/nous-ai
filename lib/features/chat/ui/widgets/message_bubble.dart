@@ -3,16 +3,16 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/app_theme.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/db/app_database.dart' show Message;
-import 'package:pocketstrike/core/models/chat_models.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
-import 'package:pocketstrike/features/chat/ui/widgets/markdown_message.dart';
+import 'package:nous/app/theme/app_theme.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/db/app_database.dart' show Message;
+import 'package:nous/core/models/chat_models.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
+import 'package:nous/features/chat/ui/widgets/markdown_message.dart';
 
 /// Modern chat bubble with executive assistant responses, top 3-dot tool inspector,
-/// interactive tool badges, and tight user sizing (Hermes / OpenClaw style).
+/// interactive tool badges, and tight user sizing (compact agent-console style).
 class MessageBubble extends ConsumerWidget {
   const MessageBubble({
     super.key,
@@ -54,8 +54,9 @@ class MessageBubble extends ConsumerWidget {
     final liveTps = isStreaming
         ? ref.watch(chatControllerProvider.select((s) => s.tokensPerSecond))
         : null;
-    final cachedTps = ref.watch(chatControllerProvider
-        .select((s) => s.messageSpeeds[message.id]));
+    final cachedTps = ref.watch(
+      chatControllerProvider.select((s) => s.messageSpeeds[message.id]),
+    );
     final speed = liveTps ?? cachedTps;
 
     return Align(
@@ -93,8 +94,9 @@ class MessageBubble extends ConsumerWidget {
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment:
-              isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isUser
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             // Top Header for Assistant Message
             if (!isUser) ...[
@@ -116,8 +118,11 @@ class MessageBubble extends ConsumerWidget {
                             width: 0.6,
                           ),
                         ),
-                        child: Icon(AppIcons.sparkles,
-                            size: 11, color: tokens.accent),
+                        child: Icon(
+                          AppIcons.sparkles,
+                          size: 11,
+                          color: tokens.accent,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -141,7 +146,9 @@ class MessageBubble extends ConsumerWidget {
                             },
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 2),
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: tokens.accent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(12),
@@ -153,8 +160,11 @@ class MessageBubble extends ConsumerWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(AppIcons.wrench,
-                                      size: 10, color: tokens.accent),
+                                  Icon(
+                                    AppIcons.wrench,
+                                    size: 10,
+                                    color: tokens.accent,
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
                                     '${toolCalls.length} tool${toolCalls.length == 1 ? '' : 's'}',
@@ -165,8 +175,11 @@ class MessageBubble extends ConsumerWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 2),
-                                  Icon(Icons.keyboard_arrow_right_rounded,
-                                      size: 12, color: tokens.accent),
+                                  Icon(
+                                    Icons.keyboard_arrow_right_rounded,
+                                    size: 12,
+                                    color: tokens.accent,
+                                  ),
                                 ],
                               ),
                             ),
@@ -204,10 +217,10 @@ class MessageBubble extends ConsumerWidget {
               SelectableText(
                 message.content,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontSize: 14,
-                      height: 1.35,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurface,
+                  fontSize: 14,
+                  height: 1.35,
+                ),
               )
             else
               MarkdownMessage(
@@ -251,7 +264,8 @@ class MessageBubble extends ConsumerWidget {
                         tooltip: 'Copy',
                         onTap: () {
                           Clipboard.setData(
-                              ClipboardData(text: message.content));
+                            ClipboardData(text: message.content),
+                          );
                         },
                       ),
                       if (isLastAssistant && !isStreaming)
@@ -419,7 +433,10 @@ class _MessageTopMenu extends ConsumerWidget {
 }
 
 /// Opens the Executive Tool Inspector Modal Sheet
-void _showToolInspectorSheet(BuildContext context, List<ToolCallInfo> toolCalls) {
+void _showToolInspectorSheet(
+  BuildContext context,
+  List<ToolCallInfo> toolCalls,
+) {
   showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -428,7 +445,7 @@ void _showToolInspectorSheet(BuildContext context, List<ToolCallInfo> toolCalls)
   );
 }
 
-/// Executive Glass Bottom Sheet detailing all tool executions (Hermes / OpenClaw style)
+/// Executive Glass Bottom Sheet detailing all tool executions (compact agent-console style)
 class _ToolInspectorSheet extends StatelessWidget {
   const _ToolInspectorSheet({required this.toolCalls});
 
@@ -446,9 +463,7 @@ class _ToolInspectorSheet extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         border: Border(top: BorderSide(color: tokens.glassBorder)),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -554,9 +569,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                             size: 14,
                             color: isError
                                 ? Colors.redAccent
-                                : (isDark
-                                    ? Colors.tealAccent
-                                    : Colors.teal),
+                                : (isDark ? Colors.tealAccent : Colors.teal),
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -573,12 +586,13 @@ class _ToolInspectorSheet extends StatelessWidget {
                           ),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: (isError
-                                      ? Colors.redAccent
-                                      : tokens.accent)
-                                  .withValues(alpha: 0.12),
+                              color:
+                                  (isError ? Colors.redAccent : tokens.accent)
+                                      .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -615,7 +629,8 @@ class _ToolInspectorSheet extends StatelessWidget {
                               onTap: () {
                                 HapticFeedback.lightImpact();
                                 Clipboard.setData(
-                                    ClipboardData(text: tool.argumentsJson));
+                                  ClipboardData(text: tool.argumentsJson),
+                                );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('Parameters copied'),
@@ -645,7 +660,9 @@ class _ToolInspectorSheet extends StatelessWidget {
                             color: tokens.glassColor,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                                color: tokens.glassBorder, width: 0.6),
+                              color: tokens.glassBorder,
+                              width: 0.6,
+                            ),
                           ),
                           child: SelectableText(
                             tool.argumentsJson,
@@ -676,7 +693,8 @@ class _ToolInspectorSheet extends StatelessWidget {
                               onTap: () {
                                 HapticFeedback.lightImpact();
                                 Clipboard.setData(
-                                    ClipboardData(text: tool.result!));
+                                  ClipboardData(text: tool.result!),
+                                );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('Output copied'),
@@ -720,9 +738,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                                 fontSize: 11,
                                 color: isError
                                     ? Colors.redAccent
-                                    : Theme.of(context)
-                                        .colorScheme
-                                        .onSurface,
+                                    : Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -958,5 +974,3 @@ class _SpeedBadge extends StatelessWidget {
     );
   }
 }
-
-

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
 
 class MemorySettingsScreen extends ConsumerStatefulWidget {
   const MemorySettingsScreen({super.key});
@@ -56,11 +56,12 @@ class _MemorySettingsScreenState extends ConsumerState<MemorySettingsScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(AppIcons.brain,
-                        color: tokens.accent, size: 20),
+                    Icon(AppIcons.brain, color: tokens.accent, size: 20),
                     const SizedBox(width: 8),
-                    Text('Agent Memory & Recall',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Agent Memory & Recall',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -77,10 +78,10 @@ class _MemorySettingsScreenState extends ConsumerState<MemorySettingsScreen> {
           Text(
             'CONTEXT WINDOW TURNS ($_contextWindowSize messages)',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: tokens.textSecondary,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: tokens.textSecondary,
+            ),
           ),
           Slider(
             value: _contextWindowSize.toDouble(),
@@ -98,7 +99,8 @@ class _MemorySettingsScreenState extends ConsumerState<MemorySettingsScreen> {
           SwitchListTile(
             title: const Text('Enable Long-Term RAG Memory Store'),
             subtitle: const Text(
-                'Uses local indexing to recall relevant past facts across sessions'),
+              'Uses local indexing to recall relevant past facts across sessions',
+            ),
             value: _enableRAG,
             activeThumbColor: tokens.accent,
             onChanged: (val) {

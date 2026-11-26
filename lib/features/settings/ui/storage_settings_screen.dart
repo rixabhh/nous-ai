@@ -1,11 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/agent/domain/agent_tool.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/agent/domain/agent_tool.dart';
 
 class StorageSettingsScreen extends ConsumerStatefulWidget {
   const StorageSettingsScreen({super.key});
@@ -15,8 +15,7 @@ class StorageSettingsScreen extends ConsumerStatefulWidget {
       _StorageSettingsScreenState();
 }
 
-class _StorageSettingsScreenState
-    extends ConsumerState<StorageSettingsScreen> {
+class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
   final List<String> _allowedFolders = [];
   late ConfirmationPolicy _policy = ConfirmationPolicy.destructiveOnly;
 
@@ -82,16 +81,17 @@ class _StorageSettingsScreenState
               children: [
                 Row(
                   children: [
-                    Icon(AppIcons.shieldCheck,
-                        color: tokens.accent, size: 20),
+                    Icon(AppIcons.shieldCheck, color: tokens.accent, size: 20),
                     const SizedBox(width: 8),
-                    Text('Storage Access Framework (SAF)',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Storage Access Framework (SAF)',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'The PocketStrike agent can only read, write, or list files inside '
+                  'The Nous agent can only read, write, or list files inside '
                   'explicitly permitted root folders. Full device storage is never accessed.',
                   style: TextStyle(color: tokens.textSecondary),
                 ),
@@ -103,10 +103,10 @@ class _StorageSettingsScreenState
           Text(
             'CONFIRMATION SAFETY LEVEL',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: tokens.textSecondary,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: tokens.textSecondary,
+            ),
           ),
           const SizedBox(height: 8),
           for (final p in ConfirmationPolicy.values)
@@ -137,10 +137,10 @@ class _StorageSettingsScreenState
           Text(
             'ALLOWED ROOT FOLDERS (${_allowedFolders.length})',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: tokens.textSecondary,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: tokens.textSecondary,
+            ),
           ),
           const SizedBox(height: 8),
 
@@ -165,8 +165,7 @@ class _StorageSettingsScreenState
                   leading: Icon(AppIcons.folder, color: tokens.accent),
                   title: Text(folder, overflow: TextOverflow.ellipsis),
                   trailing: IconButton(
-                    icon: const Icon(AppIcons.trash2,
-                        color: Colors.redAccent),
+                    icon: const Icon(AppIcons.trash2, color: Colors.redAccent),
                     onPressed: () => _removeFolder(folder),
                   ),
                 ),

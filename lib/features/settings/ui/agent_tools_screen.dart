@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
 
 class AgentToolsScreen extends ConsumerStatefulWidget {
   const AgentToolsScreen({super.key});
@@ -47,7 +47,8 @@ class _AgentToolsScreenState extends ConsumerState<AgentToolsScreen> {
           _ToolSwitchTile(
             icon: AppIcons.folder,
             title: 'File System Agent Tools',
-            subtitle: 'list_files, read_file, write_file, create_folder, delete_file, search_files',
+            subtitle:
+                'list_files, read_file, write_file, create_folder, delete_file, search_files',
             value: _enableFilesystem,
             onChanged: (v) {
               setState(() => _enableFilesystem = v);

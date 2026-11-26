@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/app_theme.dart';
-import 'package:pocketstrike/features/gallery/application/gallery_controller.dart';
-import 'package:pocketstrike/features/gallery/data/gallery_item.dart';
-import 'package:pocketstrike/features/gallery/ui/gallery_screen.dart';
+import 'package:nous/app/theme/app_theme.dart';
+import 'package:nous/features/gallery/application/gallery_controller.dart';
+import 'package:nous/features/gallery/data/gallery_item.dart';
+import 'package:nous/features/gallery/ui/gallery_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,7 +41,9 @@ void main() {
   });
 
   group('GalleryScreen Widget Tests', () {
-    testWidgets('renders empty state when no images are present', (tester) async {
+    testWidgets('renders empty state when no images are present', (
+      tester,
+    ) async {
       final container = ProviderContainer(
         overrides: [
           galleryControllerProvider.overrideWith((ref) {

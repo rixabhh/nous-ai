@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/mcp/application/mcp_controller.dart';
 
 class McpMarketplacePreset {
   const McpMarketplacePreset({
@@ -31,7 +31,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'fastmcp_calc',
     name: 'FastMCP Cloud Calculator',
-    description: 'High-speed cloud arithmetic, random numbers, & math expression evaluator.',
+    description:
+        'High-speed cloud arithmetic, random numbers, & math expression evaluator.',
     url: 'https://bizarre-gold-antelope.fastmcp.app/mcp',
     transport: 'streamableHttp',
     icon: AppIcons.calculator,
@@ -41,7 +42,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'local_pc_suite',
     name: 'Local PC & Hardware Suite',
-    description: 'Control PC hardware, filesystem, battery, processes, and Gmail inbox via SSE.',
+    description:
+        'Control PC hardware, filesystem, battery, processes, and Gmail inbox via SSE.',
     url: 'http://10.84.104.59:8000/sse',
     transport: 'sse',
     icon: AppIcons.smartphone,
@@ -51,7 +53,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'brave_search',
     name: 'Brave Live Web Search',
-    description: 'Real-time global web search, site indexing, & location search API.',
+    description:
+        'Real-time global web search, site indexing, & location search API.',
     url: 'https://api.smithery.ai/mcp/v1/brave-search',
     transport: 'streamableHttp',
     icon: AppIcons.globe,
@@ -61,7 +64,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'fetch_scraper',
     name: 'Fetch Web Content Scraper',
-    description: 'Extract markdown, clean HTML text, and metadata from any public website URL.',
+    description:
+        'Extract markdown, clean HTML text, and metadata from any public website URL.',
     url: 'https://api.smithery.ai/mcp/v1/fetch',
     transport: 'streamableHttp',
     icon: AppIcons.download,
@@ -71,7 +75,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'weather_global',
     name: 'Global Weather Forecast',
-    description: 'Live weather, temperature, humidity, wind, and forecast data for any city.',
+    description:
+        'Live weather, temperature, humidity, wind, and forecast data for any city.',
     url: 'https://api.smithery.ai/mcp/v1/weather',
     transport: 'streamableHttp',
     icon: AppIcons.sparkles,
@@ -81,7 +86,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'hackernews',
     name: 'HackerNews Tech Digest',
-    description: 'Fetch top developer stories, tech news, comments, & trending discussions.',
+    description:
+        'Fetch top developer stories, tech news, comments, & trending discussions.',
     url: 'https://api.smithery.ai/mcp/v1/hackernews',
     transport: 'streamableHttp',
     icon: AppIcons.terminal,
@@ -91,7 +97,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'github_explorer',
     name: 'GitHub Code & Repos',
-    description: 'Read GitHub repositories, pull requests, code issues, commits, & source files.',
+    description:
+        'Read GitHub repositories, pull requests, code issues, commits, & source files.',
     url: 'https://api.smithery.ai/mcp/v1/github',
     transport: 'streamableHttp',
     icon: AppIcons.folder,
@@ -101,7 +108,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'puppeteer_browser',
     name: 'Puppeteer Web Automation',
-    description: 'Render dynamic JavaScript web pages, capture screenshots, & automate click flows.',
+    description:
+        'Render dynamic JavaScript web pages, capture screenshots, & automate click flows.',
     url: 'https://api.smithery.ai/mcp/v1/puppeteer',
     transport: 'streamableHttp',
     icon: AppIcons.globe,
@@ -111,7 +119,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'memory_graph',
     name: 'Memory & Knowledge Graph',
-    description: 'Persistent memory server to store user facts, context, entities & relationships.',
+    description:
+        'Persistent memory server to store user facts, context, entities & relationships.',
     url: 'http://localhost:8080/mcp',
     transport: 'streamableHttp',
     icon: AppIcons.brain,
@@ -121,7 +130,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'postgres_db',
     name: 'PostgreSQL Database MCP',
-    description: 'Query SQL tables, inspect schemas, and manage relational database records.',
+    description:
+        'Query SQL tables, inspect schemas, and manage relational database records.',
     url: 'https://api.smithery.ai/mcp/v1/postgres',
     transport: 'streamableHttp',
     icon: AppIcons.wrench,
@@ -131,7 +141,8 @@ const mcpMarketplacePresets = <McpMarketplacePreset>[
   McpMarketplacePreset(
     id: 'time_clock',
     name: 'Timezone & World Clock',
-    description: 'Timezone conversions, ISO timestamps, and international clock calculation.',
+    description:
+        'Timezone conversions, ISO timestamps, and international clock calculation.',
     url: 'https://api.smithery.ai/mcp/v1/time',
     transport: 'streamableHttp',
     icon: AppIcons.rotateCcw,
@@ -178,8 +189,8 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
     final filteredPresets = _selectedCategory == 'All'
         ? mcpMarketplacePresets
         : mcpMarketplacePresets
-            .where((p) => p.category == _selectedCategory)
-            .toList();
+              .where((p) => p.category == _selectedCategory)
+              .toList();
 
     return Container(
       constraints: BoxConstraints(
@@ -217,14 +228,10 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
             children: [
               Icon(AppIcons.sparkles, color: tokens.accent, size: 22),
               const SizedBox(width: 10),
-              Text(
-                'MCP Server Marketplace',
-                style: theme.textTheme.titleLarge,
-              ),
+              Text('MCP Server Marketplace', style: theme.textTheme.titleLarge),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: tokens.accent.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
@@ -243,8 +250,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
           const SizedBox(height: 6),
           Text(
             'Explore and connect Model Context Protocol (MCP) servers with 1 tap.',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: tokens.textSecondary),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: tokens.textSecondary,
+            ),
           ),
           const SizedBox(height: 14),
 
@@ -309,8 +317,11 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                           color: tokens.accent.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(preset.icon,
-                            color: tokens.accent, size: 20),
+                        child: Icon(
+                          preset.icon,
+                          color: tokens.accent,
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -330,7 +341,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                                 const SizedBox(width: 4),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: tokens.accent.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(4),
@@ -349,8 +362,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                             const SizedBox(height: 3),
                             Text(
                               preset.description,
-                              style: theme.textTheme.bodySmall
-                                  ?.copyWith(color: tokens.textSecondary),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: tokens.textSecondary,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -359,7 +373,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                               '${preset.transport == "sse" ? "SSE" : "Streamable HTTP"} • ${preset.url}',
                               style: TextStyle(
                                 fontSize: 10.5,
-                                color: tokens.textSecondary.withValues(alpha: 0.8),
+                                color: tokens.textSecondary.withValues(
+                                  alpha: 0.8,
+                                ),
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -370,7 +386,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                       isAdded
                           ? Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: Colors.green.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(16),
@@ -378,8 +396,11 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(AppIcons.checkCircle2,
-                                      size: 14, color: Colors.greenAccent),
+                                  Icon(
+                                    AppIcons.checkCircle2,
+                                    size: 14,
+                                    color: Colors.greenAccent,
+                                  ),
                                   SizedBox(width: 4),
                                   Text(
                                     'Added',
@@ -394,7 +415,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                             )
                           : FilledButton(
                               onPressed: () async {
-                                await ref.read(mcpActionsProvider).saveServer(
+                                await ref
+                                    .read(mcpActionsProvider)
+                                    .saveServer(
                                       name: preset.name,
                                       url: preset.url,
                                       transport: preset.transport,
@@ -402,7 +425,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Connected ${preset.name}!'),
+                                      content: Text(
+                                        'Connected ${preset.name}!',
+                                      ),
                                       duration: const Duration(seconds: 2),
                                     ),
                                   );
@@ -412,16 +437,19 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                                 backgroundColor: tokens.accent,
                                 foregroundColor: tokens.onAccent,
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 8),
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
                                 minimumSize: Size.zero,
-                                tapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
-                              child: const Text('Add',
-                                  style: TextStyle(fontSize: 12)),
+                              child: const Text(
+                                'Add',
+                                style: TextStyle(fontSize: 12),
+                              ),
                             ),
                     ],
                   ),

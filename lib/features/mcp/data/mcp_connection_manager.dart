@@ -38,13 +38,12 @@ class McpConnection {
     McpStatus? status,
     List<AgentTool>? tools,
     String? errorMessage,
-  }) =>
-      McpConnection(
-        server: server,
-        status: status ?? this.status,
-        tools: tools ?? this.tools,
-        errorMessage: errorMessage,
-      );
+  }) => McpConnection(
+    server: server,
+    status: status ?? this.status,
+    tools: tools ?? this.tools,
+    errorMessage: errorMessage,
+  );
 }
 
 /// Holds live [McpClient] connections for all configured servers and
@@ -69,15 +68,14 @@ class McpConnectionManager {
   final Map<String, McpClient> _clients = {};
   final Map<String, int> _retryCounts = {};
 
-  Map<String, McpConnection> get connections =>
-      Map.unmodifiable(_connections);
+  Map<String, McpConnection> get connections => Map.unmodifiable(_connections);
 
   List<AgentTool> toolsForServers(Set<String> serverIds) => [
-        for (final conn in _connections.values)
-          if (conn.status == McpStatus.connected &&
-              serverIds.contains(conn.server.id))
-            ...conn.tools,
-      ];
+    for (final conn in _connections.values)
+      if (conn.status == McpStatus.connected &&
+          serverIds.contains(conn.server.id))
+        ...conn.tools,
+  ];
 
   Transport _buildTransport(
     McpServer server, {
@@ -87,16 +85,16 @@ class McpConnectionManager {
     return switch (server.transport) {
       // ignore: deprecated_member_use — legacy SSE kept per brief for old servers
       'sse' => SseClientTransport(
-          uri,
-          // ignore: deprecated_member_use
-          opts: SseClientTransportOptions(headers: headers),
-        ),
+        uri,
+        // ignore: deprecated_member_use
+        opts: SseClientTransportOptions(headers: headers),
+      ),
       _ => StreamableHttpClientTransport(
-          uri,
-          opts: StreamableHttpClientTransportOptions(
-            requestInit: headers.isNotEmpty ? {'headers': headers} : null,
-          ),
+        uri,
+        opts: StreamableHttpClientTransportOptions(
+          requestInit: headers.isNotEmpty ? {'headers': headers} : null,
         ),
+      ),
     };
   }
 
@@ -152,11 +150,12 @@ class McpConnectionManager {
     _setConnecting(server);
 
     final client = McpClient(
-      const Implementation(name: 'PocketStrike', version: '1.0.0'),
+      const Implementation(name: 'Nous', version: '1.0.0'),
     );
 
     try {
-      final headers = await getHeaders?.call(server.id) ?? const <String, String>{};
+      final headers =
+          await getHeaders?.call(server.id) ?? const <String, String>{};
       await client
           .connect(_buildTransport(server, headers: headers))
           .timeout(const Duration(seconds: 20));
@@ -256,7 +255,7 @@ class McpConnectionManager {
       createdAt: DateTime.now(),
     );
     final client = McpClient(
-      const Implementation(name: 'PocketStrike', version: '1.0.0'),
+      const Implementation(name: 'Nous', version: '1.0.0'),
     );
     try {
       await client
@@ -293,15 +292,16 @@ class McpConnectionManager {
     if (retries > 3) return; // give up after 3 attempts
 
     final delay = Duration(seconds: 5 * retries);
-    unawaited(Future.delayed(delay, () async {
-      final conn = _connections[server.id];
-      if (conn == null || conn.status == McpStatus.connected) return;
-      if (!conn.server.enabled) return;
-      _connections[server.id] =
-          conn.copyWith(status: McpStatus.reconnecting);
-      onStatusChanged(_connections[server.id]!);
-      await connect(server);
-    }));
+    unawaited(
+      Future.delayed(delay, () async {
+        final conn = _connections[server.id];
+        if (conn == null || conn.status == McpStatus.connected) return;
+        if (!conn.server.enabled) return;
+        _connections[server.id] = conn.copyWith(status: McpStatus.reconnecting);
+        onStatusChanged(_connections[server.id]!);
+        await connect(server);
+      }),
+    );
   }
 
   Future<void> disposeAll() async {

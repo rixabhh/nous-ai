@@ -4,10 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pocketstrike/core/services/notification_service.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_engine.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_info.dart';
+import 'package:nous/core/services/notification_service.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/local_models/data/local_model_engine.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
 import 'package:uuid/uuid.dart';
 
 class LocalModelState {
@@ -68,183 +68,205 @@ class LocalModelState {
     bool clearLoadingModelId = false,
     bool clearDownloadingId = false,
     bool clearError = false,
-  }) =>
-      LocalModelState(
-        models: models ?? this.models,
-        activeModelId: clearActiveModel
-            ? null
-            : (activeModelId ?? this.activeModelId),
-        isLoadingModel: isLoadingModel ?? this.isLoadingModel,
-        loadingModelId: clearLoadingModelId
-            ? null
-            : (loadingModelId ?? this.loadingModelId),
-        downloadProgress: downloadProgress ?? this.downloadProgress,
-        downloadingModelId: clearDownloadingId
-            ? null
-            : (downloadingModelId ?? this.downloadingModelId),
-        downloadStatus: downloadStatus ?? this.downloadStatus,
-        totalDeviceRamGb: totalDeviceRamGb ?? this.totalDeviceRamGb,
-        errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
-      );
+  }) => LocalModelState(
+    models: models ?? this.models,
+    activeModelId: clearActiveModel
+        ? null
+        : (activeModelId ?? this.activeModelId),
+    isLoadingModel: isLoadingModel ?? this.isLoadingModel,
+    loadingModelId: clearLoadingModelId
+        ? null
+        : (loadingModelId ?? this.loadingModelId),
+    downloadProgress: downloadProgress ?? this.downloadProgress,
+    downloadingModelId: clearDownloadingId
+        ? null
+        : (downloadingModelId ?? this.downloadingModelId),
+    downloadStatus: downloadStatus ?? this.downloadStatus,
+    totalDeviceRamGb: totalDeviceRamGb ?? this.totalDeviceRamGb,
+    errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+  );
 }
 
 final localModelStoreProvider =
     NotifierProvider<LocalModelStoreNotifier, LocalModelState>(
-        LocalModelStoreNotifier.new);
+      LocalModelStoreNotifier.new,
+    );
 
 class LocalModelStoreNotifier extends Notifier<LocalModelState> {
-  static const _kLocalModelsKey = 'pocketstrike_local_models_json';
-  static const _kActiveLocalModelIdKey = 'pocketstrike_active_local_model_id';
+  static const _kLocalModelsKey = 'nous_local_models_json';
+  static const _kActiveLocalModelIdKey = 'nous_active_local_model_id';
   static const _uuid = Uuid();
   final Map<String, CancelToken> _cancelTokens = {};
 
   static List<LocalModelInfo> get defaultPresetModels => [
-        // ==================== 🔥 UNCENSORED & ABLITERATED SLMS ====================
-        LocalModelInfo(
-          id: 'preset_smollm2_135m_uncensored',
-          name: 'SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
-          filePath: '/storage/emulated/0/Download/SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
-          downloadUrl: 'https://huggingface.co/mradermacher/SmolLM2-135M-Instruct-heretic-GGUF/resolve/main/SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
-          fileSizeBytes: 105455104, // ~100 MB
-          type: LocalModelType.uncensoredGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 150,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: '🔥 Uncensored & abliterated 135M SLM (100MB). Complete freedom with near-zero RAM footprint.',
-          isDefault: true,
-          importedAt: DateTime.now(),
-        ),
+    // ==================== 🔥 UNCENSORED & ABLITERATED SLMS ====================
+    LocalModelInfo(
+      id: 'preset_smollm2_135m_uncensored',
+      name: 'SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
+      filePath:
+          '/storage/emulated/0/Download/SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
+      downloadUrl:
+          'https://huggingface.co/mradermacher/SmolLM2-135M-Instruct-heretic-GGUF/resolve/main/SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
+      fileSizeBytes: 105455104, // ~100 MB
+      type: LocalModelType.uncensoredGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 150,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          '🔥 Uncensored & abliterated 135M SLM (100MB). Complete freedom with near-zero RAM footprint.',
+      isDefault: true,
+      importedAt: DateTime.now(),
+    ),
 
-        LocalModelInfo(
-          id: 'preset_smollm2_360m_uncensored',
-          name: 'SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
-          filePath: '/storage/emulated/0/Download/SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
-          downloadUrl: 'https://huggingface.co/mradermacher/SmolLM2-360M-Instruct-Heretic-GGUF/resolve/main/SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
-          fileSizeBytes: 270591936, // ~258 MB
-          type: LocalModelType.uncensoredGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 350,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: '🔥 Uncensored 360M parameter powerhouse. Higher reasoning without guardrail refusals.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
+    LocalModelInfo(
+      id: 'preset_smollm2_360m_uncensored',
+      name: 'SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
+      filePath:
+          '/storage/emulated/0/Download/SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
+      downloadUrl:
+          'https://huggingface.co/mradermacher/SmolLM2-360M-Instruct-Heretic-GGUF/resolve/main/SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
+      fileSizeBytes: 270591936, // ~258 MB
+      type: LocalModelType.uncensoredGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 350,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          '🔥 Uncensored 360M parameter powerhouse. Higher reasoning without guardrail refusals.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
 
-        LocalModelInfo(
-          id: 'preset_llama_1b_uncensored',
-          name: 'abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
-          filePath: '/storage/emulated/0/Download/abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
-          downloadUrl: 'https://huggingface.co/ElectricLMA/Abliterated-Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/main/abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
-          fileSizeBytes: 807690720, // ~770 MB
-          type: LocalModelType.uncensoredGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 950,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: '🔥 Abliterated Meta Llama 3.2 1B. Fully uncensored instruction-following and creative tasks.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
+    LocalModelInfo(
+      id: 'preset_llama_1b_uncensored',
+      name: 'abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
+      filePath:
+          '/storage/emulated/0/Download/abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
+      downloadUrl:
+          'https://huggingface.co/ElectricLMA/Abliterated-Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/main/abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
+      fileSizeBytes: 807690720, // ~770 MB
+      type: LocalModelType.uncensoredGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 950,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          '🔥 Abliterated Meta Llama 3.2 1B. Fully uncensored instruction-following and creative tasks.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
 
-        // ==================== 💬 STANDARD CHAT & REASONING SLMS ====================
-        LocalModelInfo(
-          id: 'preset_qwen25_05b',
-          name: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
-          filePath: '/storage/emulated/0/Download/qwen2.5-0.5b-instruct-q4_k_m.gguf',
-          downloadUrl: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
-          fileSizeBytes: 491400032, // ~468 MB
-          type: LocalModelType.chatGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 450,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: 'Compact 0.5B model with exceptional reasoning & multilingual abilities.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
+    // ==================== 💬 STANDARD CHAT & REASONING SLMS ====================
+    LocalModelInfo(
+      id: 'preset_qwen25_05b',
+      name: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
+      filePath:
+          '/storage/emulated/0/Download/qwen2.5-0.5b-instruct-q4_k_m.gguf',
+      downloadUrl:
+          'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
+      fileSizeBytes: 491400032, // ~468 MB
+      type: LocalModelType.chatGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 450,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          'Compact 0.5B model with exceptional reasoning & multilingual abilities.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
 
-        LocalModelInfo(
-          id: 'preset_llama_32_1b',
-          name: 'Llama-3.2-1B-Instruct-Q4_K_M.gguf',
-          filePath: '/storage/emulated/0/Download/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
-          downloadUrl: 'https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
-          fileSizeBytes: 807694464, // ~770 MB
-          type: LocalModelType.chatGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 950,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: 'Official Meta 1B model. High quality reasoning, coding, and formatting.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
+    LocalModelInfo(
+      id: 'preset_llama_32_1b',
+      name: 'Llama-3.2-1B-Instruct-Q4_K_M.gguf',
+      filePath:
+          '/storage/emulated/0/Download/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
+      downloadUrl:
+          'https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
+      fileSizeBytes: 807694464, // ~770 MB
+      type: LocalModelType.chatGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 950,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          'Official Meta 1B model. High quality reasoning, coding, and formatting.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
 
-        LocalModelInfo(
-          id: 'preset_deepseek_r1',
-          name: 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-          filePath: '/storage/emulated/0/Download/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-          downloadUrl: 'https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-          fileSizeBytes: 1117320800, // ~1.06 GB
-          type: LocalModelType.chatGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 1420,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: 'Open reasoning model distilled with deep chain-of-thought logic.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
+    LocalModelInfo(
+      id: 'preset_deepseek_r1',
+      name: 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
+      filePath:
+          '/storage/emulated/0/Download/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
+      downloadUrl:
+          'https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
+      fileSizeBytes: 1117320800, // ~1.06 GB
+      type: LocalModelType.chatGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 1420,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          'Open reasoning model distilled with deep chain-of-thought logic.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
 
-        LocalModelInfo(
-          id: 'preset_llama_32',
-          name: 'Llama-3.2-3B-Instruct-Q4_K_M.gguf',
-          filePath: '/storage/emulated/0/Download/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
-          downloadUrl: 'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
-          fileSizeBytes: 2013265920, // ~1.9 GB
-          type: LocalModelType.chatGguf,
-          quantization: 'Q4_K_M',
-          isLoadedInRam: false,
-          ramUsageMb: 2350,
-          contextSize: 2048,
-          threads: 4,
-          gpuLayers: 0,
-          description: 'Full 3B powerhouse for advanced reasoning, creative prose, and tool execution.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
+    LocalModelInfo(
+      id: 'preset_llama_32',
+      name: 'Llama-3.2-3B-Instruct-Q4_K_M.gguf',
+      filePath:
+          '/storage/emulated/0/Download/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
+      downloadUrl:
+          'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
+      fileSizeBytes: 2013265920, // ~1.9 GB
+      type: LocalModelType.chatGguf,
+      quantization: 'Q4_K_M',
+      isLoadedInRam: false,
+      ramUsageMb: 2350,
+      contextSize: 2048,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          'Full 3B powerhouse for advanced reasoning, creative prose, and tool execution.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
 
-        // ==================== 🎨 IMAGE GENERATION MODEL ====================
-        LocalModelInfo(
-          id: 'preset_sd_turbo',
-          name: 'SD-Turbo-Image-Gen.gguf',
-          filePath: '/storage/emulated/0/Download/SD-Turbo-Image-Gen.gguf',
-          fileSizeBytes: 1717986918,
-          type: LocalModelType.imageModel,
-          quantization: 'FP16',
-          isLoadedInRam: false,
-          ramUsageMb: 1800,
-          contextSize: 512,
-          threads: 4,
-          gpuLayers: 0,
-          description: 'Neural image generator for on-device and local procedural image synthesis.',
-          isDefault: false,
-          importedAt: DateTime.now(),
-        ),
-      ];
+    // ==================== 🎨 IMAGE GENERATION MODEL ====================
+    LocalModelInfo(
+      id: 'preset_sd_turbo',
+      name: 'SD-Turbo-Image-Gen.gguf',
+      filePath: '/storage/emulated/0/Download/SD-Turbo-Image-Gen.gguf',
+      fileSizeBytes: 1717986918,
+      type: LocalModelType.imageModel,
+      quantization: 'FP16',
+      isLoadedInRam: false,
+      ramUsageMb: 1800,
+      contextSize: 512,
+      threads: 4,
+      gpuLayers: 0,
+      description:
+          'Neural image generator for on-device and local procedural image synthesis.',
+      isDefault: false,
+      importedAt: DateTime.now(),
+    ),
+  ];
 
   @override
   LocalModelState build() {
@@ -257,7 +279,9 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       try {
         final list = jsonDecode(rawJson) as List;
         models = list
-            .map((item) => LocalModelInfo.fromJson(item as Map<String, dynamic>))
+            .map(
+              (item) => LocalModelInfo.fromJson(item as Map<String, dynamic>),
+            )
             .toList();
       } catch (_) {}
     }
@@ -292,7 +316,8 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
 
     return LocalModelState(
       models: models,
-      activeModelId: activeId ??
+      activeModelId:
+          activeId ??
           models.where((m) => m.isLoadedInRam).firstOrNull?.id ??
           models.where((m) => m.isDownloaded).firstOrNull?.id ??
           models.firstOrNull?.id,
@@ -309,9 +334,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
   /// Imports a local GGUF / image model file from storage.
   Future<LocalModelInfo?> importModelFromFile() async {
     try {
-      final files = await FilePicker.pickFiles(
-        type: FileType.any,
-      );
+      final files = await FilePicker.pickFiles(type: FileType.any);
 
       if (files.isEmpty) return null;
       final file = files.first;
@@ -326,7 +349,8 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
 
       // Detect model type & quantization
       final lowerName = name.toLowerCase();
-      final isImage = lowerName.endsWith('.safetensors') ||
+      final isImage =
+          lowerName.endsWith('.safetensors') ||
           lowerName.endsWith('.ckpt') ||
           lowerName.endsWith('.pt') ||
           lowerName.endsWith('.bin') ||
@@ -339,7 +363,9 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
           lowerName.contains('checkpoint') ||
           lowerName.contains('lora') ||
           lowerName.contains('image');
-      final type = isImage ? LocalModelType.imageModel : LocalModelType.chatGguf;
+      final type = isImage
+          ? LocalModelType.imageModel
+          : LocalModelType.chatGguf;
 
       var quant = 'Q4_K_M';
       final nameUpper = name.toUpperCase();
@@ -417,7 +443,8 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         downloadDir.createSync(recursive: true);
       }
       final probe = File(
-          '/storage/emulated/0/Download/.probe_${DateTime.now().millisecondsSinceEpoch}');
+        '/storage/emulated/0/Download/.probe_${DateTime.now().millisecondsSinceEpoch}',
+      );
       probe.writeAsStringSync('test');
       probe.deleteSync();
       canWriteExternal = true;
@@ -474,7 +501,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
             lastNotifUpdate = now;
             notifService.showDownloadProgress(
               id: notifId,
-              title: 'PocketStrike: Downloading ${model.name}',
+              title: 'Nous: Downloading ${model.name}',
               body: statusStr,
               progress: (progress * 100).toInt(),
               maxProgress: 100,
@@ -574,7 +601,8 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
 
     try {
       final effectivePath = targetModel.effectiveFilePath;
-      final isImageFile = targetModel.type == LocalModelType.imageModel ||
+      final isImageFile =
+          targetModel.type == LocalModelType.imageModel ||
           effectivePath.toLowerCase().endsWith('.safetensors') ||
           effectivePath.toLowerCase().endsWith('.ckpt') ||
           effectivePath.toLowerCase().endsWith('.pt') ||
@@ -620,7 +648,9 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
             final f = File(effectivePath);
             if (f.existsSync()) realSize = f.lengthSync();
           } catch (_) {}
-          final ramUsage = realSize > 0 ? (realSize / (1024 * 1024) * 1.15) : m.ramUsageMb;
+          final ramUsage = realSize > 0
+              ? (realSize / (1024 * 1024) * 1.15)
+              : m.ramUsageMb;
           return m.copyWith(
             filePath: effectivePath,
             type: isImageFile ? LocalModelType.imageModel : m.type,

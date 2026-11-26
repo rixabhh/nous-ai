@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/app/theme/theme_controller.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/theme_controller.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
 
 /// Screen allowing the user to select Dark, Light, or System mode.
 class AppearanceSettingsScreen extends ConsumerWidget {
@@ -26,10 +26,10 @@ class AppearanceSettingsScreen extends ConsumerWidget {
           Text(
             'THEME MODE',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: tokens.textSecondary,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: tokens.textSecondary,
+            ),
           ),
           const SizedBox(height: 8),
           _ThemeTile(
@@ -37,27 +37,24 @@ class AppearanceSettingsScreen extends ConsumerWidget {
             subtitle: 'Pure OLED black (#000000), crisp white glass & accents',
             icon: AppIcons.moon,
             selected: mode == ThemeMode.dark,
-            onTap: () => ref
-                .read(themeModeProvider.notifier)
-                .setMode(ThemeMode.dark),
+            onTap: () =>
+                ref.read(themeModeProvider.notifier).setMode(ThemeMode.dark),
           ),
           _ThemeTile(
             title: 'Light Mode',
             subtitle: 'Soft white base (#FAFAFC), vibrant blue accent',
             icon: AppIcons.sun,
             selected: mode == ThemeMode.light,
-            onTap: () => ref
-                .read(themeModeProvider.notifier)
-                .setMode(ThemeMode.light),
+            onTap: () =>
+                ref.read(themeModeProvider.notifier).setMode(ThemeMode.light),
           ),
           _ThemeTile(
             title: 'System Default',
             subtitle: 'Follow your device system theme settings',
             icon: AppIcons.smartphone,
             selected: mode == ThemeMode.system,
-            onTap: () => ref
-                .read(themeModeProvider.notifier)
-                .setMode(ThemeMode.system),
+            onTap: () =>
+                ref.read(themeModeProvider.notifier).setMode(ThemeMode.system),
           ),
         ],
       ),
@@ -99,9 +96,15 @@ class _ThemeTile extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(tokens.radiusSm),
         child: ListTile(
-          leading: Icon(icon, color: selected ? tokens.accent : tokens.textSecondary),
+          leading: Icon(
+            icon,
+            color: selected ? tokens.accent : tokens.textSecondary,
+          ),
           title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          subtitle: Text(subtitle, style: TextStyle(color: tokens.textSecondary)),
+          subtitle: Text(
+            subtitle,
+            style: TextStyle(color: tokens.textSecondary),
+          ),
           trailing: selected
               ? Icon(AppIcons.checkCircle2, color: tokens.accent)
               : null,

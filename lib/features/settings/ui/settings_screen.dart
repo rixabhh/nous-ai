@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/app/theme/theme_controller.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/settings/ui/personas_sheet.dart';
+import 'package:nous/app/router.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/theme_controller.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/settings/ui/personas_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Main settings menu grouping all app configurations into sleek glass tiles.
@@ -26,9 +26,9 @@ class SettingsScreen extends ConsumerWidget {
           mode: LaunchMode.platformDefault,
         );
         if (!fallbackLaunched && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not open $urlString')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Could not open $urlString')));
         }
       }
     } catch (e) {
@@ -36,9 +36,9 @@ class SettingsScreen extends ConsumerWidget {
         await launchUrl(uri);
       } catch (err) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error opening link: $err')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error opening link: $err')));
         }
       }
     }
@@ -51,9 +51,9 @@ class SettingsScreen extends ConsumerWidget {
         title: Text(
           'Settings',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       body: ListView(
@@ -80,9 +80,9 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _SettingsTile(
             icon: AppIcons.sparkles,
-            title: 'Hermes Self-Evolving Agent',
+            title: 'Nous Memory',
             subtitle: 'USER.md, MEMORY.md, SOUL.md & adaptive persona',
-            onTap: () => context.push(AppRoutes.settingsHermes),
+            onTap: () => context.push(AppRoutes.settingsMemoryEvolution),
           ),
           _SettingsTile(
             icon: AppIcons.sliders,
@@ -126,7 +126,8 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsTile(
             icon: AppIcons.sparkles,
             title: 'Scheduled Tasks & Cron Jobs',
-            subtitle: 'Active reminders, recurring cron tasks & background automation',
+            subtitle:
+                'Active reminders, recurring cron tasks & background automation',
             onTap: () => context.push(AppRoutes.settingsTasks),
           ),
 
@@ -139,25 +140,19 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsTile(
             icon: AppIcons.phoneInHand,
             title: 'Data & About',
-            subtitle: 'Built by Mohd Abuzar · Export chat history or wipe data',
+            subtitle:
+                'Export chat history, inspect version, or wipe local data',
             onTap: () => context.push('/settings/about'),
           ),
 
           const SizedBox(height: 12),
-          const _SectionHeader(title: 'COMMUNITY & DEVELOPER'),
-          _SettingsTile(
-            customLeading: const _YouTubeLogo(),
-            title: 'Thevoidkernel youtube',
-            subtitle: 'https://www.youtube.com/@thevoidkernel',
-            onTap: () =>
-                _openUrl(context, 'https://www.youtube.com/@thevoidkernel'),
-          ),
+          const _SectionHeader(title: 'PROJECT'),
           _SettingsTile(
             customLeading: const _GitHubLogo(),
-            title: 'Built by Mohd Abuzar',
-            subtitle: 'https://github.com/AbuZar-Ansarii',
+            title: 'Nous on GitHub',
+            subtitle: 'https://github.com/rixabhh/nous-ai',
             onTap: () =>
-                _openUrl(context, 'https://github.com/AbuZar-Ansarii'),
+                _openUrl(context, 'https://github.com/rixabhh/nous-ai'),
           ),
           const SizedBox(height: 16),
         ],
@@ -285,11 +280,11 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         title,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.9,
-              fontSize: 10.5,
-              color: context.glass.textSecondary,
-            ),
+          fontWeight: FontWeight.bold,
+          letterSpacing: 0.9,
+          fontSize: 10.5,
+          color: context.glass.textSecondary,
+        ),
       ),
     );
   }
@@ -353,7 +348,8 @@ class _SettingsTile extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
                             ),
@@ -364,9 +360,9 @@ class _SettingsTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontSize: 11.5,
-                              color: tokens.textSecondary,
-                            ),
+                          fontSize: 11.5,
+                          color: tokens.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -378,43 +374,6 @@ class _SettingsTile extends StatelessWidget {
                   color: tokens.textSecondary,
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _YouTubeLogo extends StatelessWidget {
-  const _YouTubeLogo();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: const Color(0xFFFF0000).withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: const Color(0xFFFF0000).withValues(alpha: 0.35),
-          width: 0.8,
-        ),
-      ),
-      child: Center(
-        child: Container(
-          width: 18,
-          height: 13,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFF0000),
-            borderRadius: BorderRadius.circular(3),
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.play_arrow_rounded,
-              size: 10,
-              color: Colors.white,
             ),
           ),
         ),
@@ -441,11 +400,7 @@ class _GitHubLogo extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: Icon(
-          Icons.code_rounded,
-          color: tokens.accent,
-          size: 16,
-        ),
+        child: Icon(Icons.code_rounded, color: tokens.accent, size: 16),
       ),
     );
   }

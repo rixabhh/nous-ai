@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'persona_edit_dialog.dart';
 
 /// Horizontal persona chips in drawer + sheet for managing custom personas.
@@ -27,11 +27,11 @@ class PersonaSwitcherRow extends ConsumerWidget {
               Text(
                 'PERSONA',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: tokens.textSecondary,
-                      letterSpacing: 1.0,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 10,
-                    ),
+                  color: tokens.textSecondary,
+                  letterSpacing: 1.0,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 10,
+                ),
               ),
               const Spacer(),
               Material(
@@ -41,8 +41,10 @@ class PersonaSwitcherRow extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => PersonasSheet.show(context),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
@@ -97,7 +99,9 @@ class PersonaSwitcherRow extends ConsumerWidget {
                   ),
                   labelStyle: TextStyle(
                     fontSize: 11.5,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: isSelected
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                     color: isSelected
                         ? tokens.accent
                         : Theme.of(context).colorScheme.onSurface,
@@ -165,7 +169,10 @@ class PersonasSheet extends ConsumerWidget {
             children: [
               Icon(AppIcons.brain, color: tokens.accent, size: 20),
               const SizedBox(width: 8),
-              Text('System Personas', style: theme.textTheme.titleMedium?.copyWith(fontSize: 16)),
+              Text(
+                'System Personas',
+                style: theme.textTheme.titleMedium?.copyWith(fontSize: 16),
+              ),
               const Spacer(),
               IconButton(
                 icon: const Icon(Icons.close, size: 20),
@@ -199,20 +206,31 @@ class PersonasSheet extends ConsumerWidget {
                     borderRadius: BorderRadius.circular(tokens.radiusSm),
                     child: ListTile(
                       dense: true,
-                      leading: Text(iconChar, style: const TextStyle(fontSize: 22)),
+                      leading: Text(
+                        iconChar,
+                        style: const TextStyle(fontSize: 22),
+                      ),
                       title: Text(
                         p.name,
-                        style: theme.textTheme.titleMedium?.copyWith(fontSize: 13.5),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontSize: 13.5,
+                        ),
                       ),
                       subtitle: Text(
                         p.systemPrompt,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: tokens.textSecondary, fontSize: 11.5),
+                        style: TextStyle(
+                          color: tokens.textSecondary,
+                          fontSize: 11.5,
+                        ),
                       ),
                       trailing: p.isBuiltIn
                           ? Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: tokens.accent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(6),
@@ -235,10 +253,17 @@ class PersonasSheet extends ConsumerWidget {
                               children: [
                                 IconButton(
                                   icon: const Icon(AppIcons.edit, size: 16),
-                                  onPressed: () => PersonaEditDialog.show(context, persona: p),
+                                  onPressed: () => PersonaEditDialog.show(
+                                    context,
+                                    persona: p,
+                                  ),
                                 ),
                                 IconButton(
-                                  icon: const Icon(AppIcons.trash2, size: 16, color: Colors.redAccent),
+                                  icon: const Icon(
+                                    AppIcons.trash2,
+                                    size: 16,
+                                    color: Colors.redAccent,
+                                  ),
                                   onPressed: () => ref
                                       .read(personaActionsProvider)
                                       .deletePersona(p.id),

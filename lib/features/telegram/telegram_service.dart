@@ -2,12 +2,12 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/core/storage/secure_keys.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
+import 'package:nous/core/db/app_database.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/core/storage/secure_keys.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
+import 'package:nous/features/providers/application/providers_controller.dart';
 
 enum TelegramBridgeStatus { disabled, polling, error }
 
@@ -33,28 +33,30 @@ class TelegramServiceState {
     String? lastError,
     bool? alwaysOn,
     bool clearLastError = false,
-  }) =>
-      TelegramServiceState(
-        status: status ?? this.status,
-        botName: botName ?? this.botName,
-        allowedChatId: allowedChatId ?? this.allowedChatId,
-        lastError: clearLastError ? null : (lastError ?? this.lastError),
-        alwaysOn: alwaysOn ?? this.alwaysOn,
-      );
+  }) => TelegramServiceState(
+    status: status ?? this.status,
+    botName: botName ?? this.botName,
+    allowedChatId: allowedChatId ?? this.allowedChatId,
+    lastError: clearLastError ? null : (lastError ?? this.lastError),
+    alwaysOn: alwaysOn ?? this.alwaysOn,
+  );
 }
 
 final telegramServiceProvider =
     NotifierProvider<TelegramServiceNotifier, TelegramServiceState>(
-        TelegramServiceNotifier.new);
+      TelegramServiceNotifier.new,
+    );
 
 class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
   Timer? _pollingTimer;
   int _lastUpdateId = 0;
   bool _isPolling = false;
-  final _dio = Dio(BaseOptions(
-    connectTimeout: const Duration(seconds: 15),
-    receiveTimeout: const Duration(seconds: 30),
-  ));
+  final _dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 30),
+    ),
+  );
 
   @override
   TelegramServiceState build() {
@@ -72,7 +74,9 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
       Future.microtask(() => startPolling());
     }
     return TelegramServiceState(
-      status: enabled ? TelegramBridgeStatus.polling : TelegramBridgeStatus.disabled,
+      status: enabled
+          ? TelegramBridgeStatus.polling
+          : TelegramBridgeStatus.disabled,
       allowedChatId: chatId,
       alwaysOn: alwaysOn,
     );
@@ -118,7 +122,7 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
 
       state = state.copyWith(
         status: TelegramBridgeStatus.polling,
-        botName: botUser != null ? '@$botUser' : 'PocketStrike Bot',
+        botName: botUser != null ? '@$botUser' : 'Nous Bot',
         allowedChatId: chatId,
         clearLastError: true,
       );
@@ -177,10 +181,7 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
     try {
       final res = await _dio.get(
         'https://api.telegram.org/bot$token/getUpdates',
-        queryParameters: {
-          'offset': _lastUpdateId + 1,
-          'timeout': 5,
-        },
+        queryParameters: {'offset': _lastUpdateId + 1, 'timeout': 5},
       );
 
       final updates = res.data?['result'] as List? ?? [];
@@ -207,10 +208,10 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
             await _sendTelegramMessage(
               token,
               chatId,
-              '🔒 **PocketStrike Security Guard**\n\n'
+              '🔒 **Nous Security Guard**\n\n'
               'This bot is currently locked to a specific Allowed Chat ID in the mobile app.\n\n'
               '👉 **Your Chat ID is:** `$chatId`\n\n'
-              'To allow messages from this account, add `$chatId` under **Settings > Telegram Bridge** in your PocketStrike mobile app.',
+              'To allow messages from this account, add `$chatId` under **Settings > Telegram Bridge** in your Nous mobile app.',
             );
           }
           continue;
@@ -240,11 +241,11 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
       await _sendTelegramMessage(
         token,
         chatId,
-        '👋 **Hello $fromUser! Welcome to PocketStrike AI.**\n\n'
+        '👋 **Hello $fromUser! Welcome to Nous AI.**\n\n'
         'Your phone is now acting as your autonomous remote AI workstation.\n\n'
         '📌 **Your Chat ID:** `$chatId`\n'
         '🤖 **Bot Status:** Online & Connected\n\n'
-        'Send any prompt, task, or question, and PocketStrike will compute the answer directly on your mobile device!',
+        'Send any prompt, task, or question, and Nous will compute the answer directly on your mobile device!',
       );
       return;
     }
@@ -262,7 +263,7 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
       await _sendTelegramMessage(
         token,
         chatId,
-        '🏓 **Pong!** PocketStrike Mobile Agent is online and connected.',
+        '🏓 **Pong!** Nous Mobile Agent is online and connected.',
       );
       return;
     }
@@ -275,8 +276,8 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
       await _sendTelegramMessage(
         token,
         chatId,
-        '⚠️ **PocketStrike Error**: No AI Provider configured in the mobile app.\n\n'
-        'Please open PocketStrike on your phone and add an AI provider key (OpenAI, Claude, Gemini, Groq, or Ollama) in **Settings > AI Providers**.',
+        '⚠️ **Nous Error**: No AI Provider configured in the mobile app.\n\n'
+        'Please open Nous on your phone and add an AI provider key (OpenAI, Claude, Gemini, Groq, or Ollama) in **Settings > AI Providers**.',
       );
       return;
     }
@@ -284,9 +285,9 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
     // 3. Resolve or create a persistent Telegram conversation for this chat ID
     final db = ref.read(appDatabaseProvider);
     final allConversations = await db.conversationsDao.getAll();
-    final telegramConv = allConversations.where(
-      (c) => c.source == 'telegram_$chatId' || c.source == 'telegram',
-    ).firstOrNull;
+    final telegramConv = allConversations
+        .where((c) => c.source == 'telegram_$chatId' || c.source == 'telegram')
+        .firstOrNull;
 
     String convId;
     if (telegramConv != null) {
@@ -308,7 +309,9 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
 
     try {
       // Execute message generation via ChatController
-      await ref.read(chatControllerProvider.notifier).sendMessage(text: trimmed);
+      await ref
+          .read(chatControllerProvider.notifier)
+          .sendMessage(text: trimmed);
 
       // Check for controller error
       final chatState = ref.read(chatControllerProvider);
@@ -324,16 +327,22 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
 
       // Fetch the generated assistant message
       final messages = await db.messagesDao.getForConversation(convId);
-      final lastAssistantMsg =
-          messages.where((m) => m.role == 'assistant').lastOrNull;
+      final lastAssistantMsg = messages
+          .where((m) => m.role == 'assistant')
+          .lastOrNull;
 
-      if (lastAssistantMsg != null && lastAssistantMsg.content.trim().isNotEmpty) {
-        await _sendTelegramMessage(token, chatId, lastAssistantMsg.content.trim());
+      if (lastAssistantMsg != null &&
+          lastAssistantMsg.content.trim().isNotEmpty) {
+        await _sendTelegramMessage(
+          token,
+          chatId,
+          lastAssistantMsg.content.trim(),
+        );
       } else {
         await _sendTelegramMessage(
           token,
           chatId,
-          '⚡ PocketStrike processed your request.',
+          '⚡ Nous processed your request.',
         );
       }
     } catch (e) {
@@ -346,29 +355,31 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
   }
 
   /// Sends a chat action like 'typing'
-  Future<void> _sendChatAction(String token, String chatId, String action) async {
+  Future<void> _sendChatAction(
+    String token,
+    String chatId,
+    String action,
+  ) async {
     try {
       await _dio.post(
         'https://api.telegram.org/bot$token/sendChatAction',
-        data: {
-          'chat_id': chatId,
-          'action': action,
-        },
+        data: {'chat_id': chatId, 'action': action},
       );
     } catch (_) {}
   }
 
   /// Sends text message to Telegram with auto-chunking for messages > 4000 chars.
-  Future<void> _sendTelegramMessage(String token, String chatId, String text) async {
+  Future<void> _sendTelegramMessage(
+    String token,
+    String chatId,
+    String text,
+  ) async {
     const maxChunk = 4000;
     try {
       if (text.length <= maxChunk) {
         await _dio.post(
           'https://api.telegram.org/bot$token/sendMessage',
-          data: {
-            'chat_id': chatId,
-            'text': text,
-          },
+          data: {'chat_id': chatId, 'text': text},
         );
         return;
       }
@@ -379,10 +390,7 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
         final chunk = text.substring(i, end);
         await _dio.post(
           'https://api.telegram.org/bot$token/sendMessage',
-          data: {
-            'chat_id': chatId,
-            'text': chunk,
-          },
+          data: {'chat_id': chatId, 'text': chunk},
         );
         await Future.delayed(const Duration(milliseconds: 150));
       }
@@ -391,10 +399,7 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
       try {
         await _dio.post(
           'https://api.telegram.org/bot$token/sendMessage',
-          data: {
-            'chat_id': chatId,
-            'text': text.take(4000),
-          },
+          data: {'chat_id': chatId, 'text': text.take(4000)},
         );
       } catch (_) {}
     }
@@ -404,7 +409,9 @@ class TelegramServiceNotifier extends Notifier<TelegramServiceState> {
   Future<void> postNotification(String text) async {
     final token = await ref.read(secureKeyStoreProvider).readTelegramToken();
     final chatId = state.allowedChatId;
-    if (token == null || token.isEmpty || chatId == null || chatId.isEmpty) return;
+    if (token == null || token.isEmpty || chatId == null || chatId.isEmpty) {
+      return;
+    }
     await _sendTelegramMessage(token, chatId, text);
   }
 }

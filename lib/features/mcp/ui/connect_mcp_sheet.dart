@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mcp_dart/mcp_dart.dart' show Tool;
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
-import 'package:pocketstrike/features/mcp/ui/mcp_marketplace_sheet.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/mcp/application/mcp_controller.dart';
+import 'package:nous/features/mcp/ui/mcp_marketplace_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 enum _AuthMode { none, token, oauth }
@@ -46,10 +46,13 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
   bool _obscureToken = true;
 
   // OAuth Mode Controllers
-  String _oauthProvider = 'custom'; // 'custom' | 'notion' | 'linear' | 'slack' | 'github'
+  String _oauthProvider =
+      'custom'; // 'custom' | 'notion' | 'linear' | 'slack' | 'github'
   final _oauthTokenController = TextEditingController();
   final _oauthAuthUrlController = TextEditingController();
-  final _oauthHeaderNameController = TextEditingController(text: 'Authorization');
+  final _oauthHeaderNameController = TextEditingController(
+    text: 'Authorization',
+  );
   bool _obscureOAuthToken = true;
 
   bool _testing = false;
@@ -140,7 +143,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
         if (_oauthProvider == 'notion') {
           headers['Notion-Version'] = '2022-06-28';
         } else if (_oauthProvider == 'github') {
-          headers['User-Agent'] = 'PocketStrike-MCP';
+          headers['User-Agent'] = 'Nous-MCP';
         }
       }
     }
@@ -235,7 +238,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
     if (url.isEmpty) return;
     HapticFeedback.selectionClick();
     final headers = _buildHeaders();
-    await ref.read(mcpActionsProvider).saveServer(
+    await ref
+        .read(mcpActionsProvider)
+        .saveServer(
           name: name,
           url: url,
           transport: _transport,
@@ -263,9 +268,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Container(
-        constraints: BoxConstraints(
-          maxHeight: screenHeight * 0.90,
-        ),
+        constraints: BoxConstraints(maxHeight: screenHeight * 0.90),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.vertical(
@@ -338,7 +341,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
@@ -356,8 +361,11 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(AppIcons.sparkles,
-                                size: 12, color: tokens.accent),
+                            Icon(
+                              AppIcons.sparkles,
+                              size: 12,
+                              color: tokens.accent,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               'Explore',
@@ -377,8 +385,10 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
               const SizedBox(height: 6),
               Text(
                 'Connect Model Context Protocol (MCP) servers to give your AI agent live external tools.',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: tokens.textSecondary, fontSize: 12.5),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: tokens.textSecondary,
+                  fontSize: 12.5,
+                ),
               ),
               const SizedBox(height: 16),
 
@@ -649,7 +659,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: tokens.accent.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(12),
@@ -681,8 +693,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                             filled: true,
                             fillColor: tokens.glassColor,
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(tokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                tokens.radiusSm,
+                              ),
                               borderSide: BorderSide(color: tokens.glassBorder),
                             ),
                           ),
@@ -704,8 +717,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                           filled: true,
                           fillColor: tokens.glassColor,
                           border: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(tokens.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
                             borderSide: BorderSide(color: tokens.glassBorder),
                           ),
                           suffixIcon: Row(
@@ -720,11 +734,15 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                                   color: tokens.textSecondary,
                                 ),
                                 onPressed: () => setState(
-                                    () => _obscureToken = !_obscureToken),
+                                  () => _obscureToken = !_obscureToken,
+                                ),
                               ),
                               IconButton(
-                                icon: Icon(Icons.paste_rounded,
-                                    size: 18, color: tokens.accent),
+                                icon: Icon(
+                                  Icons.paste_rounded,
+                                  size: 18,
+                                  color: tokens.accent,
+                                ),
                                 tooltip: 'Paste Token',
                                 onPressed: () => _pasteTo(_tokenController),
                               ),
@@ -765,8 +783,11 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.verified_user_rounded,
-                              color: tokens.accent, size: 18),
+                          Icon(
+                            Icons.verified_user_rounded,
+                            color: tokens.accent,
+                            size: 18,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(
@@ -819,7 +840,8 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                               id: 'notion',
                               label: 'Notion',
                               icon: Icons.menu_book_rounded,
-                              defaultAuthUrl: 'https://www.notion.so/my-integrations',
+                              defaultAuthUrl:
+                                  'https://www.notion.so/my-integrations',
                             ),
                             const SizedBox(width: 6),
                             _buildOAuthProviderChip(
@@ -840,7 +862,8 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                               id: 'github',
                               label: 'GitHub',
                               icon: AppIcons.code,
-                              defaultAuthUrl: 'https://github.com/settings/tokens/new?description=PocketStrike%20MCP&scopes=repo,read:org',
+                              defaultAuthUrl:
+                                  'https://github.com/settings/tokens/new?description=Nous%20MCP&scopes=repo,read:org',
                             ),
                           ],
                         ),
@@ -859,18 +882,25 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                           filled: true,
                           fillColor: tokens.glassColor,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(tokens.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
                             borderSide: BorderSide(color: tokens.glassBorder),
                           ),
                           suffixIcon: IconButton(
-                            icon: Icon(Icons.open_in_browser_rounded,
-                                size: 18, color: tokens.accent),
+                            icon: Icon(
+                              Icons.open_in_browser_rounded,
+                              size: 18,
+                              color: tokens.accent,
+                            ),
                             tooltip: 'Open in Browser',
                             onPressed: () {
                               final url = _oauthAuthUrlController.text.trim();
                               if (url.isNotEmpty) {
                                 _launchExternalUrl(url);
-                              } else if (_urlController.text.trim().isNotEmpty) {
+                              } else if (_urlController.text
+                                  .trim()
+                                  .isNotEmpty) {
                                 _launchExternalUrl(_urlController.text.trim());
                               }
                             },
@@ -883,8 +913,11 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton.icon(
-                          icon: Icon(Icons.open_in_browser_rounded,
-                              size: 16, color: tokens.accent),
+                          icon: Icon(
+                            Icons.open_in_browser_rounded,
+                            size: 16,
+                            color: tokens.accent,
+                          ),
                           label: Text(
                             _oauthAuthUrlController.text.trim().isNotEmpty
                                 ? '1-Tap Open OAuth Portal in Browser'
@@ -894,10 +927,13 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: tokens.accent,
                             side: BorderSide(
-                                color: tokens.accent.withValues(alpha: 0.45)),
+                              color: tokens.accent.withValues(alpha: 0.45),
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 9),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(tokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                tokens.radiusSm,
+                              ),
                             ),
                           ),
                           onPressed: () {
@@ -907,7 +943,10 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                             } else if (_urlController.text.trim().isNotEmpty) {
                               _launchExternalUrl(_urlController.text.trim());
                             } else {
-                              setState(() => _error = 'Enter an OAuth URL or Server URL first.');
+                              setState(
+                                () => _error =
+                                    'Enter an OAuth URL or Server URL first.',
+                              );
                             }
                           },
                         ),
@@ -926,11 +965,14 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                         },
                         decoration: InputDecoration(
                           labelText: 'Access Token OR Redirect Callback URL',
-                          hintText: 'Paste token (or full redirect URL like https://...#access_token=...)',
+                          hintText:
+                              'Paste token (or full redirect URL like https://...#access_token=...)',
                           filled: true,
                           fillColor: tokens.glassColor,
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(tokens.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
                             borderSide: BorderSide(color: tokens.glassBorder),
                           ),
                           suffixIcon: Row(
@@ -945,11 +987,16 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                                   color: tokens.textSecondary,
                                 ),
                                 onPressed: () => setState(
-                                    () => _obscureOAuthToken = !_obscureOAuthToken),
+                                  () =>
+                                      _obscureOAuthToken = !_obscureOAuthToken,
+                                ),
                               ),
                               IconButton(
-                                icon: Icon(Icons.paste_rounded,
-                                    size: 18, color: tokens.accent),
+                                icon: Icon(
+                                  Icons.paste_rounded,
+                                  size: 18,
+                                  color: tokens.accent,
+                                ),
                                 tooltip: 'Paste & Auto-Extract Token',
                                 onPressed: () =>
                                     _pasteTo(_oauthTokenController),
@@ -960,7 +1007,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        '💡 Paste either the direct access token or the full redirect URL — PocketStrike auto-extracts the token and stores it with AES-GCM encryption in Android Keystore.',
+                        '💡 Paste either the direct access token or the full redirect URL — Nous auto-extracts the token and stores it with AES-GCM encryption in Android Keystore.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontSize: 10,
                           color: tokens.textSecondary,
@@ -981,18 +1028,23 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     color: Colors.redAccent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(tokens.radiusSm),
                     border: Border.all(
-                        color: Colors.redAccent.withValues(alpha: 0.3)),
+                      color: Colors.redAccent.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(AppIcons.alertCircle,
-                          color: Colors.redAccent, size: 18),
+                      const Icon(
+                        AppIcons.alertCircle,
+                        color: Colors.redAccent,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _error!,
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: Colors.redAccent),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.redAccent,
+                          ),
                         ),
                       ),
                     ],
@@ -1008,10 +1060,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                   decoration: BoxDecoration(
                     color: tokens.accent.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    border: Border.all(
-                      color: tokens.accent,
-                      width: 1.2,
-                    ),
+                    border: Border.all(color: tokens.accent, width: 1.2),
                     boxShadow: [
                       BoxShadow(
                         color: tokens.accent.withValues(alpha: 0.25),
@@ -1025,8 +1074,11 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     children: [
                       Row(
                         children: [
-                          Icon(AppIcons.checkCircle2,
-                              color: tokens.accent, size: 20),
+                          Icon(
+                            AppIcons.checkCircle2,
+                            color: tokens.accent,
+                            size: 20,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -1049,8 +1101,11 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
-                                child: Icon(AppIcons.wrench,
-                                    size: 13, color: tokens.accent),
+                                child: Icon(
+                                  AppIcons.wrench,
+                                  size: 13,
+                                  color: tokens.accent,
+                                ),
                               ),
                               const SizedBox(width: 6),
                               Expanded(
@@ -1067,7 +1122,8 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                                         ),
                                       ),
                                       TextSpan(
-                                        text: tool.description ??
+                                        text:
+                                            tool.description ??
                                             'No description provided',
                                         style: TextStyle(
                                           color: tokens.textSecondary,
@@ -1097,7 +1153,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                               width: 16,
                               height: 16,
                               child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: tokens.accent),
+                                strokeWidth: 2,
+                                color: tokens.accent,
+                              ),
                             )
                           : const Icon(AppIcons.zap, size: 18),
                       label: Text(_testing ? 'Testing...' : 'Test Connection'),
@@ -1319,8 +1377,9 @@ class _TransportSwitchButton extends StatelessWidget {
                       label,
                       style: TextStyle(
                         fontSize: 12,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.w600,
+                        fontWeight: isSelected
+                            ? FontWeight.bold
+                            : FontWeight.w600,
                         color: isSelected
                             ? (isDark ? Colors.white : tokens.accent)
                             : theme.colorScheme.onSurface,
@@ -1341,11 +1400,7 @@ class _TransportSwitchButton extends StatelessWidget {
                 ),
               ),
               if (isSelected)
-                Icon(
-                  AppIcons.checkCircle2,
-                  size: 14,
-                  color: tokens.accent,
-                ),
+                Icon(AppIcons.checkCircle2, size: 14, color: tokens.accent),
             ],
           ),
         ),

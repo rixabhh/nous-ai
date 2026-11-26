@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/models/chat_models.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_info.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_store.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/models/chat_models.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/data/local_model_store.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
 
 /// Glass input bar: attach, text field, interactive mic dictation button, send/stop.
 class ChatInputBar extends ConsumerStatefulWidget {
@@ -50,24 +50,31 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
           size = File(file.path!).lengthSync();
         } catch (_) {}
 
-        _attachments.add(AttachmentMeta(
-          name: file.name,
-          path: file.path!,
-          mimeType: _guessMime(ext),
-          sizeBytes: size,
-        ));
+        _attachments.add(
+          AttachmentMeta(
+            name: file.name,
+            path: file.path!,
+            mimeType: _guessMime(ext),
+            sizeBytes: size,
+          ),
+        );
       }
     });
   }
 
   static String _guessMime(String? ext) => switch (ext?.toLowerCase()) {
-        'png' || 'jpg' || 'jpeg' || 'gif' || 'webp' => 'image/${ext ?? 'png'}',
-        'pdf' => 'application/pdf',
-        'md' => 'text/markdown',
-        'dart' || 'js' || 'py' || 'java' || 'kt' || 'swift' || 'txt' =>
-          'text/plain',
-        _ => 'application/octet-stream',
-      };
+    'png' || 'jpg' || 'jpeg' || 'gif' || 'webp' => 'image/${ext ?? 'png'}',
+    'pdf' => 'application/pdf',
+    'md' => 'text/markdown',
+    'dart' ||
+    'js' ||
+    'py' ||
+    'java' ||
+    'kt' ||
+    'swift' ||
+    'txt' => 'text/plain',
+    _ => 'application/octet-stream',
+  };
 
   void _toggleListening() {
     HapticFeedback.mediumImpact();
@@ -102,7 +109,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     }
     final chatState = ref.read(chatControllerProvider);
     final localStore = ref.read(localModelStoreProvider);
-    final isLocalImage = chatState.localMode && localStore.activeModel?.type == LocalModelType.imageModel;
+    final isLocalImage =
+        chatState.localMode &&
+        localStore.activeModel?.type == LocalModelType.imageModel;
 
     var textToSend = _textController.text.trim();
     if (textToSend.isEmpty && _attachments.isEmpty) return;
@@ -128,7 +137,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     _focusNode.requestFocus();
   }
 
-  void _showStepsPicker(BuildContext context, int currentSteps, String? modelId) {
+  void _showStepsPicker(
+    BuildContext context,
+    int currentSteps,
+    String? modelId,
+  ) {
     HapticFeedback.selectionClick();
     showModalBottomSheet(
       context: context,
@@ -159,14 +172,23 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
-                      currentSteps == steps ? Icons.radio_button_checked : Icons.radio_button_off,
-                      color: currentSteps == steps ? Theme.of(context).colorScheme.primary : null,
+                      currentSteps == steps
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: currentSteps == steps
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
                     ),
-                    title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(
+                      label,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(desc, style: const TextStyle(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(ctx);
-                      ref.read(localModelStoreProvider.notifier).updateActiveOrPresetImageParams(steps: steps);
+                      ref
+                          .read(localModelStoreProvider.notifier)
+                          .updateActiveOrPresetImageParams(steps: steps);
                     },
                   ),
               ],
@@ -177,7 +199,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     );
   }
 
-  void _showRatioPicker(BuildContext context, String currentRatio, String? modelId) {
+  void _showRatioPicker(
+    BuildContext context,
+    String currentRatio,
+    String? modelId,
+  ) {
     HapticFeedback.selectionClick();
     showModalBottomSheet(
       context: context,
@@ -209,14 +235,23 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
-                      currentRatio == ratio ? Icons.radio_button_checked : Icons.radio_button_off,
-                      color: currentRatio == ratio ? Theme.of(context).colorScheme.primary : null,
+                      currentRatio == ratio
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: currentRatio == ratio
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
                     ),
-                    title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(
+                      label,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(desc, style: const TextStyle(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(ctx);
-                      ref.read(localModelStoreProvider.notifier).updateActiveOrPresetImageParams(aspectRatio: ratio);
+                      ref
+                          .read(localModelStoreProvider.notifier)
+                          .updateActiveOrPresetImageParams(aspectRatio: ratio);
                     },
                   ),
               ],
@@ -227,7 +262,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     );
   }
 
-  void _showSamplerPicker(BuildContext context, String currentSampler, String? modelId) {
+  void _showSamplerPicker(
+    BuildContext context,
+    String currentSampler,
+    String? modelId,
+  ) {
     HapticFeedback.selectionClick();
     showModalBottomSheet(
       context: context,
@@ -238,7 +277,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       builder: (ctx) {
         final options = [
           ('Euler A', 'Euler Ancestral', 'Smooth, artistic & fast convergence'),
-          ('DPM++ 2M', 'DPM++ 2M Karras', 'Sharp, crisp textures & high accuracy'),
+          (
+            'DPM++ 2M',
+            'DPM++ 2M Karras',
+            'Sharp, crisp textures & high accuracy',
+          ),
           ('DDIM', 'DDIM Direct', 'Deterministic latent trajectories'),
         ];
         return SafeArea(
@@ -257,14 +300,23 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(
-                      currentSampler == sampler ? Icons.radio_button_checked : Icons.radio_button_off,
-                      color: currentSampler == sampler ? Theme.of(context).colorScheme.primary : null,
+                      currentSampler == sampler
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: currentSampler == sampler
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
                     ),
-                    title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    title: Text(
+                      label,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     subtitle: Text(desc, style: const TextStyle(fontSize: 12)),
                     onTap: () {
                       Navigator.pop(ctx);
-                      ref.read(localModelStoreProvider.notifier).updateActiveOrPresetImageParams(sampler: sampler);
+                      ref
+                          .read(localModelStoreProvider.notifier)
+                          .updateActiveOrPresetImageParams(sampler: sampler);
                     },
                   ),
               ],
@@ -286,7 +338,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       'Retro 80s synthwave sports car speeding toward a wireframe sunset',
       'Cozy wooden cabin in snowy pine forest with glowing fireplace',
     ];
-    final randomPrompt = prompts[(DateTime.now().millisecondsSinceEpoch ~/ 1000) % prompts.length];
+    final randomPrompt =
+        prompts[(DateTime.now().millisecondsSinceEpoch ~/ 1000) %
+            prompts.length];
     _textController.text = randomPrompt;
     _focusNode.requestFocus();
   }
@@ -324,7 +378,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
             Icon(
               icon,
               size: 12,
-              color: isActive ? (activeColor ?? tokens.accent) : tokens.textSecondary,
+              color: isActive
+                  ? (activeColor ?? tokens.accent)
+                  : tokens.textSecondary,
             ),
             const SizedBox(width: 4.5),
             Text(
@@ -332,7 +388,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
-                color: isActive ? (activeColor ?? tokens.accent) : tokens.textSecondary,
+                color: isActive
+                    ? (activeColor ?? tokens.accent)
+                    : tokens.textSecondary,
               ),
             ),
           ],
@@ -347,7 +405,8 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     final chatState = ref.watch(chatControllerProvider);
     final localStore = ref.watch(localModelStoreProvider);
     final activeLocal = localStore.activeModel;
-    final isLocalImage = chatState.localMode && activeLocal?.type == LocalModelType.imageModel;
+    final isLocalImage =
+        chatState.localMode && activeLocal?.type == LocalModelType.imageModel;
     final generating = chatState.isGenerating;
 
     final currentSteps = activeLocal?.steps ?? 20;
@@ -386,7 +445,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                       isActive: true,
                       activeColor: Colors.purpleAccent,
                       onTap: () {
-                        ref.read(localModelStoreProvider.notifier).switchToChatMode();
+                        ref
+                            .read(localModelStoreProvider.notifier)
+                            .switchToChatMode();
                       },
                       tokens: tokens,
                     ),
@@ -396,7 +457,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                     _buildImageChip(
                       icon: AppIcons.sliders,
                       label: '$currentSteps Steps',
-                      onTap: () => _showStepsPicker(context, currentSteps, activeLocal?.id),
+                      onTap: () => _showStepsPicker(
+                        context,
+                        currentSteps,
+                        activeLocal?.id,
+                      ),
                       tokens: tokens,
                     ),
                     const SizedBox(width: 6),
@@ -405,7 +470,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                     _buildImageChip(
                       icon: AppIcons.image,
                       label: currentRatio,
-                      onTap: () => _showRatioPicker(context, currentRatio, activeLocal?.id),
+                      onTap: () => _showRatioPicker(
+                        context,
+                        currentRatio,
+                        activeLocal?.id,
+                      ),
                       tokens: tokens,
                     ),
                     const SizedBox(width: 6),
@@ -414,7 +483,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                     _buildImageChip(
                       icon: Icons.science_outlined,
                       label: currentSampler,
-                      onTap: () => _showSamplerPicker(context, currentSampler, activeLocal?.id),
+                      onTap: () => _showSamplerPicker(
+                        context,
+                        currentSampler,
+                        activeLocal?.id,
+                      ),
                       tokens: tokens,
                     ),
                     const SizedBox(width: 6),
@@ -438,12 +511,18 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                 color: Colors.redAccent.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                    color: Colors.redAccent.withValues(alpha: 0.4), width: 0.8),
+                  color: Colors.redAccent.withValues(alpha: 0.4),
+                  width: 0.8,
+                ),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.fiber_manual_record, size: 10, color: Colors.redAccent),
+                  Icon(
+                    Icons.fiber_manual_record,
+                    size: 10,
+                    color: Colors.redAccent,
+                  ),
                   SizedBox(width: 6),
                   Text(
                     'Listening... Speak now',
@@ -465,11 +544,12 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                 children: [
                   for (final a in _attachments)
                     Chip(
-                      label: Text(a.name,
-                          style: Theme.of(context).textTheme.bodySmall),
+                      label: Text(
+                        a.name,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                       deleteIcon: const Icon(Icons.close, size: 14),
-                      onDeleted: () =>
-                          setState(() => _attachments.remove(a)),
+                      onDeleted: () => setState(() => _attachments.remove(a)),
                       visualDensity: VisualDensity.compact,
                     ),
                 ],
@@ -480,8 +560,11 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
             children: [
               IconButton(
                 tooltip: 'Attach files',
-                icon: Icon(AppIcons.paperclip,
-                    size: 20, color: tokens.textSecondary),
+                icon: Icon(
+                  AppIcons.paperclip,
+                  size: 20,
+                  color: tokens.textSecondary,
+                ),
                 onPressed: widget.enabled ? _pickFiles : null,
               ),
               Expanded(
@@ -498,12 +581,12 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                     hintText: _isListening
                         ? 'Listening to your voice…'
                         : (isLocalImage
-                            ? 'Describe image to generate on-device...'
-                            : (chatState.localMode
-                                ? 'Ask your local GGUF model offline...'
-                                : (widget.enabled
-                                    ? 'Message PocketStrike…'
-                                    : 'Add a provider to start chatting'))),
+                              ? 'Describe image to generate on-device...'
+                              : (chatState.localMode
+                                    ? 'Ask your local GGUF model offline...'
+                                    : (widget.enabled
+                                          ? 'Message Nous…'
+                                          : 'Add a provider to start chatting'))),
                     hintStyle: TextStyle(
                       color: _isListening
                           ? Colors.redAccent.withValues(alpha: 0.8)
@@ -512,7 +595,9 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 4, vertical: 8),
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
                   ),
                   onSubmitted: (_) => _send(),
                 ),
@@ -523,9 +608,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                 icon: Icon(
                   AppIcons.mic,
                   size: 20,
-                  color: _isListening
-                      ? Colors.redAccent
-                      : tokens.textSecondary,
+                  color: _isListening ? Colors.redAccent : tokens.textSecondary,
                 ),
                 onPressed: widget.enabled ? _toggleListening : null,
               ),
@@ -543,14 +626,12 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
                     color: generating
                         ? Theme.of(context).colorScheme.error
                         : (widget.enabled
-                            ? tokens.accent
-                            : tokens.accent.withValues(alpha: 0.3)),
+                              ? tokens.accent
+                              : tokens.accent.withValues(alpha: 0.3)),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    generating
-                        ? Icons.stop_rounded
-                        : AppIcons.send,
+                    generating ? Icons.stop_rounded : AppIcons.send,
                     size: 18,
                     color: generating ? Colors.white : tokens.onAccent,
                   ),

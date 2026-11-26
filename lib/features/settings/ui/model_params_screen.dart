@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
 
 /// Settings screen for model generation parameters (temperature, top_p, max_tokens, penalty).
 class ModelParamsScreen extends ConsumerStatefulWidget {
@@ -45,7 +45,10 @@ class _ModelParamsScreenState extends ConsumerState<ModelParamsScreen> {
     await prefs.setInt('gen_max_tokens', _maxTokens);
     await prefs.setDouble('gen_freq_penalty', _freqPenalty);
     await prefs.setDouble('gen_presence_penalty', _presencePenalty);
-    await prefs.setString('gen_system_prompt', _systemPromptController.text.trim());
+    await prefs.setString(
+      'gen_system_prompt',
+      _systemPromptController.text.trim(),
+    );
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -71,7 +74,8 @@ class _ModelParamsScreenState extends ConsumerState<ModelParamsScreen> {
           // Temperature Slider
           _SliderTile(
             title: 'Temperature (${_temperature.toStringAsFixed(2)})',
-            subtitle: 'Controls randomness. Higher = creative, Lower = precise.',
+            subtitle:
+                'Controls randomness. Higher = creative, Lower = precise.',
             value: _temperature,
             min: 0.0,
             max: 2.0,
@@ -187,11 +191,12 @@ class _SliderTile extends StatelessWidget {
         children: [
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 2),
-          Text(subtitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: tokens.textSecondary)),
+          Text(
+            subtitle,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: tokens.textSecondary),
+          ),
           Slider(
             value: value.clamp(min, max),
             min: min,

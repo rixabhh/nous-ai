@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
-import 'package:pocketstrike/features/chat/ui/widgets/agent_timeline.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
+import 'package:nous/features/chat/ui/widgets/agent_timeline.dart';
 
 /// Full-screen Agent Run Viewer detailing each step, arguments,
 /// observations, and safety status.
@@ -37,15 +37,16 @@ class AgentRunScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Icon(AppIcons.terminal,
-                    color: tokens.accent, size: 24),
+                Icon(AppIcons.terminal, color: tokens.accent, size: 24),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Run ID: $runId',
-                          style: Theme.of(context).textTheme.titleSmall),
+                      Text(
+                        'Run ID: $runId',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         'Total steps: ${steps.length} · Status: ${chatState.isGenerating ? "Running..." : "Completed"}',

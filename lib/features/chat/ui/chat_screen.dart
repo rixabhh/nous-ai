@@ -6,22 +6,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/confirm_action_sheet.dart';
-import 'package:pocketstrike/shared/widgets/empty_state.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/mcp/ui/mcp_toggle_menu.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
-import 'package:pocketstrike/features/chat/ui/widgets/agent_timeline.dart';
-import 'package:pocketstrike/features/chat/ui/widgets/app_drawer.dart';
-import 'package:pocketstrike/features/chat/ui/widgets/chat_input_bar.dart';
-import 'package:pocketstrike/features/chat/ui/widgets/message_bubble.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_info.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_store.dart';
+import 'package:nous/app/router.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/db/app_database.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/confirm_action_sheet.dart';
+import 'package:nous/shared/widgets/empty_state.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
+import 'package:nous/features/mcp/ui/mcp_toggle_menu.dart';
+import 'package:nous/features/providers/application/providers_controller.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
+import 'package:nous/features/chat/ui/widgets/agent_timeline.dart';
+import 'package:nous/features/chat/ui/widgets/app_drawer.dart';
+import 'package:nous/features/chat/ui/widgets/chat_input_bar.dart';
+import 'package:nous/features/chat/ui/widgets/message_bubble.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/data/local_model_store.dart';
 
 /// Messages for the open conversation.
 final messagesProvider = StreamProvider<List<Message>>((ref) {
@@ -48,14 +48,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.initState();
     _scrollController.addListener(_onScrollChanged);
     // Install the confirmation bridge between the agent engine and the UI.
-    ref.read(chatControllerProvider.notifier).confirmHandler =
-        (tool, call) => ConfirmActionSheet.show(
-              context,
-              title: 'Run ${tool.name}?',
-              description: tool.description,
-              arguments: _decodeArgs(call.argumentsJson),
-              showAllowAlways: true,
-            );
+    ref.read(chatControllerProvider.notifier).confirmHandler = (tool, call) =>
+        ConfirmActionSheet.show(
+          context,
+          title: 'Run ${tool.name}?',
+          description: tool.description,
+          arguments: _decodeArgs(call.argumentsJson),
+          showAllowAlways: true,
+        );
   }
 
   void _onScrollChanged() {
@@ -64,7 +64,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final currentScroll = _scrollController.offset;
     final isNearBottom = (maxScroll - currentScroll) <= 80;
 
-    if (isNearBottom != _autoScrollEnabled || (!isNearBottom) != _showScrollToBottomBtn) {
+    if (isNearBottom != _autoScrollEnabled ||
+        (!isNearBottom) != _showScrollToBottomBtn) {
       setState(() {
         _autoScrollEnabled = isNearBottom;
         _showScrollToBottomBtn = !isNearBottom;
@@ -114,7 +115,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final localStore = ref.watch(localModelStoreProvider);
     final activeLocal = localStore.activeModel;
     final hasProvider = configs.isNotEmpty;
-    final inputEnabled = hasProvider || chatState.demoMode || chatState.localMode;
+    final inputEnabled =
+        hasProvider || chatState.demoMode || chatState.localMode;
 
     // Follow streaming text live
     if (chatState.isGenerating && _autoScrollEnabled) {
@@ -124,9 +126,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     // Surface errors & follow stream lifecycle events
     ref.listen(chatControllerProvider, (prev, next) {
       if (next.error != null && next.error != prev?.error) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.error!)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(next.error!)));
         ref.read(chatControllerProvider.notifier).clearError();
       }
 
@@ -166,11 +168,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ),
         title: Text(
-          conversation?.title ?? 'PocketStrike',
+          conversation?.title ?? 'Nous',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+          ),
           overflow: TextOverflow.ellipsis,
         ),
         actions: [
@@ -180,9 +182,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               child: Center(
                 child: Text(
                   chatState.status!,
-                  style: Theme.of(context)
-                      .textTheme.bodySmall
-                      ?.copyWith(color: tokens.textSecondary, fontSize: 11),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: tokens.textSecondary,
+                    fontSize: 11,
+                  ),
                 ),
               ),
             ),
@@ -199,8 +202,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               ),
               child: PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
-                icon: Icon(AppIcons.moreVertical,
-                    size: 16, color: tokens.textSecondary),
+                icon: Icon(
+                  AppIcons.moreVertical,
+                  size: 16,
+                  color: tokens.textSecondary,
+                ),
                 onSelected: (value) async {
                   switch (value) {
                     case 'branch':
@@ -267,121 +273,129 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 ? EmptyState(
                     icon: AppIcons.key,
                     title: 'No AI provider yet',
-                    message: 'PocketStrike needs at least one provider '
+                    message:
+                        'Nous needs at least one provider '
                         'to chat. Add OpenAI, Claude, Gemini, Groq, '
                         'OpenRouter or Ollama — or switch to Local mode.',
                     actionLabel: 'Add a provider',
                     onAction: () => context.push(AppRoutes.settingsProviders),
                   )
                 : (messages.isEmpty && chatState.streamingText.isEmpty)
-                    ? EmptyState(
-                        icon: chatState.localMode
-                            ? (activeLocal?.type == LocalModelType.imageModel
-                                ? AppIcons.image
-                                : AppIcons.cpu)
-                            : (chatState.agentMode ? AppIcons.bot : AppIcons.messageSquare),
-                        title: chatState.localMode
-                            ? (activeLocal?.type == LocalModelType.imageModel
-                                ? 'Offline Image Generation'
-                                : '100% Offline Local AI')
-                            : (chatState.agentMode ? 'Autonomous Agent' : 'Start a conversation'),
-                        message: chatState.localMode
-                            ? (activeLocal != null
-                                ? (activeLocal.isLoadedInRam
+                ? EmptyState(
+                    icon: chatState.localMode
+                        ? (activeLocal?.type == LocalModelType.imageModel
+                              ? AppIcons.image
+                              : AppIcons.cpu)
+                        : (chatState.agentMode
+                              ? AppIcons.bot
+                              : AppIcons.messageSquare),
+                    title: chatState.localMode
+                        ? (activeLocal?.type == LocalModelType.imageModel
+                              ? 'Offline Image Generation'
+                              : '100% Offline Local AI')
+                        : (chatState.agentMode
+                              ? 'Autonomous Agent'
+                              : 'Start a conversation'),
+                    message: chatState.localMode
+                        ? (activeLocal != null
+                              ? (activeLocal.isLoadedInRam
                                     ? '🟢 Loaded in RAM: ${activeLocal.name} (${activeLocal.type == LocalModelType.imageModel ? "${activeLocal.steps} steps" : activeLocal.quantization}, ${activeLocal.formattedRamUsage}). Ready to run!'
                                     : '⚪ ${activeLocal.name} is not loaded in RAM yet. Tap above to load it into memory.')
-                                : 'Import and load a .gguf or image model to run on-device.')
-                            : (chatState.agentMode
-                                ? 'Agent mode is ON — the model can plan and execute tools step by step.'
-                                : 'Ask anything. Switch between Chat, Agent & Local mode above.'),
-                        actionLabel: chatState.localMode ? 'Manage Local Models' : null,
-                        onAction: chatState.localMode
-                            ? () => context.push(AppRoutes.settingsLocalModels)
-                            : null,
-                      )
-                    : Stack(
-                        children: [
-                          Positioned.fill(
-                            child: Builder(
-                              builder: (context) {
-                                final visibleMessages = messages
-                                    .where((m) => m.role != 'tool')
-                                    .toList();
-                                return ListView.builder(
-                                  controller: _scrollController,
-                                  physics: const AlwaysScrollableScrollPhysics(
-                                    parent: BouncingScrollPhysics(),
-                                  ),
-                                  padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
-                                  itemCount: visibleMessages.length +
-                                      (chatState.isGenerating
-                                          ? (chatState.agentMode ? 2 : 1)
-                                          : 0),
-                                  itemBuilder: (context, index) {
-                                    if (index < visibleMessages.length) {
-                                      final message = visibleMessages[index];
-                                      final isLastAssistant =
-                                          message.role == 'assistant' &&
-                                              index == visibleMessages.length - 1;
-                                      return MessageBubble(
-                                        key: ValueKey(message.id),
-                                        message: message,
-                                        isLastAssistant: isLastAssistant,
-                                      );
-                                    }
-
-                                    final extraIndex =
-                                        index - visibleMessages.length;
-
-                                    if (chatState.agentMode) {
-                                      // In Agent Mode:
-                                      // extraIndex 0 -> Live Agent execution status
-                                      // extraIndex 1 -> Streaming reply container
-                                      if (extraIndex == 0) {
-                                        return AgentTimeline(
-                                          steps: chatState.steps,
-                                          running: chatState.isGenerating,
-                                        );
-                                      } else {
-                                        return _StreamingBubble(
-                                          text: chatState.streamingText,
-                                        );
-                                      }
-                                    } else {
-                                      // Non-Agent Mode:
-                                      if (chatState.isGeneratingImage) {
-                                        return _ImageGenerationLoadingCard(
-                                          prompt:
-                                              chatState.imageGenerationPrompt ?? '',
-                                        );
-                                      }
-                                      return _StreamingBubble(
-                                        text: chatState.streamingText,
-                                      );
-                                    }
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-                          if (_showScrollToBottomBtn)
-                            Positioned(
-                              bottom: 12,
-                              right: 16,
-                              child: _ScrollToBottomFloatingButton(
-                                isGenerating: chatState.isGenerating,
-                                onTap: () {
-                                  HapticFeedback.selectionClick();
-                                  setState(() {
-                                    _autoScrollEnabled = true;
-                                    _showScrollToBottomBtn = false;
-                                  });
-                                  _scrollToBottom(animated: true);
-                                },
+                              : 'Import and load a .gguf or image model to run on-device.')
+                        : (chatState.agentMode
+                              ? 'Agent mode is ON — the model can plan and execute tools step by step.'
+                              : 'Ask anything. Switch between Chat, Agent & Local mode above.'),
+                    actionLabel: chatState.localMode
+                        ? 'Manage Local Models'
+                        : null,
+                    onAction: chatState.localMode
+                        ? () => context.push(AppRoutes.settingsLocalModels)
+                        : null,
+                  )
+                : Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Builder(
+                          builder: (context) {
+                            final visibleMessages = messages
+                                .where((m) => m.role != 'tool')
+                                .toList();
+                            return ListView.builder(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
                               ),
-                            ),
-                        ],
+                              padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
+                              itemCount:
+                                  visibleMessages.length +
+                                  (chatState.isGenerating
+                                      ? (chatState.agentMode ? 2 : 1)
+                                      : 0),
+                              itemBuilder: (context, index) {
+                                if (index < visibleMessages.length) {
+                                  final message = visibleMessages[index];
+                                  final isLastAssistant =
+                                      message.role == 'assistant' &&
+                                      index == visibleMessages.length - 1;
+                                  return MessageBubble(
+                                    key: ValueKey(message.id),
+                                    message: message,
+                                    isLastAssistant: isLastAssistant,
+                                  );
+                                }
+
+                                final extraIndex =
+                                    index - visibleMessages.length;
+
+                                if (chatState.agentMode) {
+                                  // In Agent Mode:
+                                  // extraIndex 0 -> Live Agent execution status
+                                  // extraIndex 1 -> Streaming reply container
+                                  if (extraIndex == 0) {
+                                    return AgentTimeline(
+                                      steps: chatState.steps,
+                                      running: chatState.isGenerating,
+                                    );
+                                  } else {
+                                    return _StreamingBubble(
+                                      text: chatState.streamingText,
+                                    );
+                                  }
+                                } else {
+                                  // Non-Agent Mode:
+                                  if (chatState.isGeneratingImage) {
+                                    return _ImageGenerationLoadingCard(
+                                      prompt:
+                                          chatState.imageGenerationPrompt ?? '',
+                                    );
+                                  }
+                                  return _StreamingBubble(
+                                    text: chatState.streamingText,
+                                  );
+                                }
+                              },
+                            );
+                          },
+                        ),
                       ),
+                      if (_showScrollToBottomBtn)
+                        Positioned(
+                          bottom: 12,
+                          right: 16,
+                          child: _ScrollToBottomFloatingButton(
+                            isGenerating: chatState.isGenerating,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() {
+                                _autoScrollEnabled = true;
+                                _showScrollToBottomBtn = false;
+                              });
+                              _scrollToBottom(animated: true);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
           ),
           ChatInputBar(enabled: inputEnabled),
         ],
@@ -478,10 +492,7 @@ class _ScrollToBottomFloatingButton extends StatelessWidget {
 
 /// Active Local Model Status Bar with Glowing Green Dot
 class _LocalModelStatusBanner extends StatelessWidget {
-  const _LocalModelStatusBanner({
-    required this.model,
-    required this.onTap,
-  });
+  const _LocalModelStatusBanner({required this.model, required this.onTap});
 
   final LocalModelInfo? model;
   final VoidCallback onTap;
@@ -578,7 +589,9 @@ class _LocalModelStatusBanner extends StatelessWidget {
                             vertical: 1.5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF10B981).withValues(alpha: 0.15),
+                            color: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -596,11 +609,7 @@ class _LocalModelStatusBanner extends StatelessWidget {
                 ),
 
                 const SizedBox(width: 6),
-                Icon(
-                  AppIcons.settings,
-                  size: 13,
-                  color: tokens.textSecondary,
-                ),
+                Icon(AppIcons.settings, size: 13, color: tokens.textSecondary),
               ],
             ),
           ),
@@ -643,7 +652,9 @@ class _ModeSwitchBar extends ConsumerWidget {
                 onTap: () {
                   if (currentMode != ChatMode.chat) {
                     HapticFeedback.selectionClick();
-                    ref.read(chatControllerProvider.notifier).setChatMode(ChatMode.chat);
+                    ref
+                        .read(chatControllerProvider.notifier)
+                        .setChatMode(ChatMode.chat);
                   }
                 },
               ),
@@ -661,7 +672,9 @@ class _ModeSwitchBar extends ConsumerWidget {
                 onTap: () {
                   if (currentMode != ChatMode.agent) {
                     HapticFeedback.selectionClick();
-                    ref.read(chatControllerProvider.notifier).setChatMode(ChatMode.agent);
+                    ref
+                        .read(chatControllerProvider.notifier)
+                        .setChatMode(ChatMode.agent);
                   }
                 },
               ),
@@ -679,7 +692,9 @@ class _ModeSwitchBar extends ConsumerWidget {
                 onTap: () {
                   if (currentMode != ChatMode.local) {
                     HapticFeedback.selectionClick();
-                    ref.read(chatControllerProvider.notifier).setChatMode(ChatMode.local);
+                    ref
+                        .read(chatControllerProvider.notifier)
+                        .setChatMode(ChatMode.local);
                   }
                 },
               ),
@@ -870,12 +885,16 @@ class _ImageGenerationLoadingCardState
             color: tokens.glassColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: tokens.accent.withValues(alpha: 0.35 + _pulseController.value * 0.35),
+              color: tokens.accent.withValues(
+                alpha: 0.35 + _pulseController.value * 0.35,
+              ),
               width: 0.9,
             ),
             boxShadow: [
               BoxShadow(
-                color: tokens.accent.withValues(alpha: 0.12 * _pulseController.value),
+                color: tokens.accent.withValues(
+                  alpha: 0.12 * _pulseController.value,
+                ),
                 blurRadius: 16,
                 spreadRadius: 1,
               ),
@@ -950,7 +969,9 @@ class _ImageGenerationLoadingCardState
                                 color: Colors.white,
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.bold,
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                             ),
                           ],
@@ -1006,7 +1027,9 @@ class _ImageGenerationLoadingCardState
                           if (cleanPrompt.isNotEmpty) ...[
                             const SizedBox(height: 8),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               child: Text(
                                 '"$cleanPrompt"',
                                 maxLines: 2,
@@ -1038,8 +1061,12 @@ class _ImageGenerationLoadingCardState
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 5,
-                          backgroundColor: tokens.glassBorder.withValues(alpha: 0.25),
-                          valueColor: AlwaysStoppedAnimation<Color>(tokens.accent),
+                          backgroundColor: tokens.glassBorder.withValues(
+                            alpha: 0.25,
+                          ),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            tokens.accent,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -1074,5 +1101,3 @@ class _ImageGenerationLoadingCardState
     );
   }
 }
-
-

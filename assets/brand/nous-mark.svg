@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" role="img" aria-labelledby="title description">
+  <title id="title">Nous</title>
+  <desc id="description">A white continuous N-shaped path on a dark square.</desc>
+  <rect width="108" height="108" rx="24" fill="#0D0D0F"/>
+  <path d="M33.5 77.75V30.25L74.5 77.75V30.25" fill="none" stroke="#FFFFFF" stroke-width="10.25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

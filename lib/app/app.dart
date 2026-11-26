@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:pocketstrike/features/agent/data/cron_task_store.dart';
-import 'package:pocketstrike/features/telegram/telegram_service.dart';
+import 'package:nous/features/agent/data/cron_task_store.dart';
+import 'package:nous/features/telegram/telegram_service.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_controller.dart';
 
 /// Root widget: animated glass theme + router.
-class PocketStrikeApp extends ConsumerWidget {
-  const PocketStrikeApp({super.key});
+class NousApp extends ConsumerWidget {
+  const NousApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +23,7 @@ class PocketStrikeApp extends ConsumerWidget {
       themeMode: themeMode,
       builder: (context, light, dark) {
         return MaterialApp.router(
-          title: 'PocketStrike',
+          title: 'Nous',
           debugShowCheckedModeBanner: false,
           theme: light,
           darkTheme: dark,
@@ -37,17 +37,11 @@ class PocketStrikeApp extends ConsumerWidget {
 
 /// Smoothly lerps both ThemeData objects when the mode changes.
 class _AnimatedThemeBuilder extends StatefulWidget {
-  const _AnimatedThemeBuilder({
-    required this.themeMode,
-    required this.builder,
-  });
+  const _AnimatedThemeBuilder({required this.themeMode, required this.builder});
 
   final ThemeMode themeMode;
-  final Widget Function(
-    BuildContext context,
-    ThemeData light,
-    ThemeData dark,
-  ) builder;
+  final Widget Function(BuildContext context, ThemeData light, ThemeData dark)
+  builder;
 
   @override
   State<_AnimatedThemeBuilder> createState() => _AnimatedThemeBuilderState();

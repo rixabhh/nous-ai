@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_info.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_store.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_card.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/data/local_model_store.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_card.dart';
 
 class LocalModelsScreen extends ConsumerStatefulWidget {
   const LocalModelsScreen({super.key});
@@ -28,13 +28,14 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
     final allocatedRamGb = state.totalAllocatedRamMb / 1024.0;
     final ramUsagePercent = (allocatedRamGb / totalRamGb).clamp(0.0, 1.0);
 
-    final uncensoredModels =
-        state.models.where((m) => m.isUncensored).toList();
+    final uncensoredModels = state.models.where((m) => m.isUncensored).toList();
     final standardChatModels = state.models
-        .where((m) =>
-            (m.type == LocalModelType.chatGguf ||
-                m.type == LocalModelType.uncensoredGguf) &&
-            !m.isUncensored)
+        .where(
+          (m) =>
+              (m.type == LocalModelType.chatGguf ||
+                  m.type == LocalModelType.uncensoredGguf) &&
+              !m.isUncensored,
+        )
         .toList();
     final imageModels = state.models
         .where((m) => m.type == LocalModelType.imageModel)
@@ -116,10 +117,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                   state.models.any((m) => m.isLoadedInRam)
                       ? '⚡ Active models are loaded into RAM for zero-latency, 100% private execution.'
                       : '⚪ No models currently loaded in RAM. Tap "Load into RAM" on any model below.',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: tokens.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 11, color: tokens.textSecondary),
                 ),
               ],
             ),
@@ -207,8 +205,10 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
           // 4. 🔥 Uncensored Models Section
           if (_selectedFilterIndex == 0 || _selectedFilterIndex == 1) ...[
             _buildSectionHeader(
-              title: '🔥 UNCENSORED & ABLITERATED SLMS (${uncensoredModels.length})',
-              subtitle: 'Zero alignment refusals & abliterated weights for unrestricted edge tasks.',
+              title:
+                  '🔥 UNCENSORED & ABLITERATED SLMS (${uncensoredModels.length})',
+              subtitle:
+                  'Zero alignment refusals & abliterated weights for unrestricted edge tasks.',
               icon: AppIcons.zap,
               color: Colors.deepOrangeAccent,
               tokens: tokens,
@@ -216,20 +216,25 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
             if (uncensoredModels.isEmpty)
               _buildEmptyCategoryCard(
                 title: 'No Uncensored Models Found',
-                subtitle: 'Download or import abliterated / heretic GGUFs for unrestricted local generation.',
+                subtitle:
+                    'Download or import abliterated / heretic GGUFs for unrestricted local generation.',
                 icon: AppIcons.zap,
                 tokens: tokens,
               )
             else
-              ...uncensoredModels.map((m) => _buildModelCard(m, tokens, state, notifier)),
+              ...uncensoredModels.map(
+                (m) => _buildModelCard(m, tokens, state, notifier),
+              ),
             const SizedBox(height: 14),
           ],
 
           // 5. 💬 Standard Chat Models Section
           if (_selectedFilterIndex == 0 || _selectedFilterIndex == 2) ...[
             _buildSectionHeader(
-              title: '💬 STANDARD CHAT & REASONING (${standardChatModels.length})',
-              subtitle: 'GGUF LLM models for offline intelligence, text generation & agents.',
+              title:
+                  '💬 STANDARD CHAT & REASONING (${standardChatModels.length})',
+              subtitle:
+                  'GGUF LLM models for offline intelligence, text generation & agents.',
               icon: AppIcons.messageSquare,
               color: tokens.accent,
               tokens: tokens,
@@ -237,12 +242,15 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
             if (standardChatModels.isEmpty)
               _buildEmptyCategoryCard(
                 title: 'No Standard Chat Models Found',
-                subtitle: 'Import .gguf files (e.g. Qwen, Llama, DeepSeek) to chat 100% offline.',
+                subtitle:
+                    'Import .gguf files (e.g. Qwen, Llama, DeepSeek) to chat 100% offline.',
                 icon: AppIcons.cpu,
                 tokens: tokens,
               )
             else
-              ...standardChatModels.map((m) => _buildModelCard(m, tokens, state, notifier)),
+              ...standardChatModels.map(
+                (m) => _buildModelCard(m, tokens, state, notifier),
+              ),
             const SizedBox(height: 14),
           ],
 
@@ -250,7 +258,8 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
           if (_selectedFilterIndex == 0 || _selectedFilterIndex == 3) ...[
             _buildSectionHeader(
               title: '🎨 IMAGE & DIFFUSION MODELS (${imageModels.length})',
-              subtitle: 'Neural diffusion models for generating images & visual artwork.',
+              subtitle:
+                  'Neural diffusion models for generating images & visual artwork.',
               icon: AppIcons.image,
               color: Colors.purpleAccent,
               tokens: tokens,
@@ -258,12 +267,15 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
             if (imageModels.isEmpty)
               _buildEmptyCategoryCard(
                 title: 'No Image Models Found',
-                subtitle: 'Import .safetensors or diffusion checkpoints for on-device image generation.',
+                subtitle:
+                    'Import .safetensors or diffusion checkpoints for on-device image generation.',
                 icon: AppIcons.image,
                 tokens: tokens,
               )
             else
-              ...imageModels.map((m) => _buildModelCard(m, tokens, state, notifier)),
+              ...imageModels.map(
+                (m) => _buildModelCard(m, tokens, state, notifier),
+              ),
             const SizedBox(height: 14),
           ],
 
@@ -321,8 +333,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
   }) {
     final isSelected = _selectedFilterIndex == index;
     final isUncensoredTab = index == 1;
-    final activeColor =
-        isUncensoredTab ? Colors.deepOrangeAccent : tokens.accent;
+    final activeColor = isUncensoredTab
+        ? Colors.deepOrangeAccent
+        : tokens.accent;
 
     return GestureDetector(
       onTap: () {
@@ -341,7 +354,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
           borderRadius: BorderRadius.circular(9),
           border: isSelected
               ? Border.all(
-                  color: activeColor.withValues(alpha: 0.55), width: 0.8)
+                  color: activeColor.withValues(alpha: 0.55),
+                  width: 0.8,
+                )
               : Border.all(color: Colors.transparent, width: 0.8),
         ),
         child: Row(
@@ -405,10 +420,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                 ),
                 Text(
                   subtitle,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: tokens.textSecondary,
-                  ),
+                  style: TextStyle(fontSize: 10, color: tokens.textSecondary),
                 ),
               ],
             ),
@@ -429,7 +441,11 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
       child: Center(
         child: Column(
           children: [
-            Icon(icon, size: 24, color: tokens.textSecondary.withValues(alpha: 0.5)),
+            Icon(
+              icon,
+              size: 24,
+              color: tokens.textSecondary.withValues(alpha: 0.5),
+            ),
             const SizedBox(height: 6),
             Text(
               title,
@@ -443,10 +459,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 10.5,
-                color: tokens.textSecondary,
-              ),
+              style: TextStyle(fontSize: 10.5, color: tokens.textSecondary),
             ),
           ],
         ),
@@ -508,8 +521,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                               '🔥 UNCENSORED',
                               tokens,
                               color: Colors.deepOrangeAccent,
-                              bgColor: Colors.deepOrangeAccent
-                                  .withValues(alpha: 0.16),
+                              bgColor: Colors.deepOrangeAccent.withValues(
+                                alpha: 0.16,
+                              ),
                             )
                           else
                             _buildTag(
@@ -536,19 +550,19 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                     color: model.isLoadedInRam
                         ? const Color(0xFF10B981).withValues(alpha: 0.18)
                         : isDownloading
-                            ? tokens.accent.withValues(alpha: 0.18)
-                            : isDownloaded
-                                ? const Color(0xFF10B981).withValues(alpha: 0.12)
-                                : tokens.glassBorder.withValues(alpha: 0.5),
+                        ? tokens.accent.withValues(alpha: 0.18)
+                        : isDownloaded
+                        ? const Color(0xFF10B981).withValues(alpha: 0.12)
+                        : tokens.glassBorder.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: model.isLoadedInRam
                           ? const Color(0xFF10B981).withValues(alpha: 0.6)
                           : isDownloading
-                              ? tokens.accent.withValues(alpha: 0.6)
-                              : isDownloaded
-                                  ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                                  : tokens.glassBorder,
+                          ? tokens.accent.withValues(alpha: 0.6)
+                          : isDownloaded
+                          ? const Color(0xFF10B981).withValues(alpha: 0.4)
+                          : tokens.glassBorder,
                       width: 0.8,
                     ),
                   ),
@@ -563,8 +577,8 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                           color: model.isLoadedInRam || isDownloaded
                               ? const Color(0xFF10B981)
                               : isDownloading
-                                  ? tokens.accent
-                                  : tokens.textSecondary,
+                              ? tokens.accent
+                              : tokens.textSecondary,
                           boxShadow: model.isLoadedInRam
                               ? [
                                   const BoxShadow(
@@ -581,18 +595,18 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                         model.isLoadedInRam
                             ? 'In RAM (${model.formattedRamUsage})'
                             : isDownloading
-                                ? 'Downloading ${(downloadProgress * 100).toStringAsFixed(0)}%'
-                                : isDownloaded
-                                    ? '✓ Downloaded'
-                                    : 'Cloud Preset',
+                            ? 'Downloading ${(downloadProgress * 100).toStringAsFixed(0)}%'
+                            : isDownloaded
+                            ? '✓ Downloaded'
+                            : 'Cloud Preset',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.bold,
                           color: model.isLoadedInRam || isDownloaded
                               ? const Color(0xFF10B981)
                               : isDownloading
-                                  ? tokens.accent
-                                  : tokens.textSecondary,
+                              ? tokens.accent
+                              : tokens.textSecondary,
                         ),
                       ),
                     ],
@@ -631,7 +645,8 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    downloadStatus ?? 'Downloading weights to Downloads folder…',
+                    downloadStatus ??
+                        'Downloading weights to Downloads folder…',
                     style: TextStyle(
                       fontSize: 10.5,
                       color: tokens.accent,
@@ -721,8 +736,8 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                           state.loadingModelId == model.id
                               ? 'Loading RAM…'
                               : (model.isLoadedInRam
-                                  ? 'Unload from RAM'
-                                  : 'Load into RAM'),
+                                    ? 'Unload from RAM'
+                                    : 'Load into RAM'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
@@ -740,8 +755,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                             width: 0.8,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(tokens.radiusSm),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusSm,
+                            ),
                           ),
                           padding: EdgeInsets.zero,
                         ),
@@ -754,7 +770,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text('ℹ️ ${model.name} unloaded from RAM.'),
+                                        content: Text(
+                                          'ℹ️ ${model.name} unloaded from RAM.',
+                                        ),
                                         duration: const Duration(seconds: 2),
                                       ),
                                     );
@@ -762,20 +780,31 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                                 } else {
                                   await notifier.loadModelIntoRam(model.id);
                                   if (mounted) {
-                                    final err = ref.read(localModelStoreProvider).errorMessage;
+                                    final err = ref
+                                        .read(localModelStoreProvider)
+                                        .errorMessage;
                                     if (err == null) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
-                                          content: Text('✅ ${model.name} loaded into RAM! Ready to use.'),
-                                          backgroundColor: const Color(0xFF10B981),
+                                          content: Text(
+                                            '✅ ${model.name} loaded into RAM! Ready to use.',
+                                          ),
+                                          backgroundColor: const Color(
+                                            0xFF10B981,
+                                          ),
                                           duration: const Duration(seconds: 2),
                                         ),
                                       );
                                     } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
                                           content: Text('⚠️ $err'),
-                                          backgroundColor: Colors.redAccent.shade700,
+                                          backgroundColor:
+                                              Colors.redAccent.shade700,
                                           duration: const Duration(seconds: 4),
                                         ),
                                       );
@@ -806,8 +835,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                           width: 0.8,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius:
-                              BorderRadius.circular(tokens.radiusSm),
+                          borderRadius: BorderRadius.circular(tokens.radiusSm),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
@@ -824,45 +852,40 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       ),
                     ),
                   ),
-                const SizedBox(width: 6),
+                  const SizedBox(width: 6),
 
-                // Settings Accordion Toggle
-                Material(
-                  color: tokens.glassColor,
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  child: InkWell(
-                    borderRadius:
-                        BorderRadius.circular(tokens.radiusSm),
-                    onTap: () {
-                      setState(() {
-                        _expandedModelId =
-                            isExpanded ? null : model.id;
-                      });
-                    },
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        borderRadius:
-                            BorderRadius.circular(tokens.radiusSm),
-                        border: Border.all(
-                          color: tokens.glassBorder,
-                          width: 0.8,
+                  // Settings Accordion Toggle
+                  Material(
+                    color: tokens.glassColor,
+                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      onTap: () {
+                        setState(() {
+                          _expandedModelId = isExpanded ? null : model.id;
+                        });
+                      },
+                      child: Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(tokens.radiusSm),
+                          border: Border.all(
+                            color: tokens.glassBorder,
+                            width: 0.8,
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        isExpanded
-                            ? AppIcons.chevronUp
-                            : AppIcons.sliders,
-                        size: 14,
-                        color: tokens.textSecondary,
+                        child: Icon(
+                          isExpanded ? AppIcons.chevronUp : AppIcons.sliders,
+                          size: 14,
+                          color: tokens.textSecondary,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
 
             // Expandable Parameter Settings
             if (isExpanded) ...[
@@ -890,8 +913,10 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       ),
                       ButtonSegment(
                         value: LocalModelType.uncensoredGguf,
-                        label:
-                            Text('Uncensored', style: TextStyle(fontSize: 10)),
+                        label: Text(
+                          'Uncensored',
+                          style: TextStyle(fontSize: 10),
+                        ),
                         icon: Icon(AppIcons.zap, size: 11),
                       ),
                       ButtonSegment(
@@ -969,10 +994,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          notifier.updateModelConfig(
-                            model.id,
-                            threads: val,
-                          );
+                          notifier.updateModelConfig(model.id, threads: val);
                         }
                       },
                     ),
@@ -1003,10 +1025,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          notifier.updateModelConfig(
-                            model.id,
-                            gpuLayers: val,
-                          );
+                          notifier.updateModelConfig(model.id, gpuLayers: val);
                         }
                       },
                     ),
@@ -1033,16 +1052,16 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       underline: const SizedBox.shrink(),
                       items: const [
                         DropdownMenuItem(value: 10, child: Text('10 (Fast)')),
-                        DropdownMenuItem(value: 20, child: Text('20 (Balanced)')),
+                        DropdownMenuItem(
+                          value: 20,
+                          child: Text('20 (Balanced)'),
+                        ),
                         DropdownMenuItem(value: 30, child: Text('30 (High)')),
                         DropdownMenuItem(value: 50, child: Text('50 (Ultra)')),
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          notifier.updateImageParams(
-                            model.id,
-                            steps: val,
-                          );
+                          notifier.updateImageParams(model.id, steps: val);
                         }
                       },
                     ),
@@ -1065,9 +1084,18 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       dropdownColor: Theme.of(context).colorScheme.surface,
                       underline: const SizedBox.shrink(),
                       items: const [
-                        DropdownMenuItem(value: '1:1', child: Text('1:1 Square')),
-                        DropdownMenuItem(value: '16:9', child: Text('16:9 Landscape')),
-                        DropdownMenuItem(value: '9:16', child: Text('9:16 Portrait')),
+                        DropdownMenuItem(
+                          value: '1:1',
+                          child: Text('1:1 Square'),
+                        ),
+                        DropdownMenuItem(
+                          value: '16:9',
+                          child: Text('16:9 Landscape'),
+                        ),
+                        DropdownMenuItem(
+                          value: '9:16',
+                          child: Text('9:16 Portrait'),
+                        ),
                       ],
                       onChanged: (val) {
                         if (val != null) {
@@ -1097,16 +1125,19 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       dropdownColor: Theme.of(context).colorScheme.surface,
                       underline: const SizedBox.shrink(),
                       items: const [
-                        DropdownMenuItem(value: 'Euler A', child: Text('Euler A')),
-                        DropdownMenuItem(value: 'DPM++ 2M', child: Text('DPM++ 2M')),
+                        DropdownMenuItem(
+                          value: 'Euler A',
+                          child: Text('Euler A'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'DPM++ 2M',
+                          child: Text('DPM++ 2M'),
+                        ),
                         DropdownMenuItem(value: 'DDIM', child: Text('DDIM')),
                       ],
                       onChanged: (val) {
                         if (val != null) {
-                          notifier.updateImageParams(
-                            model.id,
-                            sampler: val,
-                          );
+                          notifier.updateImageParams(model.id, sampler: val);
                         }
                       },
                     ),
@@ -1120,14 +1151,10 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton.icon(
-                  icon: Icon(AppIcons.trash,
-                      size: 13, color: Colors.redAccent),
+                  icon: Icon(AppIcons.trash, size: 13, color: Colors.redAccent),
                   label: const Text(
                     'Remove Model',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colors.redAccent,
-                    ),
+                    style: TextStyle(fontSize: 11, color: Colors.redAccent),
                   ),
                   onPressed: () {
                     notifier.deleteModel(model.id);

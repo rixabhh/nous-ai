@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/app_logo.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/db/app_database.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/app_logo.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AboutExportScreen extends ConsumerWidget {
@@ -28,13 +28,15 @@ class AboutExportScreen extends ConsumerWidget {
           'updatedAt': conv.updatedAt.toIso8601String(),
         },
         'messages': messages
-            .map((m) => {
-                  'id': m.id,
-                  'role': m.role,
-                  'content': m.content,
-                  'toolName': m.toolName,
-                  'createdAt': m.createdAt.toIso8601String(),
-                })
+            .map(
+              (m) => {
+                'id': m.id,
+                'role': m.role,
+                'content': m.content,
+                'toolName': m.toolName,
+                'createdAt': m.createdAt.toIso8601String(),
+              },
+            )
             .toList(),
       });
     }
@@ -46,7 +48,8 @@ class AboutExportScreen extends ConsumerWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-              'Exported ${conversations.length} conversations to clipboard (JSON)!'),
+            'Exported ${conversations.length} conversations to clipboard (JSON)!',
+          ),
         ),
       );
     }
@@ -124,26 +127,18 @@ class AboutExportScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  child: Center(
-                    child: AppLogo(
-                      size: 44,
-                      color: tokens.accent,
-                      eyeColor: Theme.of(context).brightness == Brightness.dark
-                          ? Colors.black
-                          : Colors.white,
-                      showGlow: true,
-                    ),
-                  ),
+                  child: Center(child: AppLogo(size: 44)),
                 ),
                 const SizedBox(height: 12),
-                Text('PocketStrike',
-                    style: Theme.of(context).textTheme.headlineMedium),
+                Text('Nous', style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 4),
-                Text('Version 1.0.0 (Build 1)',
-                    style: TextStyle(color: tokens.textSecondary)),
+                Text(
+                  'Version 1.0.0 (Build 1)',
+                  style: TextStyle(color: tokens.textSecondary),
+                ),
                 const SizedBox(height: 6),
                 Text(
-                  'Multi-Provider AI Agent Client with MCP & Storage Bridge',
+                  'Autonomous Mobile AI Agent & Local/Hybrid Workstation',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: tokens.textSecondary, fontSize: 12),
                 ),
@@ -153,16 +148,16 @@ class AboutExportScreen extends ConsumerWidget {
           const SizedBox(height: 24),
 
           Text(
-            'DEVELOPER & LINKS',
+            'PROJECT',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: tokens.textSecondary,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: tokens.textSecondary,
+            ),
           ),
           const SizedBox(height: 10),
 
-          // Built by Mohd Abuzar Creator Card
+          // Project source card.
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
@@ -200,10 +195,8 @@ class AboutExportScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Built by Mohd Abuzar',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            'Open-source Nous project',
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.bold,
@@ -211,7 +204,7 @@ class AboutExportScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'PocketStrike AI Assistant & Workstation',
+                            'Source, issues, and development history',
                             style: TextStyle(
                               fontSize: 11.5,
                               color: tokens.textSecondary,
@@ -224,13 +217,16 @@ class AboutExportScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 14),
 
-                // GitHub Profile Link Button
+                // GitHub repository link.
                 InkWell(
                   borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  onTap: () => _openUrl(context, 'https://github.com/AbuZar-Ansarii'),
+                  onTap: () =>
+                      _openUrl(context, 'https://github.com/rixabhh/nous-ai'),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
                       color: tokens.accent.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(tokens.radiusSm),
@@ -252,82 +248,14 @@ class AboutExportScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const Text(
-                                'GitHub Profile',
+                                'GitHub Repository',
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
                               Text(
-                                'https://github.com/AbuZar-Ansarii',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: tokens.textSecondary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          AppIcons.chevronRight,
-                          size: 14,
-                          color: tokens.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // YouTube Channel Link Button
-                InkWell(
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  onTap: () => _openUrl(
-                      context, 'https://www.youtube.com/@thevoidkernel'),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF0000).withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                      border: Border.all(
-                        color: const Color(0xFFFF0000).withValues(alpha: 0.3),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 22,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFF0000),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Center(
-                            child: Icon(
-                              Icons.play_arrow_rounded,
-                              size: 12,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Thevoidkernel youtube',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                'https://www.youtube.com/@thevoidkernel',
+                                'https://github.com/rixabhh/nous-ai',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: tokens.textSecondary,
@@ -355,10 +283,10 @@ class AboutExportScreen extends ConsumerWidget {
           Text(
             'DATA MANAGEMENT',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                  color: tokens.textSecondary,
-                ),
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.8,
+              color: tokens.textSecondary,
+            ),
           ),
           const SizedBox(height: 10),
 
@@ -372,8 +300,10 @@ class AboutExportScreen extends ConsumerWidget {
 
           OutlinedButton.icon(
             icon: const Icon(AppIcons.trash2, color: Colors.redAccent),
-            label: const Text('Wipe All Local Data',
-                style: TextStyle(color: Colors.redAccent)),
+            label: const Text(
+              'Wipe All Local Data',
+              style: TextStyle(color: Colors.redAccent),
+            ),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
               side: const BorderSide(color: Colors.redAccent),
@@ -401,9 +331,9 @@ class AboutExportScreen extends ConsumerWidget {
           mode: LaunchMode.platformDefault,
         );
         if (!fallbackLaunched && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not open $urlString')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Could not open $urlString')));
         }
       }
     } catch (e) {
@@ -411,9 +341,9 @@ class AboutExportScreen extends ConsumerWidget {
         await launchUrl(uri);
       } catch (err) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error opening link: $err')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text('Error opening link: $err')));
         }
       }
     }

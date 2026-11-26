@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/core/storage/secure_keys.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/shared/widgets/status_dot.dart';
-import 'package:pocketstrike/features/telegram/telegram_service.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/core/storage/secure_keys.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/status_dot.dart';
+import 'package:nous/features/telegram/telegram_service.dart';
 
 class TelegramSettingsScreen extends ConsumerStatefulWidget {
   const TelegramSettingsScreen({super.key});
@@ -28,8 +28,7 @@ class _TelegramSettingsScreenState
   }
 
   Future<void> _load() async {
-    final token =
-        await ref.read(secureKeyStoreProvider).readTelegramToken();
+    final token = await ref.read(secureKeyStoreProvider).readTelegramToken();
     final state = ref.read(telegramServiceProvider);
     _tokenController.text = token ?? '';
     _chatIdController.text = state.allowedChatId ?? '';
@@ -104,7 +103,7 @@ class _TelegramSettingsScreenState
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Connect a Telegram Bot token to query PocketStrike remotely. '
+                  'Connect a Telegram Bot token to query Nous remotely. '
                   'Only messages from your allowed Chat ID will be processed.',
                   style: TextStyle(color: tokens.textSecondary),
                 ),
@@ -137,7 +136,8 @@ class _TelegramSettingsScreenState
             decoration: InputDecoration(
               labelText: 'Allowed Chat ID (optional filter)',
               hintText: 'e.g. 987654321',
-              helperText: 'Leave blank to allow any chat, or restrict to your Telegram ID.',
+              helperText:
+                  'Leave blank to allow any chat, or restrict to your Telegram ID.',
               helperMaxLines: 2,
               filled: true,
               fillColor: tokens.glassColor,
@@ -170,7 +170,11 @@ class _TelegramSettingsScreenState
                     color: tokens.accent.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(AppIcons.sparkles, color: tokens.accent, size: 18),
+                  child: Icon(
+                    AppIcons.sparkles,
+                    color: tokens.accent,
+                    size: 18,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -180,8 +184,8 @@ class _TelegramSettingsScreenState
                       Text(
                         'Always-On 24/7 Relay',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -213,7 +217,9 @@ class _TelegramSettingsScreenState
             decoration: BoxDecoration(
               color: tokens.glassColor.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: tokens.glassBorder.withValues(alpha: 0.5),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,8 +243,8 @@ class _TelegramSettingsScreenState
                 Text(
                   '• Send /start or /id on Telegram to get your Chat ID.\n'
                   '• Send /ping to check agent connectivity.\n'
-                  '• Send any question or coding task and PocketStrike processes it with your active AI provider.\n'
-                  '• For 24/7 reliability on Android, set Battery Usage for PocketStrike to "Unrestricted" in Android App Settings.',
+                  '• Send any question or coding task and Nous processes it with your active AI provider.\n'
+                  '• For 24/7 reliability on Android, set Battery Usage for Nous to "Unrestricted" in Android App Settings.',
                   style: TextStyle(
                     fontSize: 11,
                     height: 1.45,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/agent/data/cron_task_store.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/agent/data/cron_task_store.dart';
 
 class CronTasksScreen extends ConsumerWidget {
   const CronTasksScreen({super.key});
@@ -29,7 +29,9 @@ class CronTasksScreen extends ConsumerWidget {
           ),
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.radiusLg)),
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(tokens.radiusLg),
+            ),
             border: Border.all(color: tokens.glassBorder),
           ),
           child: Column(
@@ -40,8 +42,10 @@ class CronTasksScreen extends ConsumerWidget {
                 children: [
                   Icon(AppIcons.sparkles, color: tokens.accent, size: 20),
                   const SizedBox(width: 8),
-                  Text('New Task / Cron Job',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'New Task / Cron Job',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -57,7 +61,8 @@ class CronTasksScreen extends ConsumerWidget {
               TextField(
                 controller: promptController,
                 decoration: InputDecoration(
-                  labelText: 'Prompt / Instruction (e.g. Remind me to drink water)',
+                  labelText:
+                      'Prompt / Instruction (e.g. Remind me to drink water)',
                   filled: true,
                   fillColor: tokens.glassColor,
                 ),
@@ -73,7 +78,8 @@ class CronTasksScreen extends ConsumerWidget {
                       max: 240,
                       divisions: 47,
                       activeColor: tokens.accent,
-                      onChanged: (val) => setSheetState(() => delayMinutes = val),
+                      onChanged: (val) =>
+                          setSheetState(() => delayMinutes = val),
                     ),
                   ),
                 ],
@@ -98,7 +104,9 @@ class CronTasksScreen extends ConsumerWidget {
                     prompt: promptController.text.trim().isEmpty
                         ? titleController.text.trim()
                         : promptController.text.trim(),
-                    type: isRecurring ? CronTaskType.recurring : CronTaskType.oneShot,
+                    type: isRecurring
+                        ? CronTaskType.recurring
+                        : CronTaskType.oneShot,
                     nextRunAt: now.add(Duration(minutes: delayMinutes.toInt())),
                     recurringSchedule: isRecurring ? 'daily_7am' : null,
                     createdAt: now,
@@ -130,7 +138,10 @@ class CronTasksScreen extends ConsumerWidget {
         onPressed: () => _showAddTaskSheet(context, ref),
         backgroundColor: tokens.accent,
         icon: Icon(Icons.add, color: tokens.onAccent),
-        label: Text('Add Task', style: TextStyle(color: tokens.onAccent, fontWeight: FontWeight.bold)),
+        label: Text(
+          'Add Task',
+          style: TextStyle(color: tokens.onAccent, fontWeight: FontWeight.bold),
+        ),
       ),
       body: tasks.isEmpty
           ? Center(
@@ -139,8 +150,10 @@ class CronTasksScreen extends ConsumerWidget {
                 children: [
                   Icon(Icons.alarm_off, size: 56, color: tokens.textSecondary),
                   const SizedBox(height: 14),
-                  Text('No Active Tasks or Reminders',
-                      style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'No Active Tasks or Reminders',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     'Say "remind me to drink water in 1 hour"\nor tap + Add Task to create a schedule.',
@@ -186,9 +199,7 @@ class CronTasksScreen extends ConsumerWidget {
                           children: [
                             Text(
                               task.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
+                              style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 2),
@@ -197,23 +208,30 @@ class CronTasksScreen extends ConsumerWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  fontSize: 12, color: tokens.textSecondary),
+                                fontSize: 12,
+                                color: tokens.textSecondary,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Next Run: ${task.nextRunAt.hour.toString().padLeft(2, "0")}:${task.nextRunAt.minute.toString().padLeft(2, "0")} (${task.type == CronTaskType.recurring ? "Recurring" : "One-Shot"})',
                               style: TextStyle(
-                                  fontSize: 11,
-                                  color: tokens.accent,
-                                  fontWeight: FontWeight.w600),
+                                fontSize: 11,
+                                color: tokens.accent,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                        onPressed: () =>
-                            ref.read(cronTaskProvider.notifier).deleteTask(task.id),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.redAccent,
+                        ),
+                        onPressed: () => ref
+                            .read(cronTaskProvider.notifier)
+                            .deleteTask(task.id),
                       ),
                     ],
                   ),

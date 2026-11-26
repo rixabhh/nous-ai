@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/app_logo.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
+import 'package:nous/app/router.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/app_logo.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
 
 /// First-run onboarding carousel.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -24,26 +24,30 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     (
       icon: AppIcons.messageSquare,
       title: 'Chat with any AI',
-      body: 'OpenAI, Claude, Gemini, Groq, OpenRouter, Ollama — '
+      body:
+          'OpenAI, Claude, Gemini, Groq, OpenRouter, Ollama — '
           'or your own endpoint. Streaming, markdown, code highlighting.',
     ),
     (
       icon: AppIcons.bot,
       title: 'Agent mode',
-      body: 'Let the model plan and act: it calls tools step by step '
+      body:
+          'Let the model plan and act: it calls tools step by step '
           'while you watch a live timeline — with confirmations for '
           'risky actions.',
     ),
     (
       icon: AppIcons.plug,
       title: 'Connect MCP servers',
-      body: 'Plug into Model Context Protocol servers and their tools '
+      body:
+          'Plug into Model Context Protocol servers and their tools '
           'merge straight into your agent.',
     ),
     (
       icon: AppIcons.shieldCheck,
       title: 'Private by design',
-      body: 'API keys live in the device keystore, chats stay on-device, '
+      body:
+          'API keys live in the device keystore, chats stay on-device, '
           'and destructive actions always need your approval first.',
     ),
   ];
@@ -87,24 +91,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           height: 96,
                           decoration: BoxDecoration(
                             color: tokens.glassColor,
-                            borderRadius:
-                                BorderRadius.circular(tokens.radiusLg),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radiusLg,
+                            ),
                             border: Border.all(color: tokens.glassBorder),
                             boxShadow: tokens.softShadow,
                           ),
                           child: slide.icon == AppIcons.bot
-                              ? Center(
-                                  child: AppLogo(
-                                    size: 58,
-                                    color: tokens.accent,
-                                    eyeColor: Theme.of(context).brightness == Brightness.dark
-                                        ? Colors.black
-                                        : Colors.white,
-                                    showGlow: true,
-                                  ),
-                                )
-                              : Icon(slide.icon,
-                                  size: 44, color: tokens.accent),
+                              ? Center(child: AppLogo(size: 58))
+                              : Icon(
+                                  slide.icon,
+                                  size: 44,
+                                  color: tokens.accent,
+                                ),
                         ),
                         const SizedBox(height: 28),
                         Text(
@@ -115,9 +114,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         const SizedBox(height: 12),
                         Text(
                           slide.body,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: tokens.textSecondary),
                           textAlign: TextAlign.center,
                         ),

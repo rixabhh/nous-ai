@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/agent/data/hermes_memory_store.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/features/agent/data/markdown_memory_store.dart';
 
-class HermesEvolutionScreen extends ConsumerStatefulWidget {
-  const HermesEvolutionScreen({super.key});
+class MemoryEvolutionScreen extends ConsumerStatefulWidget {
+  const MemoryEvolutionScreen({super.key});
 
   @override
-  ConsumerState<HermesEvolutionScreen> createState() =>
-      _HermesEvolutionScreenState();
+  ConsumerState<MemoryEvolutionScreen> createState() =>
+      _MemoryEvolutionScreenState();
 }
 
-class _HermesEvolutionScreenState
-    extends ConsumerState<HermesEvolutionScreen>
+class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late TextEditingController _userController;
@@ -25,7 +24,7 @@ class _HermesEvolutionScreenState
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    final memory = ref.read(hermesMemoryProvider);
+    final memory = ref.read(markdownMemoryProvider);
     _userController = TextEditingController(text: memory.userProfile);
     _memoryController = TextEditingController(text: memory.memoryBase);
     _soulController = TextEditingController(text: memory.agentSoul);
@@ -41,7 +40,7 @@ class _HermesEvolutionScreenState
   }
 
   Future<void> _saveCurrentTab() async {
-    final notifier = ref.read(hermesMemoryProvider.notifier);
+    final notifier = ref.read(markdownMemoryProvider.notifier);
     if (_tabController.index == 0) {
       await notifier.updateUserProfile(_userController.text);
     } else if (_tabController.index == 1) {
@@ -52,7 +51,7 @@ class _HermesEvolutionScreenState
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Hermes memory updated successfully!'),
+          content: Text('Nous memory updated successfully!'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -62,19 +61,23 @@ class _HermesEvolutionScreenState
   @override
   Widget build(BuildContext context) {
     final tokens = context.glass;
-    final state = ref.watch(hermesMemoryProvider);
-    final notifier = ref.read(hermesMemoryProvider.notifier);
+    final state = ref.watch(markdownMemoryProvider);
+    final notifier = ref.read(markdownMemoryProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Hermes Self-Evolving Agent',
+          'Nous Memory',
           style: Theme.of(context).textTheme.titleMedium,
         ),
         actions: [
           IconButton(
             tooltip: 'Reset Memory to Defaults',
-            icon: Icon(AppIcons.rotateCcw, size: 18, color: tokens.textSecondary),
+            icon: Icon(
+              AppIcons.rotateCcw,
+              size: 18,
+              color: tokens.textSecondary,
+            ),
             onPressed: () async {
               final confirmed = await showDialog<bool>(
                 context: context,
@@ -97,13 +100,15 @@ class _HermesEvolutionScreenState
               );
               if (confirmed == true) {
                 await notifier.resetToDefaults();
-                final updated = ref.read(hermesMemoryProvider);
+                final updated = ref.read(markdownMemoryProvider);
                 _userController.text = updated.userProfile;
                 _memoryController.text = updated.memoryBase;
                 _soulController.text = updated.agentSoul;
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Memory reset to clean defaults.')),
+                    const SnackBar(
+                      content: Text('Memory reset to clean defaults.'),
+                    ),
                   );
                 }
               }
@@ -141,15 +146,16 @@ class _HermesEvolutionScreenState
                     children: [
                       Text(
                         'Autonomous Self-Evolution',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleSmall
-                            ?.copyWith(fontWeight: FontWeight.bold),
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Text(
                         'Agent grows with user personality and remembers facts across sessions.',
                         style: TextStyle(
-                            fontSize: 11, color: tokens.textSecondary),
+                          fontSize: 11,
+                          color: tokens.textSecondary,
+                        ),
                       ),
                     ],
                   ),
@@ -175,14 +181,11 @@ class _HermesEvolutionScreenState
                     children: [
                       Text(
                         'USER.md (Learned User Personality & Traits)',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.8,
-                              color: tokens.textSecondary,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.8,
+                          color: tokens.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(
@@ -191,13 +194,16 @@ class _HermesEvolutionScreenState
                           maxLines: null,
                           expands: true,
                           style: const TextStyle(
-                              fontFamily: 'monospace', fontSize: 13),
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                          ),
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: tokens.glassColor,
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(tokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                tokens.radiusSm,
+                              ),
                               borderSide: BorderSide(color: tokens.glassBorder),
                             ),
                           ),
@@ -215,14 +221,11 @@ class _HermesEvolutionScreenState
                     children: [
                       Text(
                         'MEMORY.md (Persistent Environment & Task Context)',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.8,
-                              color: tokens.textSecondary,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.8,
+                          color: tokens.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(
@@ -231,13 +234,16 @@ class _HermesEvolutionScreenState
                           maxLines: null,
                           expands: true,
                           style: const TextStyle(
-                              fontFamily: 'monospace', fontSize: 13),
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                          ),
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: tokens.glassColor,
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(tokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                tokens.radiusSm,
+                              ),
                               borderSide: BorderSide(color: tokens.glassBorder),
                             ),
                           ),
@@ -254,15 +260,12 @@ class _HermesEvolutionScreenState
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SOUL.md (Hermes Agent Identity & Tone)',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.8,
-                              color: tokens.textSecondary,
-                            ),
+                        'SOUL.md (Nous Agent Identity & Tone)',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.8,
+                          color: tokens.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Expanded(
@@ -271,13 +274,16 @@ class _HermesEvolutionScreenState
                           maxLines: null,
                           expands: true,
                           style: const TextStyle(
-                              fontFamily: 'monospace', fontSize: 13),
+                            fontFamily: 'monospace',
+                            fontSize: 13,
+                          ),
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: tokens.glassColor,
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(tokens.radiusSm),
+                              borderRadius: BorderRadius.circular(
+                                tokens.radiusSm,
+                              ),
                               borderSide: BorderSide(color: tokens.glassBorder),
                             ),
                           ),

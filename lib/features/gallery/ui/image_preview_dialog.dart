@@ -2,16 +2,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/features/gallery/application/gallery_controller.dart';
-import 'package:pocketstrike/features/gallery/data/gallery_item.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/features/gallery/application/gallery_controller.dart';
+import 'package:nous/features/gallery/data/gallery_item.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
 
 class ImagePreviewDialog extends ConsumerStatefulWidget {
-  const ImagePreviewDialog({
-    super.key,
-    required this.item,
-  });
+  const ImagePreviewDialog({super.key, required this.item});
 
   final GalleryItem item;
 
@@ -61,7 +58,9 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
         content: Row(
           children: [
             Icon(
-              success ? Icons.check_circle_rounded : Icons.error_outline_rounded,
+              success
+                  ? Icons.check_circle_rounded
+                  : Icons.error_outline_rounded,
               color: success ? const Color(0xFF00FFCC) : Colors.redAccent,
               size: 20,
             ),
@@ -69,7 +68,7 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
             Expanded(
               child: Text(
                 success
-                    ? 'Saved to Gallery in Pictures/PocketStrike'
+                    ? 'Saved to Gallery in Pictures/Nous'
                     : 'Failed to save image to gallery',
                 style: const TextStyle(fontSize: 13, color: Colors.white),
               ),
@@ -224,8 +223,11 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white24, width: 0.8),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded,
-                            color: Colors.white, size: 20),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ),
@@ -233,7 +235,9 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
                   Expanded(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.black54,
                         borderRadius: BorderRadius.circular(16),
@@ -275,8 +279,10 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
               right: 20,
               child: Center(
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF141822).withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(32),

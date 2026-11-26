@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:pocketstrike/app/theme/app_theme.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/agent/domain/agent_event.dart';
+import 'package:nous/app/theme/app_theme.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/features/agent/domain/agent_event.dart';
 
-/// Modern executive live animated tool-call timeline shown during agent execution (Hermes / OpenClaw style).
+/// Modern executive live animated tool-call timeline shown during agent execution (compact agent-console style).
 class AgentTimeline extends StatefulWidget {
   const AgentTimeline({super.key, required this.steps, this.running = false});
 
@@ -42,7 +42,8 @@ class _AgentTimelineState extends State<AgentTimeline> {
       }
     } else {
       final toolCount = widget.steps.where((s) => s.type == 'toolCall').length;
-      currentActionText = 'Agent completed $toolCount action${toolCount == 1 ? '' : 's'}';
+      currentActionText =
+          'Agent completed $toolCount action${toolCount == 1 ? '' : 's'}';
     }
 
     return Align(
@@ -83,7 +84,10 @@ class _AgentTimelineState extends State<AgentTimeline> {
               borderRadius: BorderRadius.circular(16),
               onTap: () => setState(() => _expanded = !_expanded),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
                 child: Row(
                   children: [
                     // Icon Badge
@@ -126,9 +130,13 @@ class _AgentTimelineState extends State<AgentTimeline> {
                                 const SizedBox(width: 6),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 5, vertical: 1),
+                                    horizontal: 5,
+                                    vertical: 1,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: tokens.accent.withValues(alpha: 0.12),
+                                    color: tokens.accent.withValues(
+                                      alpha: 0.12,
+                                    ),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
@@ -148,7 +156,9 @@ class _AgentTimelineState extends State<AgentTimeline> {
                             currentActionText,
                             style: AppTheme.mono(
                               fontSize: 11,
-                              color: isDark ? Colors.white70 : theme.colorScheme.onSurface,
+                              color: isDark
+                                  ? Colors.white70
+                                  : theme.colorScheme.onSurface,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -255,4 +265,3 @@ class _StepRow extends StatelessWidget {
     return json.length > 120 ? '${json.substring(0, 120)}…' : json;
   }
 }
-

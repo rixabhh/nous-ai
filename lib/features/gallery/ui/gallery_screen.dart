@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/features/gallery/application/gallery_controller.dart';
-import 'package:pocketstrike/features/gallery/data/gallery_item.dart';
-import 'package:pocketstrike/features/gallery/ui/image_preview_dialog.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/empty_state.dart';
+import 'package:nous/app/router.dart';
+import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/features/gallery/application/gallery_controller.dart';
+import 'package:nous/features/gallery/data/gallery_item.dart';
+import 'package:nous/features/gallery/ui/image_preview_dialog.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/empty_state.dart';
 
 class GalleryScreen extends ConsumerStatefulWidget {
   const GalleryScreen({super.key});
@@ -90,9 +90,8 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
         ],
       ),
       body: imagesAsync.when(
-        loading: () => Center(
-          child: CircularProgressIndicator(color: tokens.accent),
-        ),
+        loading: () =>
+            Center(child: CircularProgressIndicator(color: tokens.accent)),
         error: (err, _) => Center(
           child: EmptyState(
             icon: Icons.error_outline_rounded,
@@ -229,8 +228,10 @@ class _GalleryGridCard extends ConsumerWidget {
                 left: 0,
                 right: 0,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -258,7 +259,9 @@ class _GalleryGridCard extends ConsumerWidget {
                       ),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 1.5),
+                          horizontal: 4,
+                          vertical: 1.5,
+                        ),
                         decoration: BoxDecoration(
                           color: tokens.accent.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(4),
