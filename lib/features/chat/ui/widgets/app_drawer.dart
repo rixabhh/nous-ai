@@ -1,11 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/app_logo.dart';
 import 'package:nous/features/agent/data/cron_task_store.dart';
@@ -29,7 +27,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final conversations = ref.watch(conversationsProvider);
     final currentId = ref.watch(currentConversationIdProvider);
     final configs = ref.watch(providerConfigsProvider).valueOrNull ?? const [];
@@ -82,7 +80,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                     padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
                     child: Row(
                       children: [
-                        // Cool Phone-in-Hand Glass Badge
+                        // Compact device badge.
                         Container(
                           width: 30,
                           height: 30,
@@ -178,10 +176,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       vertical: 3,
                     ),
                     child: Material(
-                      color: tokens.glassColor,
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      color: tokens.interactive,
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
+                        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                         onTap: () {
                           Navigator.of(context).maybePop();
                           context.push(AppRoutes.settingsTasks);
@@ -193,10 +191,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
                             border: Border.all(
-                              color: tokens.glassBorder,
+                              color: tokens.border,
                               width: 0.8,
                             ),
                           ),
@@ -263,10 +261,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                       vertical: 3,
                     ),
                     child: Material(
-                      color: tokens.glassColor,
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      color: tokens.interactive,
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       child: InkWell(
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
+                        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                         onTap: () {
                           Navigator.of(context).maybePop();
                           context.push(AppRoutes.gallery);
@@ -278,10 +276,10 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
                             border: Border.all(
-                              color: tokens.glassBorder,
+                              color: tokens.border,
                               width: 0.8,
                             ),
                           ),
@@ -370,22 +368,22 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                           ),
                           isDense: true,
                           filled: true,
-                          fillColor: tokens.glassColor,
+                          fillColor: tokens.interactive,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
                             borderSide: BorderSide(
-                              color: tokens.glassBorder,
+                              color: tokens.border,
                               width: 0.8,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
                             borderSide: BorderSide(
-                              color: tokens.glassBorder,
+                              color: tokens.border,
                               width: 0.8,
                             ),
                           ),
@@ -412,12 +410,12 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                   // ---- 4. Clean & Professional MCP & Settings Bottom Bar ----
                   Container(
                     decoration: BoxDecoration(
-                      color: isDark ? Colors.black : tokens.glassColor,
+                      color: isDark ? Colors.black : tokens.interactive,
                       border: Border(
                         top: BorderSide(
                           color: isDark
                               ? Colors.white.withValues(alpha: 0.08)
-                              : tokens.glassBorder,
+                              : tokens.border,
                           width: 0.8,
                         ),
                       ),
@@ -489,7 +487,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    backgroundColor: tokens.glassColor,
+                                    backgroundColor: tokens.interactive,
                                     foregroundColor: Theme.of(
                                       context,
                                     ).colorScheme.onSurface,
@@ -501,7 +499,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(
-                                        tokens.radiusSm,
+                                        AstryxTokens.radiusElement,
                                       ),
                                     ),
                                     padding: const EdgeInsets.symmetric(
@@ -538,7 +536,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                     ),
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    backgroundColor: tokens.glassColor,
+                                    backgroundColor: tokens.interactive,
                                     foregroundColor: Theme.of(
                                       context,
                                     ).colorScheme.onSurface,
@@ -550,7 +548,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(
-                                        tokens.radiusSm,
+                                        AstryxTokens.radiusElement,
                                       ),
                                     ),
                                     padding: const EdgeInsets.symmetric(
@@ -568,13 +566,13 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
 
                             // 3. Settings Gear Icon Button
                             Material(
-                              color: tokens.glassColor,
+                              color: tokens.interactive,
                               borderRadius: BorderRadius.circular(
-                                tokens.radiusSm,
+                                AstryxTokens.radiusElement,
                               ),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(
-                                  tokens.radiusSm,
+                                  AstryxTokens.radiusElement,
                                 ),
                                 onTap: () {
                                   Navigator.of(context).maybePop();
@@ -585,7 +583,7 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
                                   height: 32,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(
-                                      tokens.radiusSm,
+                                      AstryxTokens.radiusElement,
                                     ),
                                     border: Border.all(
                                       color: tokens.accent.withValues(
@@ -614,21 +612,16 @@ class _AppDrawerState extends ConsumerState<AppDrawer> {
             ),
           ),
 
-          // 2. Right Side Frosted Glass Blur Area ONLY (strictly clipped to right side)
+          // Tap outside the drawer to dismiss it.
           Expanded(
-            child: ClipRect(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  Navigator.of(context).pop();
-                },
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18.0, sigmaY: 18.0),
-                  child: Container(
-                    color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.28),
-                  ),
-                ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.lightImpact();
+                Navigator.of(context).pop();
+              },
+              child: ColoredBox(
+                color: Colors.black.withValues(alpha: isDark ? 0.50 : 0.28),
               ),
             ),
           ),

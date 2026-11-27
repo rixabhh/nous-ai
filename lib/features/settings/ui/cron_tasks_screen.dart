@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/agent/data/cron_task_store.dart';
 
 class CronTasksScreen extends ConsumerWidget {
   const CronTasksScreen({super.key});
 
   void _showAddTaskSheet(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final titleController = TextEditingController();
     final promptController = TextEditingController();
     double delayMinutes = 30;
@@ -30,9 +30,9 @@ class CronTasksScreen extends ConsumerWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).scaffoldBackgroundColor,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(tokens.radiusLg),
+              top: Radius.circular(AstryxTokens.radiusPage),
             ),
-            border: Border.all(color: tokens.glassBorder),
+            border: Border.all(color: tokens.border),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -54,7 +54,7 @@ class CronTasksScreen extends ConsumerWidget {
                 decoration: InputDecoration(
                   labelText: 'Task Title (e.g. Drink Water)',
                   filled: true,
-                  fillColor: tokens.glassColor,
+                  fillColor: tokens.interactive,
                 ),
               ),
               const SizedBox(height: 12),
@@ -64,7 +64,7 @@ class CronTasksScreen extends ConsumerWidget {
                   labelText:
                       'Prompt / Instruction (e.g. Remind me to drink water)',
                   filled: true,
-                  fillColor: tokens.glassColor,
+                  fillColor: tokens.interactive,
                 ),
               ),
               const SizedBox(height: 14),
@@ -91,7 +91,7 @@ class CronTasksScreen extends ConsumerWidget {
                 onChanged: (val) => setSheetState(() => isRecurring = val),
               ),
               const SizedBox(height: 16),
-              GlassButton(
+              AppButton(
                 label: 'Create Scheduled Task',
                 icon: AppIcons.plus,
                 expanded: true,
@@ -124,7 +124,7 @@ class CronTasksScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final tasks = ref.watch(cronTaskProvider);
 
     return Scaffold(
@@ -172,9 +172,9 @@ class CronTasksScreen extends ConsumerWidget {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    border: Border.all(color: tokens.glassBorder),
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    border: Border.all(color: tokens.border),
                   ),
                   child: Row(
                     children: [

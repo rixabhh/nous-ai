@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/app_logo.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 
 /// First-run onboarding carousel.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -59,7 +59,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -90,12 +90,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           width: 96,
                           height: 96,
                           decoration: BoxDecoration(
-                            color: tokens.glassColor,
+                            color: tokens.interactive,
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusLg,
+                              AstryxTokens.radiusPage,
                             ),
-                            border: Border.all(color: tokens.glassBorder),
-                            boxShadow: tokens.softShadow,
+                            border: Border.all(color: tokens.border),
+                            boxShadow: tokens.shadowLow,
                           ),
                           child: slide.icon == AppIcons.bot
                               ? Center(child: AppLogo(size: 58))
@@ -144,7 +144,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             Padding(
               padding: const EdgeInsets.all(24),
-              child: GlassButton(
+              child: AppButton(
                 label: _page == _slides.length - 1 ? 'Get started' : 'Next',
                 expanded: true,
                 onPressed: () {

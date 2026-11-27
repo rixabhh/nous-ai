@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'package:nous/features/mcp/application/mcp_controller.dart';
@@ -12,7 +12,7 @@ class McpToggleMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final servers = ref.watch(mcpServersProvider).valueOrNull ?? const [];
     final activeId = ref.watch(currentConversationIdProvider);
     final conversation = ref.watch(currentConversationProvider).valueOrNull;

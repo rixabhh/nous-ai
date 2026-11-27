@@ -5,7 +5,7 @@ import 'package:flutter_highlight/themes/atom-one-dark.dart';
 import 'package:flutter_highlight/themes/atom-one-light.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../app/theme/glass_tokens.dart';
+import '../../app/theme/astryx_tokens.dart';
 
 /// Terminal-styled code block with language label and copy button.
 class CodeBlock extends StatelessWidget {
@@ -16,15 +16,15 @@ class CodeBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: tokens.terminalSurface,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: tokens.glassBorder),
+        color: tokens.codeSurface,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+        border: Border.all(color: tokens.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,7 +32,7 @@ class CodeBlock extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: tokens.glassBorder)),
+              border: Border(bottom: BorderSide(color: tokens.border)),
             ),
             child: Row(
               children: [

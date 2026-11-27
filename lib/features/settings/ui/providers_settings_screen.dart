@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/shared/widgets/status_dot.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 
@@ -13,7 +13,7 @@ class ProvidersSettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final configs = ref.watch(providerConfigsProvider).valueOrNull ?? const [];
 
     return Scaffold(
@@ -44,7 +44,7 @@ class ProvidersSettingsScreen extends ConsumerWidget {
                       style: TextStyle(color: tokens.textSecondary),
                     ),
                     const SizedBox(height: 24),
-                    GlassButton(
+                    AppButton(
                       label: 'Add AI Provider',
                       icon: AppIcons.plus,
                       onPressed: () =>
@@ -61,17 +61,17 @@ class ProvidersSettingsScreen extends ConsumerWidget {
                   Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: tokens.glassColor,
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      color: tokens.interactive,
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       border: Border.all(
                         color: config.isDefault
                             ? tokens.accent
-                            : tokens.glassBorder,
+                            : tokens.border,
                       ),
                     ),
                     child: Material(
                       color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       child: ListTile(
                         leading: StatusDot(
                           state: config.hasKey
@@ -155,7 +155,7 @@ class ProvidersSettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 const SizedBox(height: 12),
-                GlassButton(
+                AppButton(
                   label: 'Add Another Provider',
                   icon: AppIcons.plus,
                   expanded: true,

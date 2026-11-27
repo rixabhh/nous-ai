@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mcp_dart/mcp_dart.dart' show Tool;
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/mcp/application/mcp_controller.dart';
 import 'package:nous/features/mcp/ui/mcp_marketplace_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -259,7 +259,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
@@ -272,9 +272,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           borderRadius: BorderRadius.vertical(
-            top: Radius.circular(tokens.radiusLg),
+            top: Radius.circular(AstryxTokens.radiusPage),
           ),
-          border: Border(top: BorderSide(color: tokens.glassBorder)),
+          border: Border(top: BorderSide(color: tokens.border)),
         ),
         padding: EdgeInsets.fromLTRB(
           20,
@@ -410,7 +410,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     ActionChip(
                       avatar: const Icon(AppIcons.zap, size: 14),
                       label: const Text('FastMCP Calc'),
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       onPressed: () => _applyPreset(
                         name: 'FastMCP Calculator',
                         url: 'https://bizarre-gold-antelope.fastmcp.app/mcp',
@@ -422,7 +422,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     ActionChip(
                       avatar: const Icon(AppIcons.smartphone, size: 14),
                       label: const Text('PC Tools (SSE)'),
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       onPressed: () => _applyPreset(
                         name: 'Local PC Tools',
                         url: 'http://10.84.104.59:8000/sse',
@@ -434,7 +434,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     ActionChip(
                       avatar: const Icon(Icons.menu_book_rounded, size: 14),
                       label: const Text('Notion MCP'),
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       onPressed: () => _applyPreset(
                         name: 'Notion MCP',
                         url: 'https://api.smithery.ai/mcp/v1/notion',
@@ -448,7 +448,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     ActionChip(
                       avatar: const Icon(AppIcons.code, size: 14),
                       label: const Text('GitHub MCP'),
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       onPressed: () => _applyPreset(
                         name: 'GitHub MCP',
                         url: 'https://api.smithery.ai/mcp/v1/github',
@@ -460,7 +460,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     ActionChip(
                       avatar: const Icon(Icons.bolt_rounded, size: 14),
                       label: const Text('Linear MCP'),
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       onPressed: () => _applyPreset(
                         name: 'Linear MCP',
                         url: 'https://api.smithery.ai/mcp/v1/linear',
@@ -474,7 +474,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                     ActionChip(
                       avatar: const Icon(AppIcons.brain, size: 14),
                       label: const Text('Local Memory'),
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       onPressed: () => _applyPreset(
                         name: 'Memory Server',
                         url: 'http://localhost:8080/mcp',
@@ -494,17 +494,17 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                   labelText: 'Server Name (optional)',
                   hintText: 'e.g. Linear MCP / Notion MCP / GitHub MCP',
                   filled: true,
-                  fillColor: tokens.glassColor,
+                  fillColor: tokens.interactive,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    borderSide: BorderSide(color: tokens.glassBorder),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    borderSide: BorderSide(color: tokens.border),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    borderSide: BorderSide(color: tokens.glassBorder),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    borderSide: BorderSide(color: tokens.border),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     borderSide: BorderSide(color: tokens.accent, width: 1.2),
                   ),
                 ),
@@ -521,17 +521,17 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                       ? 'http://10.84.104.59:8000/sse'
                       : 'https://mcp.example.com/mcp',
                   filled: true,
-                  fillColor: tokens.glassColor,
+                  fillColor: tokens.interactive,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    borderSide: BorderSide(color: tokens.glassBorder),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    borderSide: BorderSide(color: tokens.border),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    borderSide: BorderSide(color: tokens.glassBorder),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    borderSide: BorderSide(color: tokens.border),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     borderSide: BorderSide(color: tokens.accent, width: 1.2),
                   ),
                 ),
@@ -598,9 +598,9 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: tokens.glassColor,
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  border: Border.all(color: tokens.glassBorder, width: 0.8),
+                  color: tokens.interactive,
+                  borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                  border: Border.all(color: tokens.border, width: 0.8),
                 ),
                 child: Row(
                   children: [
@@ -629,8 +629,8 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     border: Border.all(
                       color: tokens.accent.withValues(alpha: 0.35),
                       width: 0.8,
@@ -691,12 +691,12 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                             labelText: 'Header Key Name',
                             hintText: 'e.g. X-API-Key, Notion-Version',
                             filled: true,
-                            fillColor: tokens.glassColor,
+                            fillColor: tokens.interactive,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
-                                tokens.radiusSm,
+                                AstryxTokens.radiusElement,
                               ),
-                              borderSide: BorderSide(color: tokens.glassBorder),
+                              borderSide: BorderSide(color: tokens.border),
                             ),
                           ),
                         ),
@@ -715,12 +715,12 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                               ? 'e.g. ghp_... or ntn_... or eyJ...'
                               : 'e.g. secret_api_key_here',
                           filled: true,
-                          fillColor: tokens.glassColor,
+                          fillColor: tokens.interactive,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
-                            borderSide: BorderSide(color: tokens.glassBorder),
+                            borderSide: BorderSide(color: tokens.border),
                           ),
                           suffixIcon: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -771,8 +771,8 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     border: Border.all(
                       color: tokens.accent.withValues(alpha: 0.35),
                       width: 0.8,
@@ -880,12 +880,12 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                               ? 'e.g. https://mcp-server.com/oauth/authorize'
                               : 'Auth Portal URL',
                           filled: true,
-                          fillColor: tokens.glassColor,
+                          fillColor: tokens.interactive,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
-                            borderSide: BorderSide(color: tokens.glassBorder),
+                            borderSide: BorderSide(color: tokens.border),
                           ),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -932,7 +932,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                             padding: const EdgeInsets.symmetric(vertical: 9),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
-                                tokens.radiusSm,
+                                AstryxTokens.radiusElement,
                               ),
                             ),
                           ),
@@ -968,12 +968,12 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                           hintText:
                               'Paste token (or full redirect URL like https://...#access_token=...)',
                           filled: true,
-                          fillColor: tokens.glassColor,
+                          fillColor: tokens.interactive,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
-                            borderSide: BorderSide(color: tokens.glassBorder),
+                            borderSide: BorderSide(color: tokens.border),
                           ),
                           suffixIcon: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1026,7 +1026,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.redAccent.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     border: Border.all(
                       color: Colors.redAccent.withValues(alpha: 0.3),
                     ),
@@ -1059,7 +1059,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: tokens.accent.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     border: Border.all(color: tokens.accent, width: 1.2),
                     boxShadow: [
                       BoxShadow(
@@ -1160,10 +1160,10 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                           : const Icon(AppIcons.zap, size: 18),
                       label: Text(_testing ? 'Testing...' : 'Test Connection'),
                       style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: tokens.glassBorder),
+                        side: BorderSide(color: tokens.border),
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(tokens.radiusSm),
+                          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                         ),
                       ),
                       onPressed: _testing ? null : _test,
@@ -1171,7 +1171,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: GlassButton(
+                    child: AppButton(
                       label: 'Save Server',
                       icon: AppIcons.save,
                       onPressed: _save,
@@ -1191,7 +1191,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
     required _AuthMode mode,
     required IconData icon,
   }) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isSelected = _authMode == mode;
 
     return Expanded(
@@ -1207,7 +1207,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
             color: isSelected
                 ? tokens.accent.withValues(alpha: 0.18)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(tokens.radiusSm - 2),
+            borderRadius: BorderRadius.circular(AstryxTokens.radiusElement - 2),
             border: isSelected
                 ? Border.all(color: tokens.accent, width: 1.0)
                 : null,
@@ -1242,7 +1242,7 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
     required IconData icon,
     required String defaultAuthUrl,
   }) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isSelected = _oauthProvider == id;
 
     return InkWell(
@@ -1264,16 +1264,16 @@ class _ConnectMcpSheetState extends ConsumerState<ConnectMcpSheet> {
           }
         });
       },
-      borderRadius: BorderRadius.circular(tokens.radiusSm),
+      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
         decoration: BoxDecoration(
           color: isSelected
               ? tokens.accent.withValues(alpha: 0.16)
-              : tokens.glassColor,
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
+              : tokens.interactive,
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
           border: Border.all(
-            color: isSelected ? tokens.accent : tokens.glassBorder,
+            color: isSelected ? tokens.accent : tokens.border,
             width: isSelected ? 1.2 : 0.8,
           ),
         ),
@@ -1319,7 +1319,7 @@ class _TransportSwitchButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -1327,17 +1327,17 @@ class _TransportSwitchButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             color: isSelected
                 ? tokens.accent.withValues(alpha: 0.14)
-                : tokens.glassColor,
-            borderRadius: BorderRadius.circular(tokens.radiusSm),
+                : tokens.interactive,
+            borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
             border: Border.all(
-              color: isSelected ? tokens.accent : tokens.glassBorder,
+              color: isSelected ? tokens.accent : tokens.border,
               width: isSelected ? 1.4 : 0.8,
             ),
             boxShadow: isSelected

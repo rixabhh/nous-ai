@@ -5,8 +5,8 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.3 — Fail-closed trust boundaries
-Previous subphase commit: `56fe65a`
+Subphase: 1.4 — Astryx design foundation
+Previous subphase commit: `ec909e8`
 
 ## Completed through this subphase
 
@@ -52,6 +52,21 @@ Previous subphase commit: `56fe65a`
   before gallery save or sharing.
 - Replaced the fabricated 8 GB RAM default with an explicit unavailable state
   until native hardware profiling lands in Phase 2.
+- Added `PRODUCT.md` as the durable product record and committed the pinned
+  Astryx replacement direction in the application-shell surface brief.
+- Replaced the inherited glass token model with semantic Astryx roles for body,
+  surface, interaction, border, text, action, status, spacing, radius, shadow,
+  and motion values.
+- Ported the PRD dark palette (`#0D0D0F`, `#16161A`, `#1E1E24`, `#2A2A32`)
+  and Astryx action/status ramps into a Material 3 light/dark theme.
+- Removed runtime Google Fonts usage in favor of the Android platform typeface
+  and a 14 px / 1.2-ratio semantic type scale that follows system font scaling.
+- Replaced blur-backed cards and custom gesture buttons with flat Material
+  surfaces and accessible 48 dp actions, then migrated every existing caller.
+- Added reusable page-header, section, surface, button, empty-state, status-dot,
+  and status-pill primitives for the four-tab shell and its workspaces.
+- Removed all application `BackdropFilter` usage, decorative status glow, and
+  animated whole-theme interpolation.
 
 ## Checks
 
@@ -64,7 +79,7 @@ Previous subphase commit: `56fe65a`
 - Android CLI: available, version `1.0.16500706`.
 - Android SDK: available; SDK 37 is installed.
 - Flutter/Dart: pinned project revision available from the portable toolchain;
-  Flutter analysis reports no issues and all 34 tests pass.
+  Flutter analysis reports no issues and all 38 tests pass.
 - Android build: debug APK completed successfully; `aapt2` verifies package
   `com.nous.agent`, label `Nous`, launch activity `com.nous.agent.MainActivity`,
   compile SDK 37, and minimum SDK 26.
@@ -74,14 +89,20 @@ Previous subphase commit: `56fe65a`
 - Packaged manifest: broad storage, background-service, boot, wake-lock, and
   battery-optimization permissions are absent; FileProvider is non-exported
   and there is no application background service.
+- Astryx theme tests: exact PRD dark roles, 14/1.2 type scale, WCAG AA
+  text/action contrast, 48 dp actions, and zero shared-surface blur all pass.
 - Android APK SHA-256:
-  `195C1DE95EC04204985461EC4CC0FD050D9C6840409AFAE2A4E250C800D0DF57`.
+  `0AA558B7EC754C9A034E9F30FBA5A023C636CBF413415D3580F195E32553B0A4`.
 - Windows build reliability: disabled Kotlin incremental compilation because
   Pub sources on `C:` cannot share incremental path caches with this `D:` repo.
 - Physical-device smoke test: the debug APK installed and cold-launched on a
   Samsung SM-X115 tablet running Android 16 / API 36 at 800×1340. Onboarding,
   the inherited chat shell, drawer, and settings rendered without a Flutter
   exception, overflow, or process crash.
+- Astryx-foundation device check: the rebuilt APK reinstalled on the same
+  tablet, rendered the semantic dark theme and accessible primary action, and
+  produced no sampled fatal exception or RenderFlex overflow. Evidence is at
+  `build/verification/nous_astryx_foundation_tablet.png` (gitignored).
 - Observed debug-device baseline: 4.773 s cold activity launch and 379 MB total
   PSS after launch. Debug/JIT/Vulkan validation overhead means these figures
   are diagnostic only, not release acceptance evidence.
@@ -119,5 +140,6 @@ Previous subphase commit: `56fe65a`
 
 ## Next action
 
-Complete Subphase 1.4: replace the inherited glass theme with the Astryx token
-foundation and shared accessible primitives, verified on the connected tablet.
+Complete Subphase 1.5: replace the drawer/chat entry point with the adaptive
+Home, Skills, Activity, and Settings shell using bottom navigation on compact
+screens and a labeled rail on expanded screens.

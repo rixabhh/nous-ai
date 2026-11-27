@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nous/app/theme/app_theme.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/agent/domain/agent_event.dart';
 
@@ -20,7 +20,7 @@ class _AgentTimelineState extends State<AgentTimeline> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -53,7 +53,7 @@ class _AgentTimelineState extends State<AgentTimeline> {
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         constraints: BoxConstraints(maxWidth: maxWidth),
         decoration: BoxDecoration(
-          color: tokens.terminalSurface,
+          color: tokens.codeSurface,
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
@@ -63,7 +63,7 @@ class _AgentTimelineState extends State<AgentTimeline> {
           border: Border.all(
             color: widget.running
                 ? tokens.accent.withValues(alpha: 0.45)
-                : tokens.glassBorder,
+                : tokens.border,
             width: widget.running ? 1.0 : 0.8,
           ),
           boxShadow: widget.running
@@ -188,7 +188,7 @@ class _AgentTimelineState extends State<AgentTimeline> {
               ),
             ),
             if (_expanded && widget.steps.isNotEmpty) ...[
-              Divider(height: 1, color: tokens.glassBorder),
+              Divider(height: 1, color: tokens.border),
               Padding(
                 padding: const EdgeInsets.all(10),
                 child: Column(
@@ -214,7 +214,7 @@ class _StepRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final (marker, color) = switch (step.type) {

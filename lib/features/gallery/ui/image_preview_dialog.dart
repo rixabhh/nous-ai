@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/features/gallery/application/gallery_controller.dart';
 import 'package:nous/features/gallery/data/gallery_item.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
@@ -169,7 +169,7 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final file = File(widget.item.filePath);
     final exists = file.existsSync();
 
@@ -286,7 +286,7 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF141822).withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(32),
-                    border: Border.all(color: tokens.glassBorder, width: 1),
+                    border: Border.all(color: tokens.border, width: 1),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.6),

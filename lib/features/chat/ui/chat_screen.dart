@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/confirm_action_sheet.dart';
@@ -106,7 +106,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final chatState = ref.watch(chatControllerProvider);
     final messages = ref.watch(messagesProvider).valueOrNull ?? const [];
     final conversation = ref.watch(currentConversationProvider).valueOrNull;
@@ -159,7 +159,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         leading: Builder(
           builder: (drawerContext) => Center(
-            child: _GlassIconButton(
+            child: _ToolbarIconButton(
               icon: Icons.menu_rounded,
               tooltip: 'Open sidebar',
               onPressed: () => Scaffold.of(drawerContext).openDrawer(),
@@ -195,9 +195,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: tokens.glassColor,
+                color: tokens.interactive,
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: tokens.glassBorder, width: 0.8),
+                border: Border.all(color: tokens.border, width: 0.8),
               ),
               child: PopupMenuButton<String>(
                 padding: EdgeInsets.zero,
@@ -241,7 +241,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
           Padding(
             padding: const EdgeInsets.only(left: 3, right: 10),
-            child: _GlassIconButton(
+            child: _ToolbarIconButton(
               icon: AppIcons.plus,
               accent: true,
               tooltip: 'New Chat',
@@ -257,7 +257,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
       body: Column(
         children: [
-          // ---- Sleek Compact Glassy 3-Way Mode Switcher Pill ----
+          // Compact three-way mode switcher.
           const _ModeSwitchBar(),
 
           // ---- Active Local Model Status Bar (when Local mode is selected) ----
@@ -415,7 +415,7 @@ class _ScrollToBottomFloatingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -424,12 +424,12 @@ class _ScrollToBottomFloatingButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: tokens.terminalSurface,
+            color: tokens.codeSurface,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: isGenerating
                   ? tokens.accent.withValues(alpha: 0.6)
-                  : tokens.glassBorder,
+                  : tokens.border,
               width: 0.9,
             ),
             boxShadow: [
@@ -498,14 +498,14 @@ class _LocalModelStatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isLoaded = model?.isLoadedInRam ?? false;
     final isImage = model?.type == LocalModelType.imageModel;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
       child: Material(
-        color: tokens.glassColor,
+        color: tokens.interactive,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -517,7 +517,7 @@ class _LocalModelStatusBanner extends StatelessWidget {
               border: Border.all(
                 color: isLoaded
                     ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                    : tokens.glassBorder,
+                    : tokens.border,
                 width: 0.8,
               ),
             ),
@@ -568,7 +568,7 @@ class _LocalModelStatusBanner extends StatelessWidget {
                           vertical: 1.5,
                         ),
                         decoration: BoxDecoration(
-                          color: tokens.glassBorder.withValues(alpha: 0.4),
+                          color: tokens.border.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -624,7 +624,7 @@ class _ModeSwitchBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final chatState = ref.watch(chatControllerProvider);
     final currentMode = chatState.currentMode;
 
@@ -634,9 +634,9 @@ class _ModeSwitchBar extends ConsumerWidget {
         height: 34,
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
-          color: tokens.glassColor,
+          color: tokens.interactive,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: tokens.glassBorder, width: 0.8),
+          border: Border.all(color: tokens.border, width: 0.8),
         ),
         child: Row(
           children: [
@@ -752,8 +752,8 @@ class _ModeSwitchBar extends ConsumerWidget {
   }
 }
 
-class _GlassIconButton extends StatelessWidget {
-  const _GlassIconButton({
+class _ToolbarIconButton extends StatelessWidget {
+  const _ToolbarIconButton({
     required this.icon,
     required this.onPressed,
     this.tooltip,
@@ -767,7 +767,7 @@ class _GlassIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final color = accent ? tokens.accent : tokens.textSecondary;
 
     Widget child = Container(
@@ -776,12 +776,12 @@ class _GlassIconButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: accent
             ? tokens.accent.withValues(alpha: 0.15)
-            : tokens.glassColor,
+            : tokens.interactive,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
           color: accent
               ? tokens.accent.withValues(alpha: 0.4)
-              : tokens.glassBorder,
+              : tokens.border,
           width: 0.8,
         ),
       ),
@@ -864,7 +864,7 @@ class _ImageGenerationLoadingCardState
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final elapsedSec = (_stopwatch.elapsedMilliseconds / 1000.0);
     // Smooth progress calculation asymptotic towards ~95%
     final progress = (1.0 - exp(-elapsedSec / 4.0)).clamp(0.06, 0.96);
@@ -881,7 +881,7 @@ class _ImageGenerationLoadingCardState
         child: Container(
           width: MediaQuery.of(context).size.width * 0.86,
           decoration: BoxDecoration(
-            color: tokens.glassColor,
+            color: tokens.interactive,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: tokens.accent.withValues(
@@ -949,7 +949,7 @@ class _ImageGenerationLoadingCardState
                           color: Colors.black.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: tokens.glassBorder.withValues(alpha: 0.3),
+                            color: tokens.border.withValues(alpha: 0.3),
                             width: 0.5,
                           ),
                         ),
@@ -986,10 +986,10 @@ class _ImageGenerationLoadingCardState
                   width: double.infinity,
                   margin: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
-                    color: tokens.glassBorder.withValues(alpha: 0.12),
+                    color: tokens.border.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: tokens.glassBorder.withValues(alpha: 0.25),
+                      color: tokens.border.withValues(alpha: 0.25),
                       width: 0.6,
                     ),
                   ),
@@ -1060,7 +1060,7 @@ class _ImageGenerationLoadingCardState
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 5,
-                          backgroundColor: tokens.glassBorder.withValues(
+                          backgroundColor: tokens.border.withValues(
                             alpha: 0.25,
                           ),
                           valueColor: AlwaysStoppedAnimation<Color>(

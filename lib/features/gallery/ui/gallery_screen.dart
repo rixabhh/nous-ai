@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/features/gallery/application/gallery_controller.dart';
 import 'package:nous/features/gallery/data/gallery_item.dart';
 import 'package:nous/features/gallery/ui/image_preview_dialog.dart';
@@ -25,7 +25,7 @@ class _GalleryScreenState extends ConsumerState<GalleryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final imagesAsync = ref.watch(galleryImagesProvider);
 
     return Scaffold(
@@ -163,7 +163,7 @@ class _GalleryGridCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final file = File(item.filePath);
 
     return Material(
@@ -173,11 +173,11 @@ class _GalleryGridCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            color: isDark ? tokens.terminalSurface : theme.colorScheme.surface,
+            color: isDark ? tokens.codeSurface : theme.colorScheme.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isDark
-                  ? tokens.glassBorder
+                  ? tokens.border
                   : theme.dividerColor.withValues(alpha: 0.2),
               width: 0.8,
             ),

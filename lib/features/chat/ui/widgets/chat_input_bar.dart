@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
 import 'package:nous/features/local_models/data/local_model_store.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
 
-/// Glass input bar: attach, text field, interactive mic dictation button, send/stop.
+/// Command input with attachments, dictation, and send/stop actions.
 class ChatInputBar extends ConsumerStatefulWidget {
   const ChatInputBar({super.key, required this.enabled});
 
@@ -349,7 +349,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-    required GlassTokens tokens,
+    required AstryxTokens tokens,
     bool isActive = false,
     Color? activeColor,
   }) {
@@ -363,12 +363,12 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
         decoration: BoxDecoration(
           color: isActive
               ? (activeColor ?? tokens.accent).withValues(alpha: 0.2)
-              : tokens.glassBorder.withValues(alpha: 0.3),
+              : tokens.border.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isActive
                 ? (activeColor ?? tokens.accent).withValues(alpha: 0.7)
-                : tokens.glassBorder.withValues(alpha: 0.5),
+                : tokens.border.withValues(alpha: 0.5),
             width: isActive ? 1.0 : 0.6,
           ),
         ),
@@ -401,7 +401,7 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final chatState = ref.watch(chatControllerProvider);
     final localStore = ref.watch(localModelStoreProvider);
     final activeLocal = localStore.activeModel;
@@ -417,15 +417,15 @@ class _ChatInputBarState extends ConsumerState<ChatInputBar> {
       margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusLg),
+        color: tokens.interactive,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusPage),
         border: Border.all(
           color: _isListening
               ? Colors.redAccent.withValues(alpha: 0.6)
-              : tokens.glassBorder,
+              : tokens.border,
           width: _isListening ? 1.2 : 1.0,
         ),
-        boxShadow: tokens.softShadow,
+        boxShadow: tokens.shadowLow,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/agent/data/markdown_memory_store.dart';
 
 class MemoryEvolutionScreen extends ConsumerStatefulWidget {
@@ -60,7 +60,7 @@ class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final state = ref.watch(markdownMemoryProvider);
     final notifier = ref.read(markdownMemoryProvider.notifier);
 
@@ -133,8 +133,8 @@ class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: tokens.glassColor,
-              border: Border(bottom: BorderSide(color: tokens.glassBorder)),
+              color: tokens.interactive,
+              border: Border(bottom: BorderSide(color: tokens.border)),
             ),
             child: Row(
               children: [
@@ -199,12 +199,12 @@ class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
                           ),
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: tokens.glassColor,
+                            fillColor: tokens.interactive,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
-                                tokens.radiusSm,
+                                AstryxTokens.radiusElement,
                               ),
-                              borderSide: BorderSide(color: tokens.glassBorder),
+                              borderSide: BorderSide(color: tokens.border),
                             ),
                           ),
                         ),
@@ -239,12 +239,12 @@ class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
                           ),
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: tokens.glassColor,
+                            fillColor: tokens.interactive,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
-                                tokens.radiusSm,
+                                AstryxTokens.radiusElement,
                               ),
-                              borderSide: BorderSide(color: tokens.glassBorder),
+                              borderSide: BorderSide(color: tokens.border),
                             ),
                           ),
                         ),
@@ -279,12 +279,12 @@ class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
                           ),
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: tokens.glassColor,
+                            fillColor: tokens.interactive,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
-                                tokens.radiusSm,
+                                AstryxTokens.radiusElement,
                               ),
-                              borderSide: BorderSide(color: tokens.glassBorder),
+                              borderSide: BorderSide(color: tokens.border),
                             ),
                           ),
                         ),
@@ -298,7 +298,7 @@ class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
 
           Padding(
             padding: const EdgeInsets.all(16),
-            child: GlassButton(
+            child: AppButton(
               label: 'Save Evolution Memory',
               icon: AppIcons.save,
               expanded: true,

@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:ui';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,11 +6,11 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:path_provider/path_provider.dart';
 import 'package:nous/app/theme/app_theme.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/code_block.dart';
 
-/// Renders assistant/user text as markdown with glass code blocks and local image rendering.
+/// Renders assistant/user text as markdown with code blocks and local images.
 class MarkdownMessage extends StatelessWidget {
   const MarkdownMessage({super.key, required this.text});
 
@@ -19,7 +18,7 @@ class MarkdownMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
 
     final parts = _parseMarkdownParts(text);
@@ -49,7 +48,7 @@ class MarkdownMessage extends StatelessWidget {
   static Widget _buildMarkdownBody(
     BuildContext context,
     String markdownData,
-    GlassTokens tokens,
+    AstryxTokens tokens,
     ThemeData theme,
   ) {
     return MarkdownBody(
@@ -86,7 +85,7 @@ class MarkdownMessage extends StatelessWidget {
         codeblockDecoration: const BoxDecoration(),
         blockquoteDecoration: BoxDecoration(
           color: tokens.accent.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
           border: Border(left: BorderSide(color: tokens.accent, width: 3)),
         ),
         blockquotePadding: const EdgeInsets.symmetric(
@@ -189,7 +188,7 @@ List<_MarkdownPart> _parseMarkdownParts(String text) {
   return parts.isEmpty ? [_TextMarkdownPart(text)] : parts;
 }
 
-/// Interactive Glass Image Card for local and remote generated artwork.
+/// Interactive image card for local and remote generated artwork.
 class _InteractiveImageCard extends StatelessWidget {
   const _InteractiveImageCard({required this.uri, this.alt});
 
@@ -208,7 +207,7 @@ class _InteractiveImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final uriStr = uri.toString();
     File? localFile;
 
@@ -246,7 +245,7 @@ class _InteractiveImageCard extends StatelessWidget {
               return child;
             }
             return Container(
-              color: tokens.glassBorder.withValues(alpha: 0.15),
+              color: tokens.border.withValues(alpha: 0.15),
               child: Center(
                 child: SizedBox(
                   width: 28,
@@ -275,7 +274,7 @@ class _InteractiveImageCard extends StatelessWidget {
               return child;
             }
             return Container(
-              color: tokens.glassBorder.withValues(alpha: 0.15),
+              color: tokens.border.withValues(alpha: 0.15),
               child: Center(
                 child: SizedBox(
                   width: 28,
@@ -301,7 +300,7 @@ class _InteractiveImageCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: tokens.glassColor,
+          color: tokens.interactive,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: tokens.accent.withValues(alpha: 0.35),
@@ -396,11 +395,11 @@ class _InteractiveImageCard extends StatelessWidget {
     );
   }
 
-  Widget _errorPlaceholder(GlassTokens tokens, String message) {
+  Widget _errorPlaceholder(AstryxTokens tokens, String message) {
     return Container(
       height: 140,
       width: double.infinity,
-      color: tokens.glassBorder.withValues(alpha: 0.2),
+      color: tokens.border.withValues(alpha: 0.2),
       alignment: Alignment.center,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -562,18 +561,13 @@ class _InteractiveImageCard extends StatelessWidget {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Fullscreen Frosted Glass Blur Backdrop
+              // 1. Fullscreen dismissible scrim.
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.of(dialogCtx).pop(),
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 24.0, sigmaY: 24.0),
-                      child: Container(
-                        color: Colors.black.withValues(alpha: 0.78),
-                      ),
-                    ),
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: 0.84),
                   ),
                 ),
               ),
@@ -598,7 +592,7 @@ class _InteractiveImageCard extends StatelessWidget {
                 ),
               ),
 
-              // 3. Top Floating Glass Action Bar
+              // 3. Top image actions.
               SafeArea(
                 child: Align(
                   alignment: Alignment.topRight,
@@ -769,7 +763,7 @@ class _InteractiveImageCard extends StatelessWidget {
   }
 }
 
-/// Routes fenced code blocks to the glass [CodeBlock] widget.
+/// Routes fenced code blocks to the shared [CodeBlock] widget.
 class _CodeElementBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
@@ -831,7 +825,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -847,12 +841,12 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Container(
         decoration: BoxDecoration(
-          color: tokens.terminalSurface,
+          color: tokens.codeSurface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isScrollable
                 ? tokens.accent.withValues(alpha: 0.35)
-                : tokens.glassBorder,
+                : tokens.border,
             width: 0.8,
           ),
           boxShadow: [
@@ -872,10 +866,10 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: tokens.glassColor,
+                color: tokens.interactive,
                 border: Border(
                   bottom: BorderSide(
-                    color: tokens.glassBorder.withValues(alpha: 0.6),
+                    color: tokens.border.withValues(alpha: 0.6),
                     width: 0.8,
                   ),
                 ),
@@ -1035,11 +1029,11 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                           TableRow(
                             decoration: BoxDecoration(
                               color: r % 2 == 1
-                                  ? tokens.glassColor.withValues(alpha: 0.25)
+                                  ? tokens.interactive.withValues(alpha: 0.25)
                                   : Colors.transparent,
                               border: Border(
                                 bottom: BorderSide(
-                                  color: tokens.glassBorder.withValues(
+                                  color: tokens.border.withValues(
                                     alpha: 0.4,
                                   ),
                                   width: 0.5,
@@ -1090,8 +1084,8 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                             colors: [
-                              tokens.terminalSurface,
-                              tokens.terminalSurface.withValues(alpha: 0.0),
+                              tokens.codeSurface,
+                              tokens.codeSurface.withValues(alpha: 0.0),
                             ],
                           ),
                         ),
@@ -1119,8 +1113,8 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                             begin: Alignment.centerRight,
                             end: Alignment.centerLeft,
                             colors: [
-                              tokens.terminalSurface,
-                              tokens.terminalSurface.withValues(alpha: 0.0),
+                              tokens.codeSurface,
+                              tokens.codeSurface.withValues(alpha: 0.0),
                             ],
                           ),
                         ),
@@ -1191,7 +1185,7 @@ class _TableActionBtn extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Icon(icon, size: 13, color: context.glass.textSecondary),
+        child: Icon(icon, size: 13, color: context.astryx.textSecondary),
       ),
     );
   }
@@ -1233,7 +1227,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -1255,7 +1249,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: tokens.glassBorder)),
+        border: Border(top: BorderSide(color: tokens.border)),
       ),
       padding: EdgeInsets.fromLTRB(
         16,
@@ -1379,14 +1373,14 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
               isDense: true,
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderSide: BorderSide(color: tokens.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -1396,9 +1390,9 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: tokens.terminalSurface,
+                color: tokens.codeSurface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: tokens.glassBorder, width: 0.8),
+                border: Border.all(color: tokens.border, width: 0.8),
               ),
               clipBehavior: Clip.antiAlias,
               child: SingleChildScrollView(
@@ -1449,11 +1443,11 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                         TableRow(
                           decoration: BoxDecoration(
                             color: r % 2 == 1
-                                ? tokens.glassColor.withValues(alpha: 0.25)
+                                ? tokens.interactive.withValues(alpha: 0.25)
                                 : Colors.transparent,
                             border: Border(
                               bottom: BorderSide(
-                                color: tokens.glassBorder.withValues(
+                                color: tokens.border.withValues(
                                   alpha: 0.35,
                                 ),
                                 width: 0.5,

@@ -2,10 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 import 'package:nous/features/providers/data/provider_registry.dart';
 import 'package:nous/features/providers/domain/provider_types.dart';
@@ -165,7 +165,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
   }
 
   void _showModelsSheet(List<String> models) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
@@ -178,7 +178,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-            border: Border(top: BorderSide(color: tokens.glassBorder)),
+            border: Border(top: BorderSide(color: tokens.border)),
           ),
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -212,12 +212,12 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? tokens.accent.withValues(alpha: 0.15)
-                            : tokens.glassColor,
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
+                            : tokens.interactive,
+                        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                         border: Border.all(
                           color: isSelected
                               ? tokens.accent
-                              : tokens.glassBorder,
+                              : tokens.border,
                         ),
                       ),
                       child: ListTile(
@@ -323,7 +323,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isEditing = widget.configId != null;
 
     return Scaffold(
@@ -342,10 +342,10 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
             decoration: InputDecoration(
               labelText: 'Provider Type',
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
             items: ProviderType.values
@@ -375,10 +375,10 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
             decoration: InputDecoration(
               labelText: 'Display Name',
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -394,10 +394,10 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                   : 'API Key (stored securely)',
               hintText: isEditing ? '••••••••••••••••' : 'Enter API Key',
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -410,10 +410,10 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
               labelText: 'Base URL',
               hintText: _selectedType.defaultBaseUrl,
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -430,10 +430,10 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                     labelText: 'Model Name / ID',
                     hintText: 'e.g. gpt-4o, opencode-zen',
                     filled: true,
-                    fillColor: tokens.glassColor,
+                    fillColor: tokens.interactive,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                      borderSide: BorderSide(color: tokens.glassBorder),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                      borderSide: BorderSide(color: tokens.border),
                     ),
                   ),
                 ),
@@ -456,7 +456,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                       color: tokens.accent.withValues(alpha: 0.4),
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     ),
                   ),
                   onPressed: _fetchingModels ? null : _fetchModels,
@@ -480,7 +480,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                 color: _testSuccess
                     ? tokens.accent.withValues(alpha: 0.15)
                     : Colors.redAccent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                 border: Border.all(
                   color: _testSuccess ? tokens.accent : Colors.redAccent,
                 ),
@@ -515,7 +515,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                       color: tokens.accent.withValues(alpha: 0.4),
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     ),
                   ),
                   onPressed: _testing ? null : _test,
@@ -523,7 +523,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: GlassButton(
+                child: AppButton(
                   label: 'Save Provider',
                   icon: AppIcons.save,
                   onPressed: _save,

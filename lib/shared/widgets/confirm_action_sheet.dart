@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../app/theme/app_theme.dart';
-import '../../app/theme/glass_tokens.dart';
+import '../../app/theme/astryx_tokens.dart';
 
 /// Result of a destructive/sensitive action confirmation.
 enum ConfirmResult { allow, deny }
@@ -47,14 +47,14 @@ class ConfirmActionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.radiusLg),
+          top: Radius.circular(AstryxTokens.radiusPage),
         ),
-        border: Border(top: BorderSide(color: tokens.glassBorder)),
+        border: Border(top: BorderSide(color: tokens.border)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -102,9 +102,9 @@ class ConfirmActionSheet extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: tokens.terminalSurface,
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                border: Border.all(color: tokens.glassBorder),
+                color: tokens.codeSurface,
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                border: Border.all(color: tokens.border),
               ),
               child: Text(
                 const JsonEncoder.withIndent('  ').convert(arguments),
@@ -124,9 +124,9 @@ class ConfirmActionSheet extends StatelessWidget {
                   onPressed: () =>
                       Navigator.of(context).pop(ConfirmResult.deny),
                   style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: tokens.glassBorder),
+                    side: BorderSide(color: tokens.border),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -144,7 +144,7 @@ class ConfirmActionSheet extends StatelessWidget {
                     backgroundColor: tokens.accent,
                     foregroundColor: tokens.onAccent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     ),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),

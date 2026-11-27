@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/glass_tokens.dart';
-import 'glass_button.dart';
+import '../../app/theme/astryx_tokens.dart';
+import 'app_button.dart';
 
 /// Friendly empty / zero-state panel with an optional call to action.
 class EmptyState extends StatelessWidget {
@@ -22,7 +22,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -33,11 +33,12 @@ class EmptyState extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: tokens.glassColor,
-                borderRadius: BorderRadius.circular(tokens.radiusLg),
-                border: Border.all(color: tokens.glassBorder),
+                color: tokens.interactive,
+                borderRadius: BorderRadius.circular(
+                  AstryxTokens.radiusContainer,
+                ),
               ),
-              child: Icon(icon, size: 32, color: tokens.accent),
+              child: Icon(icon, size: 28, color: tokens.textAccent),
             ),
             const SizedBox(height: 20),
             Text(
@@ -48,14 +49,14 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: tokens.textSecondary,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 24),
-              GlassButton(label: actionLabel!, onPressed: onAction),
+              AppButton(label: actionLabel!, onPressed: onAction),
             ],
           ],
         ),

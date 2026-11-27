@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nous/shared/widgets/app_logo.dart';
 
 import '../../app/router.dart';
-import '../../app/theme/glass_tokens.dart';
+import '../../app/theme/astryx_tokens.dart';
 
 /// Branded splash shown briefly at launch (redirects via router).
 class SplashScreen extends StatefulWidget {
@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Scaffold(
       body: Center(
@@ -35,10 +35,10 @@ class _SplashScreenState extends State<SplashScreen> {
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: tokens.glassColor,
-                borderRadius: BorderRadius.circular(tokens.radiusLg),
-                border: Border.all(color: tokens.glassBorder),
-                boxShadow: tokens.softShadow,
+                color: tokens.interactive,
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusPage),
+                border: Border.all(color: tokens.border),
+                boxShadow: tokens.shadowLow,
               ),
               child: Center(child: AppLogo(size: 56)),
             ),

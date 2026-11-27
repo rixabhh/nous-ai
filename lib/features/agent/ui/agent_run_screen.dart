@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
 import 'package:nous/features/chat/ui/widgets/agent_timeline.dart';
@@ -14,7 +14,7 @@ class AgentRunScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final chatState = ref.watch(chatControllerProvider);
     final steps = chatState.steps;
 
@@ -31,9 +31,9 @@ class AgentRunScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: tokens.glassColor,
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder),
+              color: tokens.interactive,
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border),
             ),
             child: Row(
               children: [

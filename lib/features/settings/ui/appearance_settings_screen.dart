@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/app/theme/theme_controller.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 
@@ -11,7 +11,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Scaffold(
       appBar: AppBar(
@@ -34,7 +34,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
           const SizedBox(height: 8),
           _ThemeTile(
             title: 'Dark Mode (Default)',
-            subtitle: 'Pure OLED black (#000000), crisp white glass & accents',
+            subtitle: 'Astryx dark surfaces with high-contrast semantic roles',
             icon: AppIcons.moon,
             selected: mode == ThemeMode.dark,
             onTap: () =>
@@ -79,22 +79,22 @@ class _ThemeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: selected
             ? tokens.accent.withValues(alpha: 0.12)
-            : tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
+            : tokens.interactive,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
         border: Border.all(
-          color: selected ? tokens.accent : tokens.glassBorder,
+          color: selected ? tokens.accent : tokens.border,
         ),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
         child: ListTile(
           leading: Icon(
             icon,

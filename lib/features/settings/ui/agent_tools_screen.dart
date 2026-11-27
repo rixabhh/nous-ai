@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 
@@ -96,13 +96,13 @@ class _ToolSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: tokens.glassBorder),
+        color: tokens.interactive,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+        border: Border.all(color: tokens.border),
       ),
       child: SwitchListTile(
         secondary: Icon(icon, color: tokens.accent),

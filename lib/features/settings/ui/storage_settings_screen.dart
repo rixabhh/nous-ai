@@ -1,10 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 
 class StorageSettingsScreen extends ConsumerStatefulWidget {
@@ -56,7 +56,7 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Scaffold(
       appBar: AppBar(
@@ -72,9 +72,9 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: tokens.glassColor,
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder),
+              color: tokens.interactive,
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,10 +116,10 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
               decoration: BoxDecoration(
                 color: _policy == p
                     ? tokens.accent.withValues(alpha: 0.12)
-                    : tokens.glassColor,
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    : tokens.interactive,
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                 border: Border.all(
-                  color: _policy == p ? tokens.accent : tokens.glassBorder,
+                  color: _policy == p ? tokens.accent : tokens.border,
                 ),
               ),
               child: ListTile(
@@ -158,9 +158,9 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
-                  color: tokens.glassColor,
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
-                  border: Border.all(color: tokens.glassBorder),
+                  color: tokens.interactive,
+                  borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                  border: Border.all(color: tokens.border),
                 ),
                 child: ListTile(
                   leading: Icon(AppIcons.folder, color: tokens.accent),
@@ -173,7 +173,7 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
               ),
 
           const SizedBox(height: 12),
-          GlassButton(
+          AppButton(
             label: 'Add Allowed Root Folder',
             icon: AppIcons.folderPlus,
             expanded: true,

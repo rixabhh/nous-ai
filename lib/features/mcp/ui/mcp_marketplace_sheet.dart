@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/mcp/application/mcp_controller.dart';
 
 class McpMarketplacePreset {
@@ -181,7 +181,7 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final configured = ref.watch(mcpServersProvider).valueOrNull ?? const [];
     final configuredUrls = configured.map((s) => s.url).toSet();
@@ -199,9 +199,9 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.radiusLg),
+          top: Radius.circular(AstryxTokens.radiusPage),
         ),
-        border: Border(top: BorderSide(color: tokens.glassBorder)),
+        border: Border(top: BorderSide(color: tokens.border)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -269,13 +269,13 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                       label: Text(cat, style: const TextStyle(fontSize: 12)),
                       selectedColor: tokens.accent.withValues(alpha: 0.2),
                       checkmarkColor: tokens.accent,
-                      backgroundColor: tokens.glassColor,
+                      backgroundColor: tokens.interactive,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                         side: BorderSide(
                           color: _selectedCategory == cat
                               ? tokens.accent
-                              : tokens.glassBorder,
+                              : tokens.border,
                         ),
                       ),
                       onSelected: (_) {
@@ -300,12 +300,12 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
                   margin: const EdgeInsets.only(bottom: 12),
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     border: Border.all(
                       color: isAdded
                           ? tokens.accent.withValues(alpha: 0.4)
-                          : tokens.glassBorder,
+                          : tokens.border,
                     ),
                   ),
                   child: Row(
@@ -458,7 +458,7 @@ class _McpMarketplaceSheetState extends ConsumerState<McpMarketplaceSheet> {
             ),
           ),
           const SizedBox(height: 10),
-          GlassButton(
+          AppButton(
             label: 'Close Marketplace',
             icon: AppIcons.checkCircle2,
             expanded: true,

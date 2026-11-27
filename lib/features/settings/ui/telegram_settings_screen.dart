@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/core/storage/secure_keys.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/shared/widgets/status_dot.dart';
 import 'package:nous/features/telegram/telegram_access_policy.dart';
 import 'package:nous/features/telegram/telegram_service.dart';
@@ -83,7 +83,7 @@ class _TelegramSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final state = ref.watch(telegramServiceProvider);
 
     final statusDotState = switch (state.status) {
@@ -106,9 +106,9 @@ class _TelegramSettingsScreenState
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: tokens.glassColor,
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder),
+              color: tokens.interactive,
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,10 +142,10 @@ class _TelegramSettingsScreenState
               labelText: 'Bot Token (from @BotFather)',
               hintText: '123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ',
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -162,10 +162,10 @@ class _TelegramSettingsScreenState
                   'Only this numeric user or group ID can send commands.',
               helperMaxLines: 2,
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -175,10 +175,10 @@ class _TelegramSettingsScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: tokens.glassColor.withValues(alpha: 0.05),
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
+              color: tokens.interactive.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
               border: Border.all(
-                color: tokens.glassBorder.withValues(alpha: 0.5),
+                color: tokens.border.withValues(alpha: 0.5),
               ),
             ),
             child: Column(
@@ -233,9 +233,9 @@ class _TelegramSettingsScreenState
                         .stopPolling(),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      side: BorderSide(color: tokens.glassBorder),
+                      side: BorderSide(color: tokens.border),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
+                        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       ),
                     ),
                     child: const Text('Disconnect'),
@@ -244,7 +244,7 @@ class _TelegramSettingsScreenState
               if (state.status != TelegramBridgeStatus.disabled)
                 const SizedBox(width: 12),
               Expanded(
-                child: GlassButton(
+                child: AppButton(
                   label: 'Save & Start Bridge',
                   icon: AppIcons.send,
                   onPressed: _save,

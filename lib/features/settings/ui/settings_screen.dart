@@ -3,13 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/app/theme/theme_controller.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/settings/ui/personas_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Main settings menu grouping all app configurations into sleek glass tiles.
+/// Main settings menu grouping app configuration by user outcome.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -166,16 +166,16 @@ class _ThemeModeRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final currentMode = ref.watch(themeModeProvider);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: tokens.glassBorder, width: 0.8),
+        color: tokens.interactive,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+        border: Border.all(color: tokens.border, width: 0.8),
       ),
       child: Row(
         children: [
@@ -218,7 +218,7 @@ class _ThemeModeRow extends ConsumerWidget {
     required ThemeMode mode,
     required ThemeMode currentMode,
   }) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isSelected = currentMode == mode;
 
     return Expanded(
@@ -234,7 +234,7 @@ class _ThemeModeRow extends ConsumerWidget {
             color: isSelected
                 ? tokens.accent.withValues(alpha: 0.2)
                 : Colors.transparent,
-            borderRadius: BorderRadius.circular(tokens.radiusSm - 2),
+            borderRadius: BorderRadius.circular(AstryxTokens.radiusElement - 2),
             border: Border.all(
               color: isSelected
                   ? tokens.accent.withValues(alpha: 0.45)
@@ -282,7 +282,7 @@ class _SectionHeader extends StatelessWidget {
           fontWeight: FontWeight.bold,
           letterSpacing: 0.9,
           fontSize: 10.5,
-          color: context.glass.textSecondary,
+          color: context.astryx.textSecondary,
         ),
       ),
     );
@@ -306,21 +306,21 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
+        color: tokens.interactive,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
         child: InkWell(
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder, width: 0.8),
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border, width: 0.8),
             ),
             child: Row(
               children: [
@@ -386,7 +386,7 @@ class _GitHubLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Container(
       width: 32,
       height: 32,

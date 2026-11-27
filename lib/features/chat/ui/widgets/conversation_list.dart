@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart' show Conversation;
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
@@ -24,7 +24,7 @@ class ConversationList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final filtered = query.isEmpty
         ? items
         : items
@@ -106,7 +106,7 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         label.toUpperCase(),
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: context.glass.textSecondary,
+          color: context.astryx.textSecondary,
           letterSpacing: 0.8,
           fontWeight: FontWeight.w600,
           fontSize: 10,
@@ -124,7 +124,7 @@ class _ConversationTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final actions = ref.read(conversationActionsProvider);
 
     return Padding(
@@ -135,7 +135,7 @@ class _ConversationTile extends ConsumerWidget {
           color: isActive
               ? tokens.accent.withValues(alpha: 0.15)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
           border: isActive
               ? Border.all(
                   color: tokens.accent.withValues(alpha: 0.35),
@@ -145,9 +145,9 @@ class _ConversationTile extends ConsumerWidget {
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
           child: InkWell(
-            borderRadius: BorderRadius.circular(tokens.radiusSm),
+            borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
             onTap: () {
               HapticFeedback.selectionClick();
               ref.read(currentConversationIdProvider.notifier).state =
@@ -205,12 +205,12 @@ class _ConversationTile extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) {
-        final tokens = sheetContext.glass;
+        final tokens = sheetContext.astryx;
         return Container(
           decoration: BoxDecoration(
             color: Theme.of(sheetContext).colorScheme.surface,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(tokens.radiusLg),
+              top: Radius.circular(AstryxTokens.radiusPage),
             ),
           ),
           child: SafeArea(

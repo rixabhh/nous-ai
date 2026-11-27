@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nous/app/theme/app_theme.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart' show Message;
 import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
@@ -41,7 +41,7 @@ class MessageBubble extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final isUser = message.role == 'user';
     final isTool = message.role == 'tool';
 
@@ -67,7 +67,7 @@ class MessageBubble extends ConsumerWidget {
         decoration: BoxDecoration(
           color: isUser
               ? tokens.accent.withValues(alpha: 0.15)
-              : tokens.glassColor,
+              : tokens.interactive,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -77,7 +77,7 @@ class MessageBubble extends ConsumerWidget {
           border: Border.all(
             color: isUser
                 ? tokens.accent.withValues(alpha: 0.35)
-                : tokens.glassBorder,
+                : tokens.border,
             width: 0.8,
           ),
           boxShadow: [
@@ -342,7 +342,7 @@ class _MessageTopMenu extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Theme(
       data: Theme.of(context).copyWith(
@@ -350,7 +350,7 @@ class _MessageTopMenu extends ConsumerWidget {
           color: Theme.of(context).colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: tokens.glassBorder, width: 0.8),
+            side: BorderSide(color: tokens.border, width: 0.8),
           ),
         ),
       ),
@@ -445,7 +445,7 @@ void _showToolInspectorSheet(
   );
 }
 
-/// Executive Glass Bottom Sheet detailing all tool executions (compact agent-console style)
+/// Bottom sheet detailing tool executions in a compact agent-console layout.
 class _ToolInspectorSheet extends StatelessWidget {
   const _ToolInspectorSheet({required this.toolCalls});
 
@@ -453,7 +453,7 @@ class _ToolInspectorSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -464,7 +464,7 @@ class _ToolInspectorSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: tokens.glassBorder)),
+        border: Border(top: BorderSide(color: tokens.border)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -547,12 +547,12 @@ class _ToolInspectorSheet extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: tokens.terminalSurface,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    color: tokens.codeSurface,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     border: Border.all(
                       color: isError
                           ? Colors.redAccent.withValues(alpha: 0.4)
-                          : tokens.glassBorder,
+                          : tokens.border,
                       width: 0.8,
                     ),
                   ),
@@ -657,10 +657,10 @@ class _ToolInspectorSheet extends StatelessWidget {
                           width: double.infinity,
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: tokens.glassColor,
+                            color: tokens.interactive,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: tokens.glassBorder,
+                              color: tokens.border,
                               width: 0.6,
                             ),
                           ),
@@ -722,12 +722,12 @@ class _ToolInspectorSheet extends StatelessWidget {
                           constraints: const BoxConstraints(maxHeight: 180),
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: tokens.glassColor,
+                            color: tokens.interactive,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: isError
                                   ? Colors.redAccent.withValues(alpha: 0.3)
-                                  : tokens.glassBorder,
+                                  : tokens.border,
                               width: 0.6,
                             ),
                           ),
@@ -777,7 +777,7 @@ class _ActionIcon extends StatelessWidget {
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Icon(icon, size: 13, color: context.glass.textSecondary),
+        child: Icon(icon, size: 13, color: context.astryx.textSecondary),
       ),
     );
   }
@@ -791,7 +791,7 @@ class _AttachmentChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     List<AttachmentMeta> attachments;
     try {
       attachments = [
@@ -809,8 +809,8 @@ class _AttachmentChips extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder),
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -916,7 +916,7 @@ class _SpeedBadge extends StatelessWidget {
   final double? speed;
   final bool isStreaming;
   final int? completionTokens;
-  final GlassTokens tokens;
+  final AstryxTokens tokens;
 
   @override
   Widget build(BuildContext context) {
@@ -942,11 +942,11 @@ class _SpeedBadge extends StatelessWidget {
         color: isStreaming
             ? tokens.accent.withValues(alpha: 0.12)
             : tokens.textSecondary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
         border: Border.all(
           color: isStreaming
               ? tokens.accent.withValues(alpha: 0.3)
-              : tokens.glassBorder.withValues(alpha: 0.4),
+              : tokens.border.withValues(alpha: 0.4),
           width: 0.6,
         ),
       ),

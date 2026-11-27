@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/astryx_tokens.dart';
+
 /// The compact Nous product mark.
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 32});
@@ -10,22 +12,39 @@ class AppLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: const _NousMarkPainter(),
+      painter: _NousMarkPainter(
+        background: context.astryx.interactive,
+        foreground: context.astryx.textPrimary,
+        border: context.astryx.border,
+      ),
     );
   }
 }
 
 class _NousMarkPainter extends CustomPainter {
-  const _NousMarkPainter();
+  const _NousMarkPainter({
+    required this.background,
+    required this.foreground,
+    required this.border,
+  });
 
-  static const _background = Color(0xFF0D0D0F);
+  final Color background;
+  final Color foreground;
+  final Color border;
 
   @override
   void paint(Canvas canvas, Size size) {
     final side = size.shortestSide;
     canvas.drawRRect(
       RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(side * 0.22)),
-      Paint()..color = _background,
+      Paint()..color = background,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(side * 0.22)),
+      Paint()
+        ..color = border
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
     );
 
     final mark = Path()
@@ -37,7 +56,7 @@ class _NousMarkPainter extends CustomPainter {
     canvas.drawPath(
       mark,
       Paint()
-        ..color = Colors.white
+        ..color = foreground
         ..style = PaintingStyle.stroke
         ..strokeWidth = side * 0.095
         ..strokeCap = StrokeCap.round
@@ -46,5 +65,9 @@ class _NousMarkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _NousMarkPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _NousMarkPainter oldDelegate) {
+    return background != oldDelegate.background ||
+        foreground != oldDelegate.foreground ||
+        border != oldDelegate.border;
+  }
 }

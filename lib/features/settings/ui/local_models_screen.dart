@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
 import 'package:nous/features/local_models/data/local_model_store.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_card.dart';
+import 'package:nous/shared/widgets/app_surface.dart';
 
 class LocalModelsScreen extends ConsumerStatefulWidget {
   const LocalModelsScreen({super.key});
@@ -20,7 +20,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final state = ref.watch(localModelStoreProvider);
     final notifier = ref.read(localModelStoreProvider.notifier);
 
@@ -71,7 +71,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         children: [
           // 1. Device RAM Memory Gauge
-          GlassCard(
+          AppSurface(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,7 +108,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                   child: LinearProgressIndicator(
                     value: ramUsagePercent,
                     minHeight: 8,
-                    backgroundColor: tokens.glassBorder,
+                    backgroundColor: tokens.border,
                     valueColor: AlwaysStoppedAnimation<Color>(
                       ramUsagePercent > 0.85
                           ? Colors.orangeAccent
@@ -138,7 +138,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
             ),
             style: OutlinedButton.styleFrom(
-              backgroundColor: tokens.glassColor,
+              backgroundColor: tokens.interactive,
               foregroundColor: Theme.of(context).colorScheme.onSurface,
               side: BorderSide(
                 color: tokens.accent.withValues(alpha: 0.4),
@@ -146,7 +146,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
               ),
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
               ),
             ),
             onPressed: () async {
@@ -166,9 +166,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
           // 3. Category Filter Tabs (All / Uncensored / Standard Chat / Image Models)
           Container(
             decoration: BoxDecoration(
-              color: tokens.glassColor,
+              color: tokens.interactive,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: tokens.glassBorder, width: 0.8),
+              border: Border.all(color: tokens.border, width: 0.8),
             ),
             padding: const EdgeInsets.all(4),
             child: SingleChildScrollView(
@@ -288,7 +288,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
           const SizedBox(height: 8),
 
           // 6. Recommended Models Guide Card
-          GlassCard(
+          AppSurface(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -335,7 +335,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
     required int index,
     required String label,
     required IconData icon,
-    required GlassTokens tokens,
+    required AstryxTokens tokens,
   }) {
     final isSelected = _selectedFilterIndex == index;
     final isUncensoredTab = index == 1;
@@ -396,7 +396,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
     required String subtitle,
     required IconData icon,
     required Color color,
-    required GlassTokens tokens,
+    required AstryxTokens tokens,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8, top: 4),
@@ -440,9 +440,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
     required String title,
     required String subtitle,
     required IconData icon,
-    required GlassTokens tokens,
+    required AstryxTokens tokens,
   }) {
-    return GlassCard(
+    return AppSurface(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
       child: Center(
         child: Column(
@@ -475,7 +475,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
 
   Widget _buildModelCard(
     LocalModelInfo model,
-    GlassTokens tokens,
+    AstryxTokens tokens,
     LocalModelState state,
     LocalModelStoreNotifier notifier,
   ) {
@@ -488,7 +488,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: GlassCard(
+      child: AppSurface(
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,7 +559,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                         ? tokens.accent.withValues(alpha: 0.18)
                         : isDownloaded
                         ? const Color(0xFF10B981).withValues(alpha: 0.12)
-                        : tokens.glassBorder.withValues(alpha: 0.5),
+                        : tokens.border.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: model.isLoadedInRam
@@ -568,7 +568,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                           ? tokens.accent.withValues(alpha: 0.6)
                           : isDownloaded
                           ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                          : tokens.glassBorder,
+                          : tokens.border,
                       width: 0.8,
                     ),
                   ),
@@ -700,7 +700,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       width: 0.9,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     ),
                   ),
                   onPressed: () async {
@@ -753,7 +753,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: tokens.glassColor,
+                          backgroundColor: tokens.interactive,
                           side: BorderSide(
                             color: model.isLoadedInRam
                                 ? Colors.orangeAccent.withValues(alpha: 0.4)
@@ -762,7 +762,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
-                              tokens.radiusSm,
+                              AstryxTokens.radiusElement,
                             ),
                           ),
                           padding: EdgeInsets.zero,
@@ -830,18 +830,18 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                       style: OutlinedButton.styleFrom(
                         backgroundColor: isActive
                             ? tokens.accent.withValues(alpha: 0.15)
-                            : tokens.glassColor,
+                            : tokens.interactive,
                         foregroundColor: isActive
                             ? tokens.accent
                             : tokens.textSecondary,
                         side: BorderSide(
                           color: isActive
                               ? tokens.accent.withValues(alpha: 0.5)
-                              : tokens.glassBorder,
+                              : tokens.border,
                           width: 0.8,
                         ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(tokens.radiusSm),
+                          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                       ),
@@ -862,10 +862,10 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
 
                   // Settings Accordion Toggle
                   Material(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       onTap: () {
                         setState(() {
                           _expandedModelId = isExpanded ? null : model.id;
@@ -875,9 +875,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                         width: 32,
                         height: 32,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(tokens.radiusSm),
+                          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                           border: Border.all(
-                            color: tokens.glassBorder,
+                            color: tokens.border,
                             width: 0.8,
                           ),
                         ),
@@ -1183,7 +1183,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
       decoration: BoxDecoration(
-        color: bgColor ?? tokens.glassBorder.withValues(alpha: 0.4),
+        color: bgColor ?? tokens.border.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(

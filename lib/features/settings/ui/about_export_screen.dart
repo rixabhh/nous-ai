@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/app_logo.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class AboutExportScreen extends ConsumerWidget {
@@ -93,7 +93,7 @@ class AboutExportScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Scaffold(
       appBar: AppBar(
@@ -161,9 +161,9 @@ class AboutExportScreen extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: tokens.glassColor,
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder, width: 0.8),
+              color: tokens.interactive,
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border, width: 0.8),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +219,7 @@ class AboutExportScreen extends ConsumerWidget {
 
                 // GitHub repository link.
                 InkWell(
-                  borderRadius: BorderRadius.circular(tokens.radiusSm),
+                  borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                   onTap: () =>
                       _openUrl(context, 'https://github.com/rixabhh/nous-ai'),
                   child: Container(
@@ -229,7 +229,7 @@ class AboutExportScreen extends ConsumerWidget {
                     ),
                     decoration: BoxDecoration(
                       color: tokens.accent.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
+                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                       border: Border.all(
                         color: tokens.accent.withValues(alpha: 0.25),
                         width: 0.8,
@@ -290,7 +290,7 @@ class AboutExportScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 10),
 
-          GlassButton(
+          AppButton(
             label: 'Export Chat History (JSON)',
             icon: AppIcons.download,
             expanded: true,
@@ -308,7 +308,7 @@ class AboutExportScreen extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(vertical: 14),
               side: const BorderSide(color: Colors.redAccent),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
               ),
             ),
             onPressed: () => _wipeData(context, ref),

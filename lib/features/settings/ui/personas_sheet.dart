@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'persona_edit_dialog.dart';
 
@@ -13,7 +13,7 @@ class PersonaSwitcherRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final personas = ref.watch(personasProvider).valueOrNull ?? const [];
     final selectedId = ref.watch(selectedPersonaIdProvider);
 
@@ -90,11 +90,11 @@ class PersonaSwitcherRow extends ConsumerWidget {
                   label: Text('$iconChar ${p.name}'),
                   selected: isSelected,
                   selectedColor: tokens.accent.withValues(alpha: 0.2),
-                  backgroundColor: tokens.glassColor,
+                  backgroundColor: tokens.interactive,
                   side: BorderSide(
                     color: isSelected
                         ? tokens.accent.withValues(alpha: 0.45)
-                        : tokens.glassBorder,
+                        : tokens.border,
                     width: 0.8,
                   ),
                   labelStyle: TextStyle(
@@ -143,7 +143,7 @@ class PersonasSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final personas = ref.watch(personasProvider).valueOrNull ?? const [];
 
@@ -151,9 +151,9 @@ class PersonasSheet extends ConsumerWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(tokens.radiusLg),
+          top: Radius.circular(AstryxTokens.radiusPage),
         ),
-        border: Border(top: BorderSide(color: tokens.glassBorder, width: 0.8)),
+        border: Border(top: BorderSide(color: tokens.border, width: 0.8)),
       ),
       padding: EdgeInsets.fromLTRB(
         16,
@@ -197,13 +197,13 @@ class PersonasSheet extends ConsumerWidget {
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   decoration: BoxDecoration(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    border: Border.all(color: tokens.glassBorder, width: 0.8),
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    border: Border.all(color: tokens.border, width: 0.8),
                   ),
                   child: Material(
                     color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
+                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
                     child: ListTile(
                       dense: true,
                       leading: Text(
@@ -277,7 +277,7 @@ class PersonasSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          GlassButton(
+          AppButton(
             label: 'Create Custom Persona',
             icon: AppIcons.plus,
             onPressed: () {

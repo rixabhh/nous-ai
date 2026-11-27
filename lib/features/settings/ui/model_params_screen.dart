@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/glass_tokens.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
-import 'package:nous/shared/widgets/glass_button.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 
 /// Settings screen for model generation parameters (temperature, top_p, max_tokens, penalty).
 class ModelParamsScreen extends ConsumerStatefulWidget {
@@ -59,7 +59,7 @@ class _ModelParamsScreenState extends ConsumerState<ModelParamsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
 
     return Scaffold(
       appBar: AppBar(
@@ -136,16 +136,16 @@ class _ModelParamsScreenState extends ConsumerState<ModelParamsScreen> {
               labelText: 'Global System Prompt (optional)',
               hintText: 'Default global instructions prepended to all chats...',
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
           const SizedBox(height: 20),
 
-          GlassButton(
+          AppButton(
             label: 'Save Parameters',
             expanded: true,
             onPressed: _save,
@@ -177,14 +177,14 @@ class _SliderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: tokens.glassBorder),
+        color: tokens.interactive,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+        border: Border.all(color: tokens.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

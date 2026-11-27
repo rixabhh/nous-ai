@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/app_palette.dart';
-import '../../app/theme/glass_tokens.dart';
+import '../../app/theme/astryx_tokens.dart';
 
 enum StatusDotState { connected, error, reconnecting, idle }
 
@@ -15,21 +14,15 @@ class StatusDot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = switch (state) {
-      StatusDotState.connected => context.glass.accent,
-      StatusDotState.error => AppPalette.error,
-      StatusDotState.reconnecting => AppPalette.warning,
-      StatusDotState.idle => context.glass.textSecondary.withValues(alpha: 0.5),
+      StatusDotState.connected => context.astryx.success,
+      StatusDotState.error => context.astryx.error,
+      StatusDotState.reconnecting => context.astryx.warning,
+      StatusDotState.idle => context.astryx.textDisabled,
     };
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        boxShadow: state == StatusDotState.connected
-            ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 6)]
-            : null,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
