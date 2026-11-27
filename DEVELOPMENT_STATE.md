@@ -5,8 +5,8 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.4 — Astryx design foundation
-Previous subphase commit: `ec909e8`
+Subphase: 1.5 — Responsive four-tab shell
+Previous subphase commit: `f28d58a`
 
 ## Completed through this subphase
 
@@ -67,6 +67,24 @@ Previous subphase commit: `ec909e8`
   and status-pill primitives for the four-tab shell and its workspaces.
 - Removed all application `BackdropFilter` usage, decorative status glow, and
   animated whole-theme interpolation.
+- Replaced the inherited hamburger drawer/chat entry point with Home, Skills,
+  Activity, and Settings workspaces backed by one preserved selection state.
+- Added bottom navigation for compact layouts and a labeled navigation rail at
+  720 dp and wider; the same destinations and selected state drive both.
+- Added a command-first Home viewport and a truthful pre-provider setup state
+  instead of launching directly into an empty conversation.
+- Moved conversation title, history, new conversation, execution mode, MCP,
+  branch, and trace actions into Activity; history becomes a modal panel on
+  compact screens and a persistent pane when the workspace budget permits.
+- Removed the 632-line legacy drawer, its duplicate links/status chrome, the
+  full-width Chat/Agent/Local strip, and the decorative toolbar controls.
+- Preserved chat streaming, attachments, confirmations, local-mode status,
+  conversation CRUD, and deep-linked `/chat/:id` behavior under the new shell.
+- Embedded Settings as a top-level workspace while retaining every existing
+  secondary route for the dedicated complete-screen overhaul.
+- Added a distinct brand-identity subphase after the user rejected the generic
+  letter mark; generated logo sketches were treated as disposable ideation and
+  rejected when they resembled generic plant/check/arrow clip art.
 
 ## Checks
 
@@ -79,7 +97,7 @@ Previous subphase commit: `ec909e8`
 - Android CLI: available, version `1.0.16500706`.
 - Android SDK: available; SDK 37 is installed.
 - Flutter/Dart: pinned project revision available from the portable toolchain;
-  Flutter analysis reports no issues and all 38 tests pass.
+  Flutter analysis reports no issues and all 41 tests pass.
 - Android build: debug APK completed successfully; `aapt2` verifies package
   `com.nous.agent`, label `Nous`, launch activity `com.nous.agent.MainActivity`,
   compile SDK 37, and minimum SDK 26.
@@ -91,8 +109,10 @@ Previous subphase commit: `ec909e8`
   and there is no application background service.
 - Astryx theme tests: exact PRD dark roles, 14/1.2 type scale, WCAG AA
   text/action contrast, 48 dp actions, and zero shared-surface blur all pass.
-- Android APK SHA-256:
+- Astryx-foundation debug APK SHA-256:
   `0AA558B7EC754C9A034E9F30FBA5A023C636CBF413415D3580F195E32553B0A4`.
+- Four-workspace shell debug APK SHA-256:
+  `174A9D48FF4FAAB9EAB7E780E32BFE0D79FF9A92D3BD365E1F1B8BB9365F2248`.
 - Windows build reliability: disabled Kotlin incremental compilation because
   Pub sources on `C:` cannot share incremental path caches with this `D:` repo.
 - Physical-device smoke test: the debug APK installed and cold-launched on a
@@ -111,13 +131,27 @@ Previous subphase commit: `ec909e8`
   platform config, or tests.
 - Branding assets: canonical SVG and Android XML parsed successfully; all
   generated PNGs have the expected square dimensions and iOS icons are RGB.
+- Shell widget checks cover a 320 dp phone, expanded rail layout, tab-state
+  preservation, and conversation deep links opening Activity.
+- The new debug APK installed on the Galaxy Tab and exercised Home, Skills,
+  Activity, Settings, and landscape rail adaptation without a sampled fatal
+  exception or RenderFlex overflow. Evidence is in
+  `build/verification/nous_shell_*_tablet.png` (gitignored).
 
 ## Current limitations and risks
 
 - R8/resource shrinking are disabled and release uses debug signing.
 - The debug APK still contains `arm64-v8a`, `armeabi-v7a`, and `x86_64` native
   libraries; ARM64-only filtering belongs to the low-RAM release subphase.
-- The app is still a drawer/chat UI, not the required four-tab shell.
+- Home still needs real Telegram, Accessibility, power, inference, recent-run,
+  and emergency-stop state; its current setup callout is visually too heavy.
+- Skills intentionally shows truthful pre-compiler/community empty states until
+  later phases implement real compiled and signed community skills.
+- Settings and secondary routes still carry inherited dense-card hierarchy;
+  Subphase 1.9 covers every reachable screen and state, not only the hub.
+- The current letter-only `N` mark is explicitly rejected and will not ship.
+  Subphase 1.6 will replace and propagate it; engineering similarity screening
+  is not a substitute for formal trademark clearance before public launch.
 - Telegram polling works only while the Nous process is alive; the native/OEM
   survival relay remains Phase 4 work.
 - Android cleartext traffic remains process-wide so user-configured LAN and
@@ -140,6 +174,6 @@ Previous subphase commit: `ec909e8`
 
 ## Next action
 
-Complete Subphase 1.5: replace the drawer/chat entry point with the adaptive
-Home, Skills, Activity, and Settings shell using bottom navigation on compact
-screens and a labeled rail on expanded screens.
+Complete Subphase 1.6: author a meaning-led, non-letter Nous mark, screen it for
+obvious market similarity, verify it at small sizes, and propagate the same
+geometry through every Flutter and platform asset.

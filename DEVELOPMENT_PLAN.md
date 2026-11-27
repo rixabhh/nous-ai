@@ -118,7 +118,26 @@ and zero scrolling `BackdropFilter` usage.
 Checks: selected-state semantics, state preservation, back behavior, 320 dp
 phone, 600 dp tablet portrait, and 840+ dp landscape layouts.
 
-### 1.6 Home command and health center
+### 1.6 Meaning-led brand identity and platform assets
+
+- Replace the generic letter mark with original grid-built geometry expressing
+  the Nous promise: private intent, bounded local reasoning, controlled action,
+  and a visible human approval gate.
+- Reject familiar AI/startup motifs, generated clip art, and marks that depend
+  on an `N`, sparkle, knot, aperture, orbit, brain, robot, or chat bubble.
+- Build the canonical mark as authored vector/path geometry and verify optical
+  balance, negative space, and recognition at 16, 24, 48, and launcher sizes.
+- Propagate the final mark to Flutter, splash, Android adaptive/monochrome and
+  notification resources, Apple/macOS assets, and web icons.
+- Record construction and provenance, perform a preliminary internet/design
+  similarity screen, and require formal trademark clearance before public
+  launch rather than representing an engineering review as legal approval.
+
+Checks: vector/XML parsing, raster dimensions and modes, Android adaptive-icon
+safe zone, notification silhouette, small-size legibility, asset consistency,
+and documented similarity-screen limits.
+
+### 1.7 Home command and health center
 
 - Add truthful status rows for Telegram, Accessibility, Power Mode, and active
   inference; unavailable signals remain explicitly unavailable.
@@ -130,7 +149,7 @@ phone, 600 dp tablet portrait, and 840+ dp landscape layouts.
 Checks: first-run/configured/running/error states, emergency-stop behavior,
 semantics, and compact/tablet golden-style screenshots.
 
-### 1.7 Skills and Activity workspaces
+### 1.8 Skills and Activity workspaces
 
 - Skills: segmented My Skills / Community view, honest pre-Phase-5/6 empty
   states, future-compatible skill cards, and no fake counts or savings.
@@ -142,19 +161,23 @@ semantics, and compact/tablet golden-style screenshots.
 Checks: chat regression tests, empty/populated activity states, tab switching
 during streaming, trace expansion, and responsive layouts.
 
-### 1.8 Settings and onboarding overhaul
+### 1.9 Settings, onboarding, and secondary-screen overhaul
 
 - Replace the long undifferentiated settings list with task-based sections,
   concise status summaries, search-friendly labels, and honest availability.
 - Rebuild onboarding around privacy/trust, provider choice, optional local AI,
   and the first useful command; remove inherited illustrations and claims.
-- Apply shared Astryx controls to provider, Telegram, storage, model, MCP,
-  memory, task, and data screens instead of one-off glass containers.
+- Apply shared Astryx controls and task-first hierarchy to every reachable
+  secondary surface: providers and provider editing, local models, model
+  parameters, personas, MCP and connection sheets, Telegram, storage,
+  capability controls, memory/context and Markdown memory, schedules, gallery,
+  data/export/about, agent traces, confirmations, and their empty/loading/error
+  states. No inherited dense-card screen remains as a visual exception.
 
 Checks: complete first-run journey, keyboard/focus order, 200% text, settings
 route reachability, destructive confirmations, and tablet screenshots.
 
-### 1.9 Low-RAM Android and persistence foundation
+### 1.10 Low-RAM Android and persistence foundation
 
 - Enable R8 code optimization and resource shrinking for release.
 - Remove debug signing from release; use environment-provided signing only.
@@ -167,7 +190,7 @@ route reachability, destructive confirmations, and tablet screenshots.
 Checks: generated Drift code, migration tests, debug APK, and ARM64 release APK
 with R8 when the toolchain is available.
 
-### 1.10 Phase 1 verification and cleanup
+### 1.11 Phase 1 verification and cleanup
 
 - Remove stale names, dead routes, misleading always-on/native claims, and
   dependencies made unnecessary by the flat theme.
@@ -179,6 +202,8 @@ Phase acceptance:
 
 - App launches as Nous into the four-tab shell.
 - The inherited drawer/glass interface is absent from top-level journeys.
+- The letter-only `N` mark is absent and every platform asset uses the same
+  authored, meaning-led Nous geometry with provenance recorded.
 - Phone and tablet screenshots show the Astryx hierarchy without overflow.
 - `com.nous.agent`, `nous`, and `nous.db` are verified.
 - Release optimization is enabled and no debug signing is used.

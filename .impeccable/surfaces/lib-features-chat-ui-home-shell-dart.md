@@ -27,7 +27,7 @@ Use the product’s real state and existing features. The shell must preserve de
 
 **STORY:** The user first learns whether Nous can act safely, then starts a command or resolves the one setup item blocking it. Skills turn repeated work into replayable automations; Activity makes conversations and execution traces auditable; Settings progressively discloses hardware, providers, integrations, privacy, and advanced controls.
 
-**FIRST VIEWPORT:** On compact screens, a quiet top app bar and four-destination bottom navigation frame Home. The first content block pairs a concise readiness summary with the primary quick-command composer; service states and telemetry follow as scannable rows, while Emergency stop replaces the normal primary action whenever work is active. On expanded screens, a labeled left rail anchors the same hierarchy and the content column caps at a readable width.
+**FIRST VIEWPORT:** On compact screens, a quiet identity row and four-destination bottom navigation frame Home. A generous greeting and “What should Nous do?” lead into one wide command canvas in the upper half; execution mode is a compact control inside that canvas instead of a page-wide segmented strip. Readiness and recent activity follow in the reading flow, while Emergency stop replaces the normal primary action whenever work is active. Activity owns conversation history and trace inspection as a separate workspace, never the Home scaffold. On expanded screens, a labeled left rail anchors the same destinations, the Home content column caps at a readable width, and Activity may add a budgeted history pane without moving the command canvas back into chat.
 
 **FORM:** seed: none (pinned). The user pinned the world and replacement scope with “completely based on Asterix design system, completely like that” and “revamp it completely,” while `project_nous_prd.md` pins the Astryx token language and four-tab command-center experience.
 
@@ -40,3 +40,7 @@ Readiness resolves in place: selecting a blocked service reveals one clear next 
 ## Unresolved decisions
 
 No production capability may be shown as healthy until it has a real probe. Dynamic color is deferred because the user pinned the Astryx palette. Phone verification will use an emulator if no physical phone is attached; the connected Galaxy Tab is the required expanded-device check.
+
+## Explicit correction
+
+On 2026-11-27 the user rejected the recolored inherited shell as “AI slop” and explicitly required repositioning and reorganizing the complete experience. The old hamburger drawer, top Chat/Agent/Local strip, oversized centered key empty state, bottom chat-first composition, and long undifferentiated settings menu are anti-references. Current Gemini and ChatGPT mobile products set the quality bar for hierarchy, restraint, composer clarity, and state organization; Astryx remains the binding component and token language, and Nous keeps its own four-workspace product structure.

@@ -13,11 +13,9 @@ import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/confirm_action_sheet.dart';
 import 'package:nous/shared/widgets/empty_state.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
-import 'package:nous/features/mcp/ui/mcp_toggle_menu.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
 import 'package:nous/features/chat/ui/widgets/agent_timeline.dart';
-import 'package:nous/features/chat/ui/widgets/app_drawer.dart';
 import 'package:nous/features/chat/ui/widgets/chat_input_bar.dart';
 import 'package:nous/features/chat/ui/widgets/message_bubble.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
@@ -106,10 +104,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.astryx;
     final chatState = ref.watch(chatControllerProvider);
     final messages = ref.watch(messagesProvider).valueOrNull ?? const [];
-    final conversation = ref.watch(currentConversationProvider).valueOrNull;
     final configs = ref.watch(providerConfigsProvider).valueOrNull ?? const [];
     final localStore = ref.watch(localModelStoreProvider);
     final activeLocal = localStore.activeModel;
@@ -152,115 +148,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       }
     });
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      drawerScrimColor: Colors.transparent,
-      drawer: const AppDrawer(),
-      appBar: AppBar(
-        leading: Builder(
-          builder: (drawerContext) => Center(
-            child: _ToolbarIconButton(
-              icon: Icons.menu_rounded,
-              tooltip: 'Open sidebar',
-              onPressed: () => Scaffold.of(drawerContext).openDrawer(),
-            ),
-          ),
-        ),
-        title: Text(
-          conversation?.title ?? 'Nous',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontSize: 15,
-            fontWeight: FontWeight.bold,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
-        actions: [
-          if (chatState.status != null)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Center(
-                child: Text(
-                  chatState.status!,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: tokens.textSecondary,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ),
-          if (chatState.currentMode == ChatMode.agent) const McpToggleMenu(),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: tokens.interactive,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: tokens.border, width: 0.8),
-              ),
-              child: PopupMenuButton<String>(
-                padding: EdgeInsets.zero,
-                icon: Icon(
-                  AppIcons.moreVertical,
-                  size: 16,
-                  color: tokens.textSecondary,
-                ),
-                onSelected: (value) async {
-                  switch (value) {
-                    case 'branch':
-                      final id = ref.read(currentConversationIdProvider);
-                      if (id != null) {
-                        final newId = await ref
-                            .read(conversationActionsProvider)
-                            .branch(id);
-                        if (context.mounted) {
-                          context.go('${AppRoutes.chat}/$newId');
-                        }
-                      }
-                    case 'run':
-                      final runId = ref.read(chatControllerProvider).runId;
-                      if (runId != null && context.mounted) {
-                        context.push('${AppRoutes.agentRun}/$runId');
-                      }
-                  }
-                },
-                itemBuilder: (context) => [
-                  const PopupMenuItem(
-                    value: 'branch',
-                    child: Text('Branch conversation'),
-                  ),
-                  if (chatState.runId != null)
-                    const PopupMenuItem(
-                      value: 'run',
-                      child: Text('View agent run'),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 3, right: 10),
-            child: _ToolbarIconButton(
-              icon: AppIcons.plus,
-              accent: true,
-              tooltip: 'New Chat',
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                ref.read(currentConversationIdProvider.notifier).state = null;
-                context.go(AppRoutes.chat);
-              },
-            ),
-          ),
-        ],
-      ),
-
-      body: Column(
+    return Material(
+      color: Colors.transparent,
+      child: Column(
         children: [
-          // Compact three-way mode switcher.
-          const _ModeSwitchBar(),
-
-          // ---- Active Local Model Status Bar (when Local mode is selected) ----
           if (chatState.localMode)
             _LocalModelStatusBanner(
               model: activeLocal,
@@ -613,192 +504,6 @@ class _LocalModelStatusBanner extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// 3-Way Mode Switcher (Chat | Agent | Local)
-class _ModeSwitchBar extends ConsumerWidget {
-  const _ModeSwitchBar();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.astryx;
-    final chatState = ref.watch(chatControllerProvider);
-    final currentMode = chatState.currentMode;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Container(
-        height: 34,
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(
-          color: tokens.interactive,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: tokens.border, width: 0.8),
-        ),
-        child: Row(
-          children: [
-            // 1. Chat Mode Segment
-            Expanded(
-              child: _buildSegment(
-                context: context,
-                tokens: tokens,
-                icon: AppIcons.messageSquare,
-                label: 'Chat',
-                isSelected: currentMode == ChatMode.chat,
-                onTap: () {
-                  if (currentMode != ChatMode.chat) {
-                    HapticFeedback.selectionClick();
-                    ref
-                        .read(chatControllerProvider.notifier)
-                        .setChatMode(ChatMode.chat);
-                  }
-                },
-              ),
-            ),
-            const SizedBox(width: 2),
-
-            // 2. Agent Mode Segment
-            Expanded(
-              child: _buildSegment(
-                context: context,
-                tokens: tokens,
-                icon: AppIcons.bot,
-                label: 'Agent',
-                isSelected: currentMode == ChatMode.agent,
-                onTap: () {
-                  if (currentMode != ChatMode.agent) {
-                    HapticFeedback.selectionClick();
-                    ref
-                        .read(chatControllerProvider.notifier)
-                        .setChatMode(ChatMode.agent);
-                  }
-                },
-              ),
-            ),
-            const SizedBox(width: 2),
-
-            // 3. Local Offline Mode Segment
-            Expanded(
-              child: _buildSegment(
-                context: context,
-                tokens: tokens,
-                icon: AppIcons.cpu,
-                label: 'Local',
-                isSelected: currentMode == ChatMode.local,
-                onTap: () {
-                  if (currentMode != ChatMode.local) {
-                    HapticFeedback.selectionClick();
-                    ref
-                        .read(chatControllerProvider.notifier)
-                        .setChatMode(ChatMode.local);
-                  }
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSegment({
-    required BuildContext context,
-    required dynamic tokens,
-    required IconData icon,
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? tokens.accent.withValues(alpha: 0.2)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? tokens.accent.withValues(alpha: 0.4)
-                : Colors.transparent,
-            width: 0.8,
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 12,
-              color: isSelected ? tokens.accent : tokens.textSecondary,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? tokens.accent : tokens.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToolbarIconButton extends StatelessWidget {
-  const _ToolbarIconButton({
-    required this.icon,
-    required this.onPressed,
-    this.tooltip,
-    this.accent = false,
-  });
-
-  final IconData icon;
-  final VoidCallback onPressed;
-  final String? tooltip;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.astryx;
-    final color = accent ? tokens.accent : tokens.textSecondary;
-
-    Widget child = Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: accent
-            ? tokens.accent.withValues(alpha: 0.15)
-            : tokens.interactive,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: accent
-              ? tokens.accent.withValues(alpha: 0.4)
-              : tokens.border,
-          width: 0.8,
-        ),
-      ),
-      child: Icon(icon, color: color, size: 16),
-    );
-
-    if (tooltip != null) {
-      child = Tooltip(message: tooltip!, child: child);
-    }
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(10),
-        onTap: onPressed,
-        child: child,
       ),
     );
   }

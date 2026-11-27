@@ -16,11 +16,13 @@ class ConversationList extends ConsumerWidget {
     required this.items,
     required this.query,
     required this.currentId,
+    this.onSelected,
   });
 
   final List<Conversation> items;
   final String query;
   final String? currentId;
+  final VoidCallback? onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,12 +61,20 @@ class ConversationList extends ConsumerWidget {
         if (pinned.isNotEmpty) ...[
           const _SectionHeader(label: 'Pinned'),
           for (final c in pinned)
-            _ConversationTile(conversation: c, isActive: c.id == currentId),
+            _ConversationTile(
+              conversation: c,
+              isActive: c.id == currentId,
+              onSelected: onSelected,
+            ),
         ],
         for (final group in groups.entries) ...[
           _SectionHeader(label: group.key),
           for (final c in group.value)
-            _ConversationTile(conversation: c, isActive: c.id == currentId),
+            _ConversationTile(
+              conversation: c,
+              isActive: c.id == currentId,
+              onSelected: onSelected,
+            ),
         ],
       ],
     );
@@ -117,10 +127,15 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _ConversationTile extends ConsumerWidget {
-  const _ConversationTile({required this.conversation, required this.isActive});
+  const _ConversationTile({
+    required this.conversation,
+    required this.isActive,
+    this.onSelected,
+  });
 
   final Conversation conversation;
   final bool isActive;
+  final VoidCallback? onSelected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -152,8 +167,8 @@ class _ConversationTile extends ConsumerWidget {
               HapticFeedback.selectionClick();
               ref.read(currentConversationIdProvider.notifier).state =
                   conversation.id;
+              onSelected?.call();
               context.go('${AppRoutes.chat}/${conversation.id}');
-              Navigator.of(context).maybePop();
             },
             onLongPress: () => _showActions(context, ref, actions),
             child: Padding(

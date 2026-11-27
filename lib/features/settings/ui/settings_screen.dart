@@ -6,12 +6,15 @@ import 'package:nous/app/router.dart';
 import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/app/theme/theme_controller.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/app_page_header.dart';
 import 'package:nous/features/settings/ui/personas_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Main settings menu grouping app configuration by user outcome.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   Future<void> _openUrl(BuildContext context, String urlString) async {
     final uri = Uri.parse(urlString);
@@ -47,114 +50,130 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Settings',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+      appBar: embedded
+          ? null
+          : AppBar(
+              title: Text(
+                'Settings',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+      body: SafeArea(
+        top: embedded,
+        bottom: false,
+        child: ListView(
+          padding: embedded
+              ? const EdgeInsets.fromLTRB(20, 24, 20, 40)
+              : const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          children: [
+            if (embedded) ...[
+              const AppPageHeader(
+                title: 'Settings',
+                description:
+                    'Configure how Nous reasons, acts, stores data, and connects to other services.',
+              ),
+              const SizedBox(height: AstryxTokens.space6),
+            ],
+            const _SectionHeader(title: 'AI & ENGINE'),
+            _SettingsTile(
+              icon: AppIcons.download,
+              title: 'Local & Offline Models',
+              subtitle: 'Import GGUF LLMs, image models & load to RAM',
+              onTap: () => context.push(AppRoutes.settingsLocalModels),
+            ),
+            _SettingsTile(
+              icon: AppIcons.cpu,
+              title: 'AI Providers',
+              subtitle: 'OpenAI, Claude, Gemini, Groq, Ollama keys',
+              onTap: () => context.push(AppRoutes.settingsProviders),
+            ),
+            _SettingsTile(
+              icon: AppIcons.brain,
+              title: 'System Personas',
+              subtitle: 'General, Coding, Research & custom AI personas',
+              onTap: () => PersonasSheet.show(context),
+            ),
+            _SettingsTile(
+              icon: AppIcons.sparkles,
+              title: 'Nous Memory',
+              subtitle: 'USER.md, MEMORY.md, SOUL.md & adaptive persona',
+              onTap: () => context.push(AppRoutes.settingsMemoryEvolution),
+            ),
+            _SettingsTile(
+              icon: AppIcons.sliders,
+              title: 'Model & Parameters',
+              subtitle: 'Temperature, top_p, max tokens, system prompt',
+              onTap: () => context.push(AppRoutes.settingsModels),
+            ),
+            _SettingsTile(
+              icon: AppIcons.plug,
+              title: 'MCP Servers',
+              subtitle: 'Model Context Protocol servers & safety rules',
+              onTap: () => context.push(AppRoutes.settingsMcp),
+            ),
+            _SettingsTile(
+              icon: AppIcons.wrench,
+              title: 'Agent Tools & Capabilities',
+              subtitle: 'Workspace files, web search & calculator controls',
+              onTap: () => context.push('/settings/tools'),
+            ),
+
+            const SizedBox(height: 12),
+            const _SectionHeader(title: 'INTEGRATIONS & STORAGE'),
+            _SettingsTile(
+              icon: AppIcons.send,
+              title: 'Telegram Bridge',
+              subtitle: 'Bot token & allowed Chat ID relay',
+              onTap: () => context.push('/settings/telegram'),
+            ),
+            _SettingsTile(
+              icon: AppIcons.folder,
+              title: 'Storage & Permissions',
+              subtitle: 'Agent workspace, allowed roots & confirmation policy',
+              onTap: () => context.push('/settings/storage'),
+            ),
+            _SettingsTile(
+              icon: AppIcons.brain,
+              title: 'Memory & Context',
+              subtitle: 'Context window turns size & local RAG store',
+              onTap: () => context.push('/settings/memory'),
+            ),
+            _SettingsTile(
+              icon: AppIcons.sparkles,
+              title: 'Scheduled Tasks & Cron Jobs',
+              subtitle: 'Reminders and cron tasks while Nous is running',
+              onTap: () => context.push(AppRoutes.settingsTasks),
+            ),
+
+            const SizedBox(height: 12),
+            const _SectionHeader(title: 'PREFERENCES & SYSTEM'),
+            // Single-line 3-button Theme Selector (Dark / Light / System)
+            const _ThemeModeRow(),
+            const SizedBox(height: 2),
+
+            _SettingsTile(
+              icon: AppIcons.phoneInHand,
+              title: 'Data & About',
+              subtitle:
+                  'Export chat history, inspect version, or wipe local data',
+              onTap: () => context.push('/settings/about'),
+            ),
+
+            const SizedBox(height: 12),
+            const _SectionHeader(title: 'PROJECT'),
+            _SettingsTile(
+              customLeading: const _GitHubLogo(),
+              title: 'Nous on GitHub',
+              subtitle: 'https://github.com/rixabhh/nous-ai',
+              onTap: () =>
+                  _openUrl(context, 'https://github.com/rixabhh/nous-ai'),
+            ),
+            const SizedBox(height: 16),
+          ],
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        children: [
-          const _SectionHeader(title: 'AI & ENGINE'),
-          _SettingsTile(
-            icon: AppIcons.download,
-            title: 'Local & Offline Models',
-            subtitle: 'Import GGUF LLMs, image models & load to RAM',
-            onTap: () => context.push(AppRoutes.settingsLocalModels),
-          ),
-          _SettingsTile(
-            icon: AppIcons.cpu,
-            title: 'AI Providers',
-            subtitle: 'OpenAI, Claude, Gemini, Groq, Ollama keys',
-            onTap: () => context.push(AppRoutes.settingsProviders),
-          ),
-          _SettingsTile(
-            icon: AppIcons.brain,
-            title: 'System Personas',
-            subtitle: 'General, Coding, Research & custom AI personas',
-            onTap: () => PersonasSheet.show(context),
-          ),
-          _SettingsTile(
-            icon: AppIcons.sparkles,
-            title: 'Nous Memory',
-            subtitle: 'USER.md, MEMORY.md, SOUL.md & adaptive persona',
-            onTap: () => context.push(AppRoutes.settingsMemoryEvolution),
-          ),
-          _SettingsTile(
-            icon: AppIcons.sliders,
-            title: 'Model & Parameters',
-            subtitle: 'Temperature, top_p, max tokens, system prompt',
-            onTap: () => context.push(AppRoutes.settingsModels),
-          ),
-          _SettingsTile(
-            icon: AppIcons.plug,
-            title: 'MCP Servers',
-            subtitle: 'Model Context Protocol servers & safety rules',
-            onTap: () => context.push(AppRoutes.settingsMcp),
-          ),
-          _SettingsTile(
-            icon: AppIcons.wrench,
-            title: 'Agent Tools & Capabilities',
-            subtitle: 'Workspace files, web search & calculator controls',
-            onTap: () => context.push('/settings/tools'),
-          ),
-
-          const SizedBox(height: 12),
-          const _SectionHeader(title: 'INTEGRATIONS & STORAGE'),
-          _SettingsTile(
-            icon: AppIcons.send,
-            title: 'Telegram Bridge',
-            subtitle: 'Bot token & allowed Chat ID relay',
-            onTap: () => context.push('/settings/telegram'),
-          ),
-          _SettingsTile(
-            icon: AppIcons.folder,
-            title: 'Storage & Permissions',
-            subtitle: 'Agent workspace, allowed roots & confirmation policy',
-            onTap: () => context.push('/settings/storage'),
-          ),
-          _SettingsTile(
-            icon: AppIcons.brain,
-            title: 'Memory & Context',
-            subtitle: 'Context window turns size & local RAG store',
-            onTap: () => context.push('/settings/memory'),
-          ),
-          _SettingsTile(
-            icon: AppIcons.sparkles,
-            title: 'Scheduled Tasks & Cron Jobs',
-            subtitle: 'Reminders and cron tasks while Nous is running',
-            onTap: () => context.push(AppRoutes.settingsTasks),
-          ),
-
-          const SizedBox(height: 12),
-          const _SectionHeader(title: 'PREFERENCES & SYSTEM'),
-          // Single-line 3-button Theme Selector (Dark / Light / System)
-          const _ThemeModeRow(),
-          const SizedBox(height: 2),
-
-          _SettingsTile(
-            icon: AppIcons.phoneInHand,
-            title: 'Data & About',
-            subtitle:
-                'Export chat history, inspect version, or wipe local data',
-            onTap: () => context.push('/settings/about'),
-          ),
-
-          const SizedBox(height: 12),
-          const _SectionHeader(title: 'PROJECT'),
-          _SettingsTile(
-            customLeading: const _GitHubLogo(),
-            title: 'Nous on GitHub',
-            subtitle: 'https://github.com/rixabhh/nous-ai',
-            onTap: () =>
-                _openUrl(context, 'https://github.com/rixabhh/nous-ai'),
-          ),
-          const SizedBox(height: 16),
-        ],
       ),
     );
   }
