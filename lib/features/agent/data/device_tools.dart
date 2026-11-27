@@ -17,7 +17,7 @@ class DeviceAgentTools {
     description:
         'Returns the current text content copied to the device clipboard.',
     inputSchema: const {'type': 'object', 'properties': <String, dynamic>{}},
-    risk: ToolRisk.safe,
+    risk: ToolRisk.external,
     run: (args) async {
       try {
         final data = await Clipboard.getData(Clipboard.kTextPlain);
@@ -43,7 +43,7 @@ class DeviceAgentTools {
       },
       'required': ['text'],
     },
-    risk: ToolRisk.safe,
+    risk: ToolRisk.external,
     run: (args) async {
       final text = args['text'] as String? ?? '';
       if (text.isEmpty) return 'Error: Text cannot be empty.';
@@ -66,11 +66,9 @@ class DeviceAgentTools {
       final os = Platform.operatingSystem;
       final version = Platform.operatingSystemVersion;
       final cores = Platform.numberOfProcessors;
-      final hostname = Platform.localHostname;
       return 'Device Specifications:\n'
           '• OS: $os ($version)\n'
-          '• CPU Cores: $cores\n'
-          '• Hostname: $hostname';
+          '• CPU Cores: $cores';
     },
   );
 }

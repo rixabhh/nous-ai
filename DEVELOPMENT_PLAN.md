@@ -84,12 +84,77 @@ manifest assertions; formatting/analyze/tests when the SDK is available.
 - Silently drop unauthorized Telegram messages and redact token-bearing errors.
 - Remove fabricated device/network health fallbacks.
 - Make Android background components non-exported unless explicitly required.
-- Restrict FileProvider paths and delete gallery entries by exact URI.
+- Restrict FileProvider paths, reject non-image shares, and remove unsafe
+  filename-wide MediaStore deletion. Saved gallery copies remain user-owned
+  until exact URI ownership is implemented.
 
 Checks: focused policy, path-containment, Telegram validation, telemetry, and
 gallery-targeting tests.
 
-### 1.4 Low-RAM Android and persistence foundation
+### 1.4 Astryx design foundation
+
+- Replace the inherited glass theme with semantic Flutter tokens ported from
+  the PRD and official Astryx conventions: body/surface/muted/interactive,
+  text/icon, border, overlay, status, spacing, size, radius, type, and motion.
+- Use the PRD dark palette (`#0D0D0F`, `#16161A`, `#1E1E24`, `#2A2A32`),
+  platform-native sans typography, a 14 px / 1.2 type scale, and 4/8 dp rhythm.
+- Build only the shared primitives required by the product: page header,
+  section, surface, status pill, empty state, and action/control treatments.
+- Remove live blur, colored glow, nested-card, gradient-text, and decorative
+  animation patterns; honor reduced motion and 48 dp mobile touch targets.
+
+Checks: token assertions, WCAG contrast review, semantics, large-text layout,
+and zero scrolling `BackdropFilter` usage.
+
+### 1.5 Responsive four-tab shell
+
+- Replace the drawer/chat entry point with Home, Skills, Activity, and Settings.
+- Use bottom navigation on compact portrait layouts and a labeled navigation
+  rail on wide/landscape layouts without duplicating navigation state.
+- Preserve each tab's scroll/navigation state and retain existing deep routes.
+- Introduce a consistent page header and content-width/grid strategy for phone
+  and tablet rather than stretching mobile cards across wide screens.
+
+Checks: selected-state semantics, state preservation, back behavior, 320 dp
+phone, 600 dp tablet portrait, and 840+ dp landscape layouts.
+
+### 1.6 Home command and health center
+
+- Add truthful status rows for Telegram, Accessibility, Power Mode, and active
+  inference; unavailable signals remain explicitly unavailable.
+- Add the quick-command entry, recent activity summary, primary setup action,
+  and a persistent emergency stop whenever an agent run is active.
+- Use progressive disclosure for diagnostics so first-run users see a clear
+  next action instead of infrastructure detail.
+
+Checks: first-run/configured/running/error states, emergency-stop behavior,
+semantics, and compact/tablet golden-style screenshots.
+
+### 1.7 Skills and Activity workspaces
+
+- Skills: segmented My Skills / Community view, honest pre-Phase-5/6 empty
+  states, future-compatible skill cards, and no fake counts or savings.
+- Activity: make chat, conversations, and execution traces one coherent work
+  surface; remove the inherited drawer and keep confirmation sheets reachable.
+- Keep chat streaming, attachments, tables, generated images, and trace data
+  functional under the new hierarchy.
+
+Checks: chat regression tests, empty/populated activity states, tab switching
+during streaming, trace expansion, and responsive layouts.
+
+### 1.8 Settings and onboarding overhaul
+
+- Replace the long undifferentiated settings list with task-based sections,
+  concise status summaries, search-friendly labels, and honest availability.
+- Rebuild onboarding around privacy/trust, provider choice, optional local AI,
+  and the first useful command; remove inherited illustrations and claims.
+- Apply shared Astryx controls to provider, Telegram, storage, model, MCP,
+  memory, task, and data screens instead of one-off glass containers.
+
+Checks: complete first-run journey, keyboard/focus order, 200% text, settings
+route reachability, destructive confirmations, and tablet screenshots.
+
+### 1.9 Low-RAM Android and persistence foundation
 
 - Enable R8 code optimization and resource shrinking for release.
 - Remove debug signing from release; use environment-provided signing only.
@@ -102,32 +167,7 @@ gallery-targeting tests.
 Checks: generated Drift code, migration tests, debug APK, and ARM64 release APK
 with R8 when the toolchain is available.
 
-### 1.5 Flat Astryx token system
-
-- Port the exact dark canvas, card, input, and hairline-border colors.
-- Add semantic healthy, warning, and blocked status colors.
-- Keep a strict 4/8 dp spacing scale and 48 dp Android touch targets.
-- Remove scrolling `BackdropFilter` use and runtime decorative blur.
-- Use semantic Material controls and accessible labels/states.
-- Avoid runtime font downloads; use platform typography.
-
-Checks: token assertions, contrast review, semantics tests, large-text layout,
-and no live blur in scrolling UI.
-
-### 1.6 Four-tab application shell
-
-- Home: truthful relay/service/inference states, unavailable telemetry labels,
-  quick command entry, and an active-run emergency stop.
-- Skills: honest compiled/community empty states until Phases 5 and 6.
-- Activity: reuse chat and execution timeline without losing deep links.
-- Settings: reuse current settings routes while clearly labeling unavailable
-  later-phase capabilities.
-- Use four labeled top-level destinations: Home, Skills, Activity, Settings.
-
-Checks: navigation state preservation, semantics, emergency-stop behavior,
-small/large phone and landscape layouts.
-
-### 1.7 Phase 1 verification and cleanup
+### 1.10 Phase 1 verification and cleanup
 
 - Remove stale names, dead routes, misleading always-on/native claims, and
   dependencies made unnecessary by the flat theme.
@@ -138,6 +178,8 @@ small/large phone and landscape layouts.
 Phase acceptance:
 
 - App launches as Nous into the four-tab shell.
+- The inherited drawer/glass interface is absent from top-level journeys.
+- Phone and tablet screenshots show the Astryx hierarchy without overflow.
 - `com.nous.agent`, `nous`, and `nous.db` are verified.
 - Release optimization is enabled and no debug signing is used.
 - Trust-boundary tests pass.

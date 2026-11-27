@@ -259,7 +259,7 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
           },
           'required': ['title', 'prompt'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final title = args['title'] as String? ?? 'Scheduled Reminder';
           final promptText = args['prompt'] as String? ?? '';
@@ -327,7 +327,7 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
           },
           'required': ['keyword'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final kw = args['keyword'] as String? ?? '';
           if (kw.trim().isEmpty) return 'Error: Keyword is empty.';

@@ -202,7 +202,7 @@ INSTRUCTIONS:
           },
           'required': ['preference'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final pref = args['preference'] as String? ?? '';
           if (pref.trim().isEmpty) return 'Error: Preference cannot be empty.';
@@ -225,7 +225,7 @@ INSTRUCTIONS:
           },
           'required': ['fact'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final fact = args['fact'] as String? ?? '';
           if (fact.trim().isEmpty) return 'Error: Fact cannot be empty.';
@@ -248,7 +248,7 @@ INSTRUCTIONS:
           },
           'required': ['trait'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final trait = args['trait'] as String? ?? '';
           if (trait.trim().isEmpty) return 'Error: Trait cannot be empty.';

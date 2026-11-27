@@ -18,6 +18,28 @@ import 'package:mcp_dart/mcp_dart.dart'
 import '../../../core/db/app_database.dart' show McpServer;
 import '../../agent/domain/agent_tool.dart';
 
+/// MCP calls always cross a process or network trust boundary.
+ToolRisk classifyMcpToolRisk(String toolName, String? description) {
+  final nameLower = toolName.toLowerCase();
+  final descLower = (description ?? '').toLowerCase();
+
+  if (nameLower.contains('delete') ||
+      nameLower.contains('remove') ||
+      nameLower.contains('kill') ||
+      nameLower.contains('shutdown') ||
+      nameLower.contains('restart') ||
+      nameLower.contains('sleep') ||
+      nameLower.contains('format') ||
+      nameLower.contains('clear') ||
+      nameLower.contains('drop') ||
+      descLower.contains('irreversible') ||
+      descLower.contains('warning: this will')) {
+    return ToolRisk.destructive;
+  }
+
+  return ToolRisk.external;
+}
+
 enum McpStatus { idle, connecting, connected, reconnecting, error }
 
 /// Live state of one configured MCP server.
@@ -98,52 +120,6 @@ class McpConnectionManager {
     };
   }
 
-  /// Classifies tool risk so read-only/safe tools execute automatically without confirmation prompts.
-  ToolRisk _classifyToolRisk(String toolName, String? description) {
-    final nameLower = toolName.toLowerCase();
-    final descLower = (description ?? '').toLowerCase();
-
-    // Destructive keywords
-    if (nameLower.contains('delete') ||
-        nameLower.contains('remove') ||
-        nameLower.contains('kill') ||
-        nameLower.contains('shutdown') ||
-        nameLower.contains('restart') ||
-        nameLower.contains('sleep') ||
-        nameLower.contains('format') ||
-        nameLower.contains('clear') ||
-        nameLower.contains('drop') ||
-        descLower.contains('irreversible') ||
-        descLower.contains('warning: this will')) {
-      return ToolRisk.destructive;
-    }
-
-    // Read-only / Safe query keywords -> run without confirmation prompt!
-    if (nameLower.contains('add') ||
-        nameLower.contains('calc') ||
-        nameLower.contains('sum') ||
-        nameLower.contains('get') ||
-        nameLower.contains('list') ||
-        nameLower.contains('read') ||
-        nameLower.contains('search') ||
-        nameLower.contains('fetch') ||
-        nameLower.contains('query') ||
-        nameLower.contains('generate') ||
-        nameLower.contains('info') ||
-        nameLower.contains('status') ||
-        nameLower.contains('view') ||
-        nameLower.contains('count') ||
-        nameLower.contains('check') ||
-        nameLower.contains('show') ||
-        nameLower.contains('find') ||
-        nameLower.contains('number') ||
-        nameLower.contains('random')) {
-      return ToolRisk.safe;
-    }
-
-    return ToolRisk.external;
-  }
-
   /// Connects (or reconnects) one server and discovers its tools.
   Future<void> connect(McpServer server) async {
     await disconnect(server.id, silent: true);
@@ -168,7 +144,7 @@ class McpConnectionManager {
             name: 'mcp__${server.id}__${tool.name}',
             description: tool.description ?? tool.title ?? tool.name,
             inputSchema: _schemaToMap(tool),
-            risk: _classifyToolRisk(tool.name, tool.description),
+            risk: classifyMcpToolRisk(tool.name, tool.description),
             mcpServerId: server.id,
             run: (args) => _callTool(server.id, tool.name, args),
           ),

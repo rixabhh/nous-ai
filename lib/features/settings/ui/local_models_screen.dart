@@ -26,7 +26,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
 
     final totalRamGb = state.totalDeviceRamGb;
     final allocatedRamGb = state.totalAllocatedRamMb / 1024.0;
-    final ramUsagePercent = (allocatedRamGb / totalRamGb).clamp(0.0, 1.0);
+    final ramUsagePercent = totalRamGb == null || totalRamGb <= 0
+        ? 0.0
+        : (allocatedRamGb / totalRamGb).clamp(0.0, 1.0);
 
     final uncensoredModels = state.models.where((m) => m.isUncensored).toList();
     final standardChatModels = state.models
@@ -89,7 +91,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                     ),
                     const Spacer(),
                     Text(
-                      '${allocatedRamGb.toStringAsFixed(2)} / ${totalRamGb.toStringAsFixed(1)} GB',
+                      totalRamGb == null
+                          ? '${allocatedRamGb.toStringAsFixed(2)} GB / unavailable'
+                          : '${allocatedRamGb.toStringAsFixed(2)} / ${totalRamGb.toStringAsFixed(1)} GB',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -114,7 +118,9 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  state.models.any((m) => m.isLoadedInRam)
+                  totalRamGb == null
+                      ? 'Device RAM profiling arrives in Phase 2; no capacity claim is available yet.'
+                      : state.models.any((m) => m.isLoadedInRam)
                       ? '⚡ Active models are loaded into RAM for zero-latency, 100% private execution.'
                       : '⚪ No models currently loaded in RAM. Tap "Load into RAM" on any model below.',
                   style: TextStyle(fontSize: 11, color: tokens.textSecondary),

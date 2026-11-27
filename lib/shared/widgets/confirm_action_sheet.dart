@@ -7,7 +7,7 @@ import '../../app/theme/app_theme.dart';
 import '../../app/theme/glass_tokens.dart';
 
 /// Result of a destructive/sensitive action confirmation.
-enum ConfirmResult { allow, allowAlways, deny }
+enum ConfirmResult { allow, deny }
 
 /// One-tap confirmation sheet used before destructive agent actions
 /// (delete/overwrite file, MCP tool calls, external sends).
@@ -17,7 +17,6 @@ class ConfirmActionSheet extends StatelessWidget {
     required this.title,
     required this.description,
     this.arguments,
-    this.showAllowAlways = false,
   });
 
   final String title;
@@ -25,7 +24,6 @@ class ConfirmActionSheet extends StatelessWidget {
 
   /// Pretty-printed tool arguments shown in a terminal-styled block.
   final Map<String, dynamic>? arguments;
-  final bool showAllowAlways;
 
   /// Pops a modal bottom sheet and resolves with the user's decision.
   static Future<ConfirmResult> show(
@@ -33,7 +31,6 @@ class ConfirmActionSheet extends StatelessWidget {
     required String title,
     required String description,
     Map<String, dynamic>? arguments,
-    bool showAllowAlways = false,
   }) async {
     HapticFeedback.mediumImpact();
     final result = await showModalBottomSheet<ConfirmResult>(
@@ -43,7 +40,6 @@ class ConfirmActionSheet extends StatelessWidget {
         title: title,
         description: description,
         arguments: arguments,
-        showAllowAlways: showAllowAlways,
       ),
     );
     return result ?? ConfirmResult.deny;
@@ -96,10 +92,9 @@ class ConfirmActionSheet extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             description,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: tokens.textSecondary),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
           ),
           if (arguments != null && arguments!.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -139,24 +134,6 @@ class ConfirmActionSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              if (showAllowAlways) ...[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () =>
-                        Navigator.of(context).pop(ConfirmResult.allowAlways),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: tokens.accent,
-                      side: BorderSide(color: tokens.accent),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: const Text('Always'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
               Expanded(
                 child: FilledButton(
                   onPressed: () {

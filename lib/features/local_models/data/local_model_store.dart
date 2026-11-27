@@ -19,7 +19,7 @@ class LocalModelState {
     this.downloadProgress = const {},
     this.downloadingModelId,
     this.downloadStatus = const {},
-    this.totalDeviceRamGb = 8.0,
+    this.totalDeviceRamGb,
     this.errorMessage,
   });
 
@@ -30,7 +30,7 @@ class LocalModelState {
   final Map<String, double> downloadProgress;
   final String? downloadingModelId;
   final Map<String, String> downloadStatus;
-  final double totalDeviceRamGb;
+  final double? totalDeviceRamGb;
   final String? errorMessage;
 
   bool isDownloading(String modelId) => downloadingModelId == modelId;
@@ -321,7 +321,6 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
           models.where((m) => m.isLoadedInRam).firstOrNull?.id ??
           models.where((m) => m.isDownloaded).firstOrNull?.id ??
           models.firstOrNull?.id,
-      totalDeviceRamGb: 8.0,
     );
   }
 

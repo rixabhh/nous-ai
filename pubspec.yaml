@@ -31,7 +31,6 @@ dependencies:
   uuid: ^4.6.0
   intl: ^0.20.3
   collection: ^1.19.1
-  flutter_background_service: ^5.1.0
   llama_flutter_android: ^0.2.6
   image: ^4.9.2
   url_launcher: ^6.3.2

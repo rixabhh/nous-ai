@@ -1,12 +1,12 @@
 # Development state
 
-Updated: 2026-11-26  
+Updated: 2026-11-27
 Repository: `rixabhh/nous-ai`  
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.2 — Nous identity migration
-Previous subphase commit: `a2398a7`
+Subphase: 1.3 — Fail-closed trust boundaries
+Previous subphase commit: `56fe65a`
 
 ## Completed through this subphase
 
@@ -32,6 +32,26 @@ Previous subphase commit: `a2398a7`
 - Replaced the inherited illustrated robot with a flat, SVG-first Nous mark and
   propagated it to Flutter, Android adaptive/themed/notification icons, Apple,
   macOS, and the previously missing web icon set.
+- Decoupled confirmation policy from theme, removed session-wide approvals,
+  made legacy/missing policy values fail closed, and capped a run at 15 model
+  turns and 15 tool actions.
+- Made all MCP tools approval-gated and reclassified network, clipboard,
+  persistent-memory, scheduling, and file tools by their actual side effects.
+- Removed fabricated battery/network telemetry, the fake code sandbox, the
+  unsandboxed document reader, and duplicate placeholder automation tools.
+- Isolated storage tools to a dedicated agent workspace, the explicit Nous
+  shared root, and user-added roots; canonicalized containment, denied empty
+  roots and root deletion, and bounded reads, listings, searches, and batches.
+- Required a valid numeric Telegram chat ID before polling, silently discarded
+  unauthorized updates, redacted network errors, and invalidated in-flight
+  poll responses when the bridge disconnects or restarts.
+- Removed the no-op background relay and its foreground-service permissions and
+  dependency; the Telegram UI now states its foreground-process limitation.
+- Removed broad modern-storage permissions and filename-wide MediaStore
+  deletion, restricted FileProvider paths, and validated image MIME types
+  before gallery save or sharing.
+- Replaced the fabricated 8 GB RAM default with an explicit unavailable state
+  until native hardware profiling lands in Phase 2.
 
 ## Checks
 
@@ -44,13 +64,27 @@ Previous subphase commit: `a2398a7`
 - Android CLI: available, version `1.0.16500706`.
 - Android SDK: available; SDK 37 is installed.
 - Flutter/Dart: pinned project revision available from the portable toolchain;
-  Flutter analysis reports no issues and all 9 tests pass.
+  Flutter analysis reports no issues and all 34 tests pass.
 - Android build: debug APK completed successfully; `aapt2` verifies package
   `com.nous.agent`, label `Nous`, launch activity `com.nous.agent.MainActivity`,
   compile SDK 37, and minimum SDK 26.
+- Trust tests: confirmation defaults/retries/forced gates, 15-action cap, MCP
+  classification, storage denial/containment/root protection/size bounds,
+  Telegram allowlisting, and polling invalidation all pass.
+- Packaged manifest: broad storage, background-service, boot, wake-lock, and
+  battery-optimization permissions are absent; FileProvider is non-exported
+  and there is no application background service.
+- Android APK SHA-256:
+  `195C1DE95EC04204985461EC4CC0FD050D9C6840409AFAE2A4E250C800D0DF57`.
 - Windows build reliability: disabled Kotlin incremental compilation because
   Pub sources on `C:` cannot share incremental path caches with this `D:` repo.
-- Android device: none observed during the platform audit.
+- Physical-device smoke test: the debug APK installed and cold-launched on a
+  Samsung SM-X115 tablet running Android 16 / API 36 at 800×1340. Onboarding,
+  the inherited chat shell, drawer, and settings rendered without a Flutter
+  exception, overflow, or process crash.
+- Observed debug-device baseline: 4.773 s cold activity launch and 379 MB total
+  PSS after launch. Debug/JIT/Vulkan validation overhead means these figures
+  are diagnostic only, not release acceptance evidence.
 - Identity scan: no case-insensitive `pocketstrike`, `com.pocketstrike`,
   `Hermes`, or inherited creator references remain in application source,
   platform config, or tests.
@@ -59,24 +93,31 @@ Previous subphase commit: `a2398a7`
 
 ## Current limitations and risks
 
-- Confirmation policy is incorrectly coupled to theme mode.
-- Empty storage roots currently permit broad filesystem access.
-- Telegram allowlisting is not fail-closed.
-- Some device status fallbacks fabricate successful values.
-- Android manifest and FileProvider exposure are broader than required.
 - R8/resource shrinking are disabled and release uses debug signing.
 - The debug APK still contains `arm64-v8a`, `armeabi-v7a`, and `x86_64` native
   libraries; ARM64-only filtering belongs to the low-RAM release subphase.
 - The app is still a drawer/chat UI, not the required four-tab shell.
+- Telegram polling works only while the Nous process is alive; the native/OEM
+  survival relay remains Phase 4 work.
+- Android cleartext traffic remains process-wide so user-configured LAN and
+  Tailscale inference endpoints continue to work. Phase 2 must validate and
+  clearly warn for non-HTTPS provider URLs.
+- Direct `/Download/Nous` access may still be denied by Android scoped storage;
+  the app workspace remains available until a scoped-storage bridge is built.
+- Phone-gallery copies are deliberately preserved because Nous does not yet
+  persist exact owned MediaStore URIs; saved-state detection is not reliable.
 - The identity migration is an intentional clean break: legacy PocketStrike
   persistence and deep links are not migrated.
 - `llama_flutter_android` still applies legacy Kotlin Gradle configuration and
   must be reassessed in Phase 2 before future Flutter enforcement changes.
-- No physical-device evidence exists for memory, thermal, Accessibility, OEM,
-  or background-survival targets.
+- The physical tablet exposed a concrete local-inference blocker:
+  `libllama_jni.so` cannot load because `libomp.so` is missing. Local AI is
+  disabled until the Phase 2 native-inference repair supplies a compatible
+  OpenMP runtime or removes that dependency.
+- Physical-device evidence does not yet cover thermal throttling,
+  Accessibility automation, OEM survival, or background execution.
 
 ## Next action
 
-Complete Subphase 1.3: enforce fail-closed confirmation, storage, Telegram,
-telemetry, Android component, FileProvider, and gallery-deletion boundaries
-with focused regression tests.
+Complete Subphase 1.4: replace the inherited glass theme with the Astryx token
+foundation and shared accessible primitives, verified on the connected tablet.

@@ -54,7 +54,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           title: 'Run ${tool.name}?',
           description: tool.description,
           arguments: _decodeArgs(call.argumentsJson),
-          showAllowAlways: true,
         );
   }
 

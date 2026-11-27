@@ -6,6 +6,7 @@ import 'package:nous/core/storage/secure_keys.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/shared/widgets/glass_button.dart';
 import 'package:nous/shared/widgets/status_dot.dart';
+import 'package:nous/features/telegram/telegram_access_policy.dart';
 import 'package:nous/features/telegram/telegram_service.dart';
 
 class TelegramSettingsScreen extends ConsumerStatefulWidget {
@@ -45,16 +46,37 @@ class _TelegramSettingsScreenState
     final token = _tokenController.text.trim();
     final chatId = _chatIdController.text.trim();
 
+    final validationError = token.isEmpty
+        ? 'Enter a Telegram bot token.'
+        : !isValidTelegramChatId(chatId)
+        ? 'Enter a valid numeric user or group chat ID.'
+        : null;
+    if (validationError != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(validationError)));
+      return;
+    }
+
     await ref.read(secureKeyStoreProvider).writeTelegramToken(token);
     final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setBool('telegram_bridge_enabled', token.isNotEmpty);
     await prefs.setString('telegram_allowed_chat_id', chatId);
+    await prefs.setBool('telegram_bridge_enabled', true);
 
-    ref.read(telegramServiceProvider.notifier).startPolling();
+    await ref.read(telegramServiceProvider.notifier).startPolling();
 
     if (mounted) {
+      final connected =
+          ref.read(telegramServiceProvider).status ==
+          TelegramBridgeStatus.polling;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Telegram bridge configured!')),
+        SnackBar(
+          content: Text(
+            connected
+                ? 'Telegram bridge connected.'
+                : 'Telegram bridge could not connect.',
+          ),
+        ),
       );
     }
   }
@@ -132,12 +154,12 @@ class _TelegramSettingsScreenState
           // Allowed Chat ID Input
           TextField(
             controller: _chatIdController,
-            keyboardType: TextInputType.number,
+            keyboardType: const TextInputType.numberWithOptions(signed: true),
             decoration: InputDecoration(
-              labelText: 'Allowed Chat ID (optional filter)',
-              hintText: 'e.g. 987654321',
+              labelText: 'Allowed Chat ID (required)',
+              hintText: 'User: 987654321  Group: -1001234567890',
               helperText:
-                  'Leave blank to allow any chat, or restrict to your Telegram ID.',
+                  'Only this numeric user or group ID can send commands.',
               helperMaxLines: 2,
               filled: true,
               fillColor: tokens.glassColor,
@@ -149,69 +171,7 @@ class _TelegramSettingsScreenState
           ),
           const SizedBox(height: 16),
 
-          // 24/7 Always-On Relay Mode Toggle (OpenClaw Style)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              color: tokens.glassColor,
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(
-                color: state.alwaysOn
-                    ? tokens.accent.withValues(alpha: 0.35)
-                    : tokens.glassBorder,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: tokens.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    AppIcons.sparkles,
-                    color: tokens.accent,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Always-On 24/7 Relay',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Keep Telegram agent active in background when app is minimized (Foreground Service).',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Switch(
-                  value: state.alwaysOn,
-                  activeThumbColor: tokens.accent,
-                  onChanged: (val) {
-                    ref.read(telegramServiceProvider.notifier).setAlwaysOn(val);
-                  },
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Battery Optimization & Commands Tip
+          // Current foreground bridge behavior
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -229,7 +189,7 @@ class _TelegramSettingsScreenState
                     Icon(AppIcons.cpu, size: 14, color: tokens.accent),
                     const SizedBox(width: 6),
                     Text(
-                      'HOW TO USE & TEST',
+                      'SECURITY & CURRENT LIMIT',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
@@ -241,10 +201,9 @@ class _TelegramSettingsScreenState
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '• Send /start or /id on Telegram to get your Chat ID.\n'
-                  '• Send /ping to check agent connectivity.\n'
-                  '• Send any question or coding task and Nous processes it with your active AI provider.\n'
-                  '• For 24/7 reliability on Android, set Battery Usage for Nous to "Unrestricted" in Android App Settings.',
+                  '• Configure the numeric ID before starting; unauthorized updates receive no reply.\n'
+                  '• Use /ping after connecting, then send prompts from that chat only.\n'
+                  '• This Phase 1 bridge polls while the Nous UI process is running. Native background relay arrives in Phase 4.',
                   style: TextStyle(
                     fontSize: 11,
                     height: 1.45,

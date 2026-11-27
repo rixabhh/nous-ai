@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/theme_controller.dart';
 import 'package:nous/core/db/app_database.dart';
 import 'package:nous/core/models/chat_models.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/features/agent/data/agent_engine.dart';
 import 'package:nous/features/agent/data/markdown_memory_store.dart';
 import 'package:nous/features/agent/domain/agent_event.dart';
@@ -130,8 +130,6 @@ class ChatController extends StateNotifier<ChatState> {
   ConfirmHandler? confirmHandler;
 
   CancelToken? _cancelToken;
-  final Set<String> _sessionApprovedTools = {};
-
   void toggleAgentMode(bool enabled) {
     state = state.copyWith(agentMode: enabled, localMode: false);
   }
@@ -162,15 +160,20 @@ class ChatController extends StateNotifier<ChatState> {
   Future<void> sendMessage({
     required String text,
     List<AttachmentMeta> attachments = const [],
+    bool Function()? isRequestActive,
   }) async {
+    bool isActive() => isRequestActive?.call() ?? true;
+
     final trimmed = text.trim();
     if (trimmed.isEmpty && attachments.isEmpty) return;
     if (state.isGenerating) return;
+    if (!isActive()) return;
 
     // 1. Ensure active conversation exists.
     final conversationId = await ref
         .read(conversationActionsProvider)
         .ensureActiveConversation();
+    if (!isActive()) return;
 
     // 2. Resolve AI provider & model.
     AIProvider provider;
@@ -210,6 +213,7 @@ class ChatController extends StateNotifier<ChatState> {
       params = const GenerationParams();
     } else {
       final activeConfig = await ref.read(activeProviderConfigProvider.future);
+      if (!isActive()) return;
       if (activeConfig == null) {
         state = state.copyWith(
           error:
@@ -220,6 +224,7 @@ class ChatController extends StateNotifier<ChatState> {
       final resolved = await ref
           .read(providerResolverProvider)
           .resolve(configId: activeConfig.id);
+      if (!isActive()) return;
       if (resolved == null) {
         state = state.copyWith(error: 'Failed to initialize AI provider.');
         return;
@@ -232,9 +237,11 @@ class ChatController extends StateNotifier<ChatState> {
       params = await ref
           .read(providerResolverProvider)
           .paramsFor(provider.configId);
+      if (!isActive()) return;
     }
 
     // 3. Persist the user message.
+    if (!isActive()) return;
     final userMessage = ChatMessage(
       id: _uuid.v4(),
       role: MessageRole.user,
@@ -243,10 +250,13 @@ class ChatController extends StateNotifier<ChatState> {
       createdAt: DateTime.now(),
     );
     await _persistMessage(conversationId, userMessage);
+    if (!isActive()) return;
     await _maybeAutoTitle(conversationId, trimmed);
+    if (!isActive()) return;
 
     // 4. Build provider history (system prompt from persona + prior msgs).
     final history = await _buildHistory(conversationId, params);
+    if (!isActive()) return;
 
     final localStore = ref.read(localModelStoreProvider);
     final isImageRequest =
@@ -493,17 +503,12 @@ class ChatController extends StateNotifier<ChatState> {
       params: params,
       tools: tools,
       policy: _policy,
-      sessionApproved: _sessionApprovedTools,
       forceConfirm: forceConfirm,
       cancelToken: _cancelToken,
       requestConfirmation: (tool, call) async {
         final handler = confirmHandler;
         if (handler == null) return ConfirmResult.deny;
-        final result = await handler(tool, call);
-        if (result == ConfirmResult.allowAlways) {
-          _sessionApprovedTools.add(tool.name);
-        }
-        return result;
+        return handler(tool, call);
       },
     )) {
       switch (event) {
@@ -738,9 +743,10 @@ class ChatController extends StateNotifier<ChatState> {
   }
 
   ConfirmationPolicy get _policy {
-    return ref.read(themeModeProvider).isDark
-        ? ConfirmationPolicy.destructiveOnly
-        : ConfirmationPolicy.autonomous;
+    final stored = ref
+        .read(sharedPreferencesProvider)
+        .getString('confirm_policy');
+    return ConfirmationPolicyX.fromId(stored);
   }
 
   Future<List<ChatMessage>> _buildHistory(

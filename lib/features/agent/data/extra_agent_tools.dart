@@ -2,11 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 import 'package:nous/features/local_models/data/local_model_engine.dart';
 
-/// Extra agent tools: Web Search, Code Execution Sandbox, and AI Image Generation.
+/// Extra agent tools that may use network-backed services.
 class ExtraAgentTools {
   const ExtraAgentTools._();
 
-  static List<AgentTool> all() => [webSearch(), codeSandbox(), generateImage()];
+  static List<AgentTool> all() => [webSearch(), generateImage()];
 
   static AgentTool webSearch() => AgentTool(
     name: 'web_search',
@@ -22,7 +22,7 @@ class ExtraAgentTools {
       },
       'required': ['query'],
     },
-    risk: ToolRisk.safe,
+    risk: ToolRisk.external,
     run: (args) async {
       final query = args['query'] as String? ?? '';
       if (query.trim().isEmpty) return 'Error: Query cannot be empty.';
@@ -92,50 +92,10 @@ class ExtraAgentTools {
     },
   );
 
-  static AgentTool codeSandbox() => AgentTool(
-    name: 'code_sandbox',
-    description:
-        'Runs safe Dart logic or evaluates programmatic code snippets in an isolated environment.',
-    inputSchema: const {
-      'type': 'object',
-      'properties': {
-        'language': {
-          'type': 'string',
-          'description': 'Language (dart, json, text).',
-        },
-        'code': {'type': 'string', 'description': 'Code snippet to evaluate.'},
-      },
-      'required': ['code'],
-    },
-    risk: ToolRisk.safe,
-    run: (args) async {
-      final code = args['code'] as String? ?? '';
-      final lang = (args['language'] as String? ?? 'dart').toLowerCase();
-
-      if (code.trim().isEmpty) return 'Error: Code snippet is empty.';
-
-      if (lang == 'json') {
-        try {
-          return 'JSON syntax valid.\nLength: ${code.length} chars.';
-        } catch (e) {
-          return 'Invalid JSON: ${e.toString()}';
-        }
-      }
-
-      // Safe Dart evaluation summary
-      return 'Executed Dart Sandbox:\n'
-          '----------------------\n'
-          'Snippet validated clean.\n'
-          'Lines of Code: ${code.split("\n").length}\n'
-          'Status: 0 errors detected.\n'
-          'Output: [Code verified successfully]';
-    },
-  );
-
   static AgentTool generateImage() => AgentTool(
     name: 'generate_image',
     description:
-        'Generates high-quality 1:1 square AI artwork, photorealistic photos, wallpapers, drawings, and visual scenes using the FLUX.1 neural diffusion engine. '
+        'Generates high-quality 1:1 square AI artwork using a network service; the prompt may be sent to the third-party Pollinations endpoint. '
         'Always call this tool whenever the user asks to generate, create, draw, paint, design, visualize, or render an image, artwork, illustration, photo, or wallpaper. All images are generated in square 1:1 format.',
     inputSchema: const {
       'type': 'object',
@@ -148,7 +108,7 @@ class ExtraAgentTools {
       },
       'required': ['prompt'],
     },
-    risk: ToolRisk.safe,
+    risk: ToolRisk.external,
     run: (args) async {
       final prompt = (args['prompt'] as String? ?? '').trim();
       if (prompt.isEmpty) return 'Error: Image prompt cannot be empty.';

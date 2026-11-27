@@ -1,12 +1,16 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/daos.dart';
 import '../../../core/models/chat_models.dart';
+import '../../../core/storage/prefs_provider.dart';
 import '../../../core/storage/secure_keys.dart';
 import '../../agent/data/built_in_tools.dart';
 import '../../agent/data/cron_task_store.dart';
@@ -87,11 +91,27 @@ class ProviderResolver {
 
     final memoryTools = _ref.read(markdownMemoryProvider.notifier).buildTools();
     final cronTools = _ref.read(cronTaskProvider.notifier).buildTools();
+    final appDocuments = await getApplicationDocumentsDirectory();
+    final workspace = Directory(p.join(appDocuments.path, 'agent_workspace'));
+    await workspace.create(recursive: true);
+    final prefs = _ref.read(sharedPreferencesProvider);
+    final userApprovedRoots =
+        prefs.getStringList('storage_allowed_folders') ?? const <String>[];
+    final storageRoots = BuiltInTools.storageAllowedRoots(
+      workspaceRoot: workspace.path,
+      userApprovedRoots: userApprovedRoots,
+    );
+    final builtInTools = BuiltInTools.enabled(
+      BuiltInTools.all(allowedRoots: storageRoots),
+      filesystem: prefs.getBool('tool_filesystem') ?? true,
+      webSearch: prefs.getBool('tool_websearch') ?? true,
+      calculator: prefs.getBool('tool_calculator') ?? true,
+    );
 
     return [
       ...memoryTools,
       ...cronTools,
-      ...BuiltInTools.all(),
+      ...builtInTools,
       ...manager.toolsForServers(activeIds),
     ];
   }

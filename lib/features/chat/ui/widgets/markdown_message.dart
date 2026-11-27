@@ -455,69 +455,47 @@ class _InteractiveImageCard extends StatelessWidget {
         }
       }
 
-      // 2. Physical File backup in standard media directories
-      final candidateDirs = [
-        Directory('/storage/emulated/0/Pictures/Nous'),
-        Directory('/storage/emulated/0/DCIM/Nous'),
-        Directory('/storage/emulated/0/Download'),
-      ];
-
-      File? savedFile;
-      for (final dir in candidateDirs) {
-        try {
-          if (!dir.existsSync()) {
-            dir.createSync(recursive: true);
-          }
-          if (dir.existsSync()) {
-            final target = File('${dir.path}/$fileName');
-            await target.writeAsBytes(bytes, flush: true);
-            savedFile = target;
-
-            // Trigger system MediaScanner on physical file
-            if (Platform.isAndroid) {
-              try {
-                const channel = MethodChannel('com.nous.agent/gallery');
-                await channel.invokeMethod('scanFilePath', {
-                  'filePath': target.absolute.path,
-                });
-              } catch (_) {}
-            }
-            break;
-          }
-        } catch (_) {}
-      }
-
-      if (savedFile == null && !savedNative) {
+      if (!savedNative) {
         final appDir = await getApplicationDocumentsDirectory();
         final target = File('${appDir.path}/$fileName');
         await target.writeAsBytes(bytes, flush: true);
-        savedFile = target;
       }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Row(
+            content: Row(
               children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 10),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Saved to Phone Gallery',
-                        style: TextStyle(
+                        savedNative
+                            ? 'Saved to Phone Gallery'
+                            : 'Saved in Nous',
+                        style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                           color: Colors.white,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Album: Pictures / Nous',
-                        style: TextStyle(fontSize: 11, color: Colors.white70),
+                        savedNative
+                            ? 'Album: Pictures / Nous'
+                            : 'Available in the Gallery tab',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white70,
+                        ),
                       ),
                     ],
                   ),

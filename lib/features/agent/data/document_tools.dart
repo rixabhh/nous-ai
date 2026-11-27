@@ -1,50 +1,10 @@
-import 'dart:io';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 
-/// Document Converter & Text Extraction Tools.
+/// Pure document transformations that do not access device storage.
 class DocumentAgentTools {
   const DocumentAgentTools._();
 
-  static List<AgentTool> all() => [
-    extractTextFromFile(),
-    formatMarkdownDocument(),
-  ];
-
-  static AgentTool extractTextFromFile() => AgentTool(
-    name: 'extract_text_from_file',
-    description:
-        'Parses text, markdown, JSON, or code files and extracts clean structured content.',
-    inputSchema: const {
-      'type': 'object',
-      'properties': {
-        'filePath': {
-          'type': 'string',
-          'description':
-              'Path of file to parse (e.g. "Downloads/report.txt" or "Downloads/data.json").',
-        },
-      },
-      'required': ['filePath'],
-    },
-    risk: ToolRisk.safe,
-    run: (args) async {
-      final pathStr = args['filePath'] as String? ?? '';
-      if (pathStr.isEmpty) return 'Error: File path is empty.';
-      var resolved = pathStr.trim();
-      if (resolved.startsWith('Download/') ||
-          resolved.startsWith('Downloads/')) {
-        resolved = resolved.replaceFirst(
-          RegExp(r'^Downloads?/'),
-          '/storage/emulated/0/Download/',
-        );
-      }
-      final file = File(resolved);
-      if (!await file.exists()) {
-        return 'Error: Document "$resolved" not found.';
-      }
-      final content = await file.readAsString();
-      return 'Extracted Document (${content.length} characters):\n---\n$content';
-    },
-  );
+  static List<AgentTool> all() => [formatMarkdownDocument()];
 
   static AgentTool formatMarkdownDocument() => AgentTool(
     name: 'format_markdown_document',

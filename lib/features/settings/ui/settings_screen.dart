@@ -99,7 +99,7 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsTile(
             icon: AppIcons.wrench,
             title: 'Agent Tools & Capabilities',
-            subtitle: 'Filesystem, web search, calculator, code sandbox',
+            subtitle: 'Workspace files, web search & calculator controls',
             onTap: () => context.push('/settings/tools'),
           ),
 
@@ -114,7 +114,7 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsTile(
             icon: AppIcons.folder,
             title: 'Storage & Permissions',
-            subtitle: 'SAF root folders & safety confirmation policy',
+            subtitle: 'Agent workspace, allowed roots & confirmation policy',
             onTap: () => context.push('/settings/storage'),
           ),
           _SettingsTile(
@@ -126,8 +126,7 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsTile(
             icon: AppIcons.sparkles,
             title: 'Scheduled Tasks & Cron Jobs',
-            subtitle:
-                'Active reminders, recurring cron tasks & background automation',
+            subtitle: 'Reminders and cron tasks while Nous is running',
             onTap: () => context.push(AppRoutes.settingsTasks),
           ),
 

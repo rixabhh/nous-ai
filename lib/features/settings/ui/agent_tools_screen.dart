@@ -15,7 +15,6 @@ class _AgentToolsScreenState extends ConsumerState<AgentToolsScreen> {
   bool _enableFilesystem = true;
   bool _enableWebSearch = true;
   bool _enableCalculator = true;
-  bool _enableCodeSandbox = true;
 
   @override
   void initState() {
@@ -24,7 +23,6 @@ class _AgentToolsScreenState extends ConsumerState<AgentToolsScreen> {
     _enableFilesystem = prefs.getBool('tool_filesystem') ?? true;
     _enableWebSearch = prefs.getBool('tool_websearch') ?? true;
     _enableCalculator = prefs.getBool('tool_calculator') ?? true;
-    _enableCodeSandbox = prefs.getBool('tool_codesandbox') ?? true;
   }
 
   Future<void> _update(String key, bool value) async {
@@ -48,7 +46,7 @@ class _AgentToolsScreenState extends ConsumerState<AgentToolsScreen> {
             icon: AppIcons.folder,
             title: 'File System Agent Tools',
             subtitle:
-                'list_files, read_file, write_file, create_folder, delete_file, search_files',
+                'Approved workspace reads, writes, moves, search, and organization',
             value: _enableFilesystem,
             onChanged: (v) {
               setState(() => _enableFilesystem = v);
@@ -73,16 +71,6 @@ class _AgentToolsScreenState extends ConsumerState<AgentToolsScreen> {
             onChanged: (v) {
               setState(() => _enableCalculator = v);
               _update('tool_calculator', v);
-            },
-          ),
-          _ToolSwitchTile(
-            icon: AppIcons.code,
-            title: 'Code Execution Sandbox',
-            subtitle: 'Validates and evaluates safe code snippets',
-            value: _enableCodeSandbox,
-            onChanged: (v) {
-              setState(() => _enableCodeSandbox = v);
-              _update('tool_codesandbox', v);
             },
           ),
         ],

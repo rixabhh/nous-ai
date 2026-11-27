@@ -84,15 +84,16 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
                     Icon(AppIcons.shieldCheck, color: tokens.accent, size: 20),
                     const SizedBox(width: 8),
                     Text(
-                      'Storage Access Framework (SAF)',
+                      'Storage sandbox',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ],
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'The Nous agent can only read, write, or list files inside '
-                  'explicitly permitted root folders. Full device storage is never accessed.',
+                  'Agent file tools are limited to app storage, /Download/Nous, '
+                  'and folders you explicitly add. Android may still deny a '
+                  'shared folder until the scoped-storage bridge is available.',
                   style: TextStyle(color: tokens.textSecondary),
                 ),
               ],
