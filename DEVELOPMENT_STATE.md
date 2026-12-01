@@ -5,8 +5,8 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.7 — Home command and health center
-Previous subphase commit: `8c5af85`
+Subphase: 1.8 — Skills and Activity workspaces
+Previous subphase commit: `4c36d93`
 
 ## Completed through this subphase
 
@@ -111,6 +111,25 @@ Previous subphase commit: `8c5af85`
   persistent active-run banner with View progress and Stop now actions.
 - Made shared buttons and status pills adapt their layout at 200% text instead
   of clipping labels, benefiting every current and future screen.
+- Rebuilt Skills around Saved and Community workspaces with a plain-language
+  explanation of how repeated work becomes an approved routine, without fake
+  counts, packs, savings, or availability.
+- Replaced Activity's inherited oversized centered state with a top-aligned,
+  constrained setup or start panel that keeps the conversation hierarchy calm.
+- Replaced the dense rounded chat composer with a flat, width-capped follow-up
+  surface that preserves files, send/stop, and on-device image settings while
+  removing the nonfunctional voice-listening simulation.
+- Moved image-generation parameters behind one optional sheet and removed fake
+  latency promises, inspirational prompt gimmicks, emoji mode chips, glow, and
+  decorative image-generation controls from the primary composer.
+- Reworked local-model status and scroll-to-latest controls into flat truthful
+  rows, replaced technical empty-state copy, and stopped treating selected but
+  unloaded local models as ready.
+- Restored the Nous identity inside assistant responses, removed the stale
+  `Strike` label and sparkle avatar, capped readable message widths, and removed
+  decorative message shadows and thinking glow.
+- Renamed Activity actions in outcome language and stopped exposing raw
+  database error strings in conversation history.
 
 ## Checks
 
@@ -123,7 +142,7 @@ Previous subphase commit: `8c5af85`
 - Android CLI: available, version `1.0.16500706`.
 - Android SDK: available; SDK 37 is installed.
 - Flutter/Dart: pinned project revision available from the portable toolchain;
-  Flutter analysis reports no issues and all 47 tests pass.
+  Flutter analysis reports no issues and all 48 tests pass.
 - Android build: debug APK completed successfully; `aapt2` verifies package
   `com.nous.agent`, label `Nous`, launch activity `com.nous.agent.MainActivity`,
   compile SDK 37, and minimum SDK 26.
@@ -179,6 +198,15 @@ Previous subphase commit: `8c5af85`
   platform-behavior evidence.
 - Home-command debug APK SHA-256:
   `8A17DE4F1C28754F679527C6286353FB2345B10A46C2653BACB0C4A641A93F45`.
+- Skills and Activity widget checks preserve streaming autoscroll, file and
+  message composition, deep links, shell state, responsive navigation, and
+  200% text without overflow. They also assert the fake voice action and stale
+  product label are absent.
+- Rendered phone review at 390×844 confirmed Skills' saved-routine hierarchy
+  and Activity's compact header/composer; the initially centered Activity setup
+  state was then corrected to a top-aligned constrained panel.
+- Skills-and-Activity debug APK SHA-256:
+  `6AD142FAB9EDBC79B06D4B89B1DE33F28352BD550AA6321EB2988340537D9BEA`.
 
 ## Current limitations and risks
 
@@ -187,8 +215,8 @@ Previous subphase commit: `8c5af85`
   libraries; ARM64-only filtering belongs to the low-RAM release subphase.
 - Android app control and Power mode are deliberately labeled unavailable on
   Home until Phase 3 supplies real capability probes and setup flows.
-- Skills intentionally shows truthful pre-compiler/community empty states until
-  later phases implement real compiled and signed community skills.
+- Skills intentionally shows truthful pre-compiler/community guidance until
+  later phases implement real compiled and signed community routines.
 - Settings and secondary routes still carry inherited dense-card hierarchy;
   Subphase 1.9 covers every reachable screen and state, not only the hub.
 - Engineering similarity screening is not a substitute for formal trademark
@@ -219,6 +247,6 @@ Previous subphase commit: `8c5af85`
 
 ## Next action
 
-Complete Subphase 1.8: turn Skills and Activity into calm, task-led workspaces,
-preserve streaming and trace behavior, and remove the remaining inherited chat
-layout and technical-first controls from their primary states.
+Complete Subphase 1.9: rebuild onboarding, Settings, and every reachable
+secondary screen around nontechnical tasks and progressive disclosure so no
+inherited dense-card screen remains as a visual exception.

@@ -198,10 +198,10 @@ class _ActivityMoreMenu extends ConsumerWidget {
         if (conversationId != null)
           const PopupMenuItem(
             value: 'branch',
-            child: Text('Branch conversation'),
+            child: Text('Duplicate as new conversation'),
           ),
         if (runId != null)
-          const PopupMenuItem(value: 'run', child: Text('View agent run')),
+          const PopupMenuItem(value: 'run', child: Text('Review execution')),
       ],
     );
   }
@@ -271,11 +271,11 @@ class _ConversationHistoryPanelState
                 onSelected: widget.onSelected,
               ),
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => Center(
+              error: (_, _) => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Could not load conversations.\n$error',
+                    'Could not load conversations. Try again in a moment.',
                     textAlign: TextAlign.center,
                   ),
                 ),

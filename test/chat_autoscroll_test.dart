@@ -89,6 +89,8 @@ void main() {
 
     // Verify ChatScreen renders
     expect(find.byType(ChatScreen), findsOneWidget);
+    expect(find.text('Start a new request'), findsOneWidget);
+    expect(find.byTooltip('Voice input'), findsNothing);
 
     // Simulate streaming text arrival
     container.read(chatControllerProvider.notifier).state = const ChatState(
@@ -102,5 +104,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.textContaining('Line 1: Hello from AI'), findsOneWidget);
+    expect(find.text('Nous'), findsOneWidget);
+    expect(find.text('Strike'), findsNothing);
   });
 }

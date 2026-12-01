@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/astryx_tokens.dart';
+import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_page_header.dart';
-import '../../../shared/widgets/empty_state.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_surface.dart';
 
 class SkillsScreen extends StatefulWidget {
   const SkillsScreen({super.key, required this.onStartTask});
@@ -28,14 +30,14 @@ class _SkillsScreenState extends State<SkillsScreen> {
             children: [
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 960),
+                  constraints: const BoxConstraints(maxWidth: 860),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const AppPageHeader(
                         title: 'Skills',
                         description:
-                            'Turn successful work into repeatable automations and inspect exactly what each one will do.',
+                            'Save work you repeat, review every step, and run it again with less setup.',
                       ),
                       const SizedBox(height: AstryxTokens.space6),
                       Align(
@@ -44,12 +46,12 @@ class _SkillsScreenState extends State<SkillsScreen> {
                           segments: const [
                             ButtonSegment(
                               value: 0,
-                              icon: Icon(Icons.bolt_outlined),
-                              label: Text('My skills'),
+                              icon: Icon(Icons.repeat_rounded),
+                              label: Text('Saved'),
                             ),
                             ButtonSegment(
                               value: 1,
-                              icon: Icon(Icons.public_rounded),
+                              icon: Icon(Icons.public_outlined),
                               label: Text('Community'),
                             ),
                           ],
@@ -60,21 +62,96 @@ class _SkillsScreenState extends State<SkillsScreen> {
                         ),
                       ),
                       const SizedBox(height: AstryxTokens.space8),
-                      if (_segment == 0)
-                        EmptyState(
-                          icon: Icons.bolt_outlined,
-                          title: 'No compiled skills yet',
-                          message:
-                              'Complete a useful agent run first. Nous will be able to turn repeated work into a reviewable local skill.',
-                          actionLabel: 'Start a task',
-                          onAction: widget.onStartTask,
-                        )
-                      else
-                        const EmptyState(
-                          icon: Icons.public_rounded,
-                          title: 'Community packs are not connected',
-                          message:
-                              'Community sync stays off until signed-pack verification and privacy controls are available.',
+                      if (_segment == 0) ...[
+                        AppSurface(
+                          padding: const EdgeInsets.all(AstryxTokens.space6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.repeat_rounded,
+                                size: 28,
+                                color: context.astryx.textSecondary,
+                              ),
+                              const SizedBox(height: AstryxTokens.space4),
+                              Text(
+                                'No saved routines yet',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: AstryxTokens.space2),
+                              Text(
+                                'Complete the same kind of task a few times. When Nous can make it repeatable, you will review the steps before anything is saved.',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: context.astryx.textSecondary,
+                                    ),
+                              ),
+                              const SizedBox(height: AstryxTokens.space5),
+                              AppButton(
+                                label: 'Start a request',
+                                icon: Icons.arrow_forward_rounded,
+                                onPressed: widget.onStartTask,
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: AstryxTokens.space8),
+                        const AppSection(
+                          title: 'How saved routines work',
+                          child: AppSurface(
+                            padding: EdgeInsets.zero,
+                            child: Column(
+                              children: [
+                                _SkillStep(
+                                  number: '1',
+                                  title: 'Nous notices repeated work',
+                                  detail:
+                                      'Only successful, similar requests become candidates.',
+                                ),
+                                Divider(height: 1),
+                                _SkillStep(
+                                  number: '2',
+                                  title: 'You review the steps',
+                                  detail:
+                                      'Nothing is saved until you approve what can run.',
+                                ),
+                                Divider(height: 1),
+                                _SkillStep(
+                                  number: '3',
+                                  title: 'Replay with clear limits',
+                                  detail:
+                                      'Sensitive actions still stop for confirmation.',
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ] else
+                        AppSurface(
+                          padding: const EdgeInsets.all(AstryxTokens.space6),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.public_outlined,
+                                size: 28,
+                                color: context.astryx.textSecondary,
+                              ),
+                              const SizedBox(height: AstryxTokens.space4),
+                              Text(
+                                'Community skills are not available yet',
+                                style: Theme.of(context).textTheme.titleLarge,
+                              ),
+                              const SizedBox(height: AstryxTokens.space2),
+                              Text(
+                                'Sharing stays off until privacy checks, signatures, version checks, and clear permission reviews are complete.',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: context.astryx.textSecondary,
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
                     ],
                   ),
@@ -83,6 +160,52 @@ class _SkillsScreenState extends State<SkillsScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _SkillStep extends StatelessWidget {
+  const _SkillStep({
+    required this.number,
+    required this.title,
+    required this.detail,
+  });
+
+  final String number;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AstryxTokens.space4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 14,
+            backgroundColor: context.astryx.interactive,
+            foregroundColor: context.astryx.textSecondary,
+            child: Text(number, style: Theme.of(context).textTheme.labelMedium),
+          ),
+          const SizedBox(width: AstryxTokens.space3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: AstryxTokens.space1),
+                Text(
+                  detail,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

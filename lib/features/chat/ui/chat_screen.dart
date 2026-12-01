@@ -10,8 +10,9 @@ import 'package:nous/app/router.dart';
 import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/app_button.dart';
 import 'package:nous/shared/widgets/confirm_action_sheet.dart';
-import 'package:nous/shared/widgets/empty_state.dart';
+import 'package:nous/shared/widgets/app_surface.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
@@ -110,8 +111,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final localStore = ref.watch(localModelStoreProvider);
     final activeLocal = localStore.activeModel;
     final hasProvider = configs.isNotEmpty;
-    final inputEnabled =
-        hasProvider || chatState.demoMode || chatState.localMode;
+    final localReady = activeLocal?.isLoadedInRam ?? false;
+    final inputEnabled = hasProvider || chatState.demoMode || localReady;
 
     // Follow streaming text live
     if (chatState.isGenerating && _autoScrollEnabled) {
@@ -160,45 +161,43 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
           Expanded(
             child: !inputEnabled
-                ? EmptyState(
-                    icon: AppIcons.key,
-                    title: 'No AI provider yet',
+                ? _ActivityBlankState(
+                    icon: Icons.cloud_outlined,
+                    title: 'Connect an AI service to continue',
                     message:
-                        'Nous needs at least one provider '
-                        'to chat. Add OpenAI, Claude, Gemini, Groq, '
-                        'OpenRouter or Ollama — or switch to Local mode.',
-                    actionLabel: 'Add a provider',
+                        'Your conversations stay here. Connect a service once, then return to start or continue work.',
+                    actionLabel: 'Connect AI service',
                     onAction: () => context.push(AppRoutes.settingsProviders),
                   )
                 : (messages.isEmpty && chatState.streamingText.isEmpty)
-                ? EmptyState(
+                ? _ActivityBlankState(
                     icon: chatState.localMode
                         ? (activeLocal?.type == LocalModelType.imageModel
                               ? AppIcons.image
                               : AppIcons.cpu)
                         : (chatState.agentMode
-                              ? AppIcons.bot
+                              ? AppIcons.play
                               : AppIcons.messageSquare),
                     title: chatState.localMode
                         ? (activeLocal?.type == LocalModelType.imageModel
-                              ? 'Offline Image Generation'
-                              : '100% Offline Local AI')
+                              ? 'Create on this device'
+                              : 'Ready on this device')
                         : (chatState.agentMode
-                              ? 'Autonomous Agent'
-                              : 'Start a conversation'),
+                              ? 'Ready to act'
+                              : 'Start a new request'),
                     message: chatState.localMode
                         ? (activeLocal != null
                               ? (activeLocal.isLoadedInRam
-                                    ? '🟢 Loaded in RAM: ${activeLocal.name} (${activeLocal.type == LocalModelType.imageModel ? "${activeLocal.steps} steps" : activeLocal.quantization}, ${activeLocal.formattedRamUsage}). Ready to run!'
-                                    : '⚪ ${activeLocal.name} is not loaded in RAM yet. Tap above to load it into memory.')
-                              : 'Import and load a .gguf or image model to run on-device.')
+                                    ? '${activeLocal.name} is loaded and ready. Your request stays on this device.'
+                                    : '${activeLocal.name} must be loaded before it can answer.')
+                              : 'Choose and load a compatible model before using on-device mode.')
                         : (chatState.agentMode
-                              ? 'Agent mode is ON — the model can plan and execute tools step by step.'
-                              : 'Ask anything. Switch between Chat, Agent & Local mode above.'),
-                    actionLabel: chatState.localMode
-                        ? 'Manage Local Models'
+                              ? 'Describe the outcome below. Nous will pause before any sensitive action.'
+                              : 'Write below to begin. Use Home when you want readiness and setup guidance.'),
+                    actionLabel: chatState.localMode && !localReady
+                        ? 'Choose on-device model'
                         : null,
-                    onAction: chatState.localMode
+                    onAction: chatState.localMode && !localReady
                         ? () => context.push(AppRoutes.settingsLocalModels)
                         : null,
                   )
@@ -294,6 +293,61 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   }
 }
 
+class _ActivityBlankState extends StatelessWidget {
+  const _ActivityBlankState({
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 28, 20, 20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: AppSurface(
+            padding: const EdgeInsets.all(AstryxTokens.space6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 24, color: context.astryx.textSecondary),
+                const SizedBox(height: AstryxTokens.space4),
+                Text(title, style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: AstryxTokens.space2),
+                Text(
+                  message,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
+                  ),
+                ),
+                if (actionLabel != null && onAction != null) ...[
+                  const SizedBox(height: AstryxTokens.space5),
+                  AppButton(
+                    label: actionLabel!,
+                    icon: Icons.arrow_forward_rounded,
+                    onPressed: onAction,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Floating Scroll-to-Bottom Button with streaming badge indicator
 class _ScrollToBottomFloatingButton extends StatelessWidget {
   const _ScrollToBottomFloatingButton({
@@ -323,54 +377,20 @@ class _ScrollToBottomFloatingButton extends StatelessWidget {
                   : tokens.border,
               width: 0.9,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-              if (isGenerating)
-                BoxShadow(
-                  color: tokens.accent.withValues(alpha: 0.25),
-                  blurRadius: 12,
-                  spreadRadius: 1,
-                ),
-            ],
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               if (isGenerating) ...[
-                Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: tokens.accent,
-                    boxShadow: [
-                      BoxShadow(
-                        color: tokens.accent,
-                        blurRadius: 6,
-                        spreadRadius: 1,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Streaming',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: tokens.accent,
-                  ),
-                ),
-                const SizedBox(width: 4),
+                Icon(Icons.sync_rounded, size: 16, color: tokens.textAccent),
+                const SizedBox(width: AstryxTokens.space1),
+                Text('Working', style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(width: AstryxTokens.space1),
               ],
               Icon(
                 Icons.keyboard_arrow_down_rounded,
                 size: 18,
-                color: isGenerating ? tokens.accent : Colors.white70,
+                color: tokens.textSecondary,
               ),
             ],
           ),
@@ -394,112 +414,59 @@ class _LocalModelStatusBanner extends StatelessWidget {
     final isImage = model?.type == LocalModelType.imageModel;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+      padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
       child: Material(
-        color: tokens.interactive,
-        borderRadius: BorderRadius.circular(12),
+        color: tokens.surface,
+        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            constraints: const BoxConstraints(
+              minHeight: AstryxTokens.minimumTapTarget,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AstryxTokens.space3,
+              vertical: AstryxTokens.space2,
+            ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isLoaded
-                    ? const Color(0xFF10B981).withValues(alpha: 0.4)
-                    : tokens.border,
-                width: 0.8,
-              ),
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+              border: Border.all(color: tokens.border),
             ),
             child: Row(
               children: [
-                // Glowing Green or Gray Status Dot
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isLoaded
-                        ? const Color(0xFF10B981)
-                        : tokens.textSecondary,
-                    boxShadow: isLoaded
-                        ? [
-                            const BoxShadow(
-                              color: Color(0xFF10B981),
-                              blurRadius: 8,
-                              spreadRadius: 2,
-                            ),
-                          ]
-                        : null,
-                  ),
+                Icon(
+                  isImage ? Icons.image_outlined : Icons.memory_rounded,
+                  size: 20,
+                  color: tokens.textSecondary,
                 ),
-                const SizedBox(width: 8),
-
-                // Model Name & Role
+                const SizedBox(width: AstryxTokens.space3),
                 Expanded(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Flexible(
-                        child: Text(
-                          model?.name ?? 'No Model Loaded',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).colorScheme.onSurface,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      Text(
+                        model?.name ?? 'No on-device model selected',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: AstryxTokens.space1),
+                      Text(
+                        isLoaded
+                            ? '${isImage ? 'Image model' : 'Language model'} · ${model!.formattedRamUsage} · Ready'
+                            : 'Choose or load a model to continue',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: tokens.textSecondary,
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1.5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tokens.border.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          isImage ? '🎨 Image' : '💬 Chat',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w600,
-                            color: tokens.textSecondary,
-                          ),
-                        ),
-                      ),
-                      if (isLoaded) ...[
-                        const SizedBox(width: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 5,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(
-                              0xFF10B981,
-                            ).withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            model!.formattedRamUsage,
-                            style: const TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF10B981),
-                            ),
-                          ),
-                        ),
-                      ],
                     ],
                   ),
                 ),
-
-                const SizedBox(width: 6),
-                Icon(AppIcons.settings, size: 13, color: tokens.textSecondary),
+                const SizedBox(width: AstryxTokens.space2),
+                Icon(Icons.chevron_right_rounded, color: tokens.textSecondary),
               ],
             ),
           ),

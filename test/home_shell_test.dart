@@ -106,7 +106,7 @@ void main() {
     );
     await tester.tap(find.text('Skills'));
     await tester.pumpAndSettle();
-    expect(find.text('No compiled skills yet'), findsOneWidget);
+    expect(find.text('No saved routines yet'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
@@ -258,5 +258,32 @@ void main() {
     expect(find.text('Activity'), findsWidgets);
     expect(find.byTooltip('Conversation history'), findsOneWidget);
     expect(find.text('What would you like done?'), findsNothing);
+  });
+
+  testWidgets('Activity remains usable at 200 percent text', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final (container, db) = await _container();
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+    });
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          home: const MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(2)),
+            child: HomeShell(conversationId: 'conversation-1'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Connect an AI service to continue'), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }

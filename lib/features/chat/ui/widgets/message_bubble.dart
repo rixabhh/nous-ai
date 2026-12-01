@@ -8,11 +8,11 @@ import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart' show Message;
 import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/app_logo.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
 import 'package:nous/features/chat/ui/widgets/markdown_message.dart';
 
-/// Modern chat bubble with executive assistant responses, top 3-dot tool inspector,
-/// interactive tool badges, and tight user sizing (compact agent-console style).
+/// Conversation message with compact tools and accessible message actions.
 class MessageBubble extends ConsumerWidget {
   const MessageBubble({
     super.key,
@@ -49,7 +49,7 @@ class MessageBubble extends ConsumerWidget {
     if (isTool) return const SizedBox.shrink();
 
     final toolCalls = !isUser ? _getToolCalls() : const <ToolCallInfo>[];
-    final maxWidth = MediaQuery.of(context).size.width * (isUser ? 0.78 : 0.88);
+    final maxWidth = isUser ? 560.0 : 760.0;
 
     final liveTps = isStreaming
         ? ref.watch(chatControllerProvider.select((s) => s.tokensPerSecond))
@@ -67,7 +67,7 @@ class MessageBubble extends ConsumerWidget {
         decoration: BoxDecoration(
           color: isUser
               ? tokens.accent.withValues(alpha: 0.15)
-              : tokens.interactive,
+              : tokens.surface,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -80,13 +80,6 @@ class MessageBubble extends ConsumerWidget {
                 : tokens.border,
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         padding: EdgeInsets.symmetric(
           horizontal: isUser ? 12 : 14,
@@ -108,29 +101,14 @@ class MessageBubble extends ConsumerWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: tokens.accent.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: tokens.accent.withValues(alpha: 0.3),
-                            width: 0.6,
-                          ),
-                        ),
-                        child: Icon(
-                          AppIcons.sparkles,
-                          size: 11,
-                          color: tokens.accent,
-                        ),
-                      ),
+                      const AppLogo(size: 20),
                       const SizedBox(width: 6),
                       Text(
-                        'Strike',
+                        'Nous',
                         style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: tokens.accent,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: tokens.textPrimary,
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -548,7 +526,9 @@ class _ToolInspectorSheet extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: tokens.codeSurface,
-                    borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+                    borderRadius: BorderRadius.circular(
+                      AstryxTokens.radiusElement,
+                    ),
                     border: Border.all(
                       color: isError
                           ? Colors.redAccent.withValues(alpha: 0.4)
@@ -830,7 +810,7 @@ class _AttachmentChips extends StatelessWidget {
   }
 }
 
-/// Thinking state badge with animated pulsing glowing dot.
+/// Compact in-progress state for a pending response.
 class _ThinkingState extends StatelessWidget {
   const _ThinkingState({required this.color});
 
@@ -846,7 +826,7 @@ class _ThinkingState extends StatelessWidget {
           _PulsingDot(color: color),
           const SizedBox(width: 6),
           Text(
-            'Thinking & Reasoning...',
+            'Working…',
             style: TextStyle(
               fontSize: 12,
               fontStyle: FontStyle.italic,
@@ -888,17 +868,7 @@ class _PulsingDotState extends State<_PulsingDot>
       child: Container(
         width: 8,
         height: 8,
-        decoration: BoxDecoration(
-          color: widget.color,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: widget.color.withValues(alpha: 0.6),
-              blurRadius: 6,
-              spreadRadius: 1,
-            ),
-          ],
-        ),
+        decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
       ),
     );
   }
