@@ -1,12 +1,12 @@
 # Development state
 
-Updated: 2026-11-27
+Updated: 2026-12-01
 Repository: `rixabhh/nous-ai`  
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.5 — Responsive four-tab shell
-Previous subphase commit: `f28d58a`
+Subphase: 1.6 — Meaning-led brand identity and platform assets
+Previous subphase commit: `91e3337`
 
 ## Completed through this subphase
 
@@ -85,6 +85,20 @@ Previous subphase commit: `f28d58a`
 - Added a distinct brand-identity subphase after the user rejected the generic
   letter mark; generated logo sketches were treated as disposable ideation and
   rejected when they resembled generic plant/check/arrow clip art.
+- Replaced the generic letter mark with two asymmetric grid-built routes whose
+  visible center gate represents explicit human approval before bounded action.
+- Reproduced the canonical path in the Flutter painter, Android adaptive and
+  monochrome vectors, notification silhouette, and generated Android, Apple,
+  macOS, and web rasters.
+- Added a deterministic asset generator that preserves every platform slot's
+  existing dimensions and transparently separates full-icon and foreground
+  output without introducing another package.
+- Documented the mark's meaning, numeric construction, usage, provenance,
+  rejected directions, preliminary similarity screen, and the formal legal
+  clearance boundary.
+- Added focused brand tests for canonical vector consistency, removal of the
+  inherited path, PNG decoding/dimensions, adaptive transparency, the visible
+  approval gap, and small-icon content.
 
 ## Checks
 
@@ -97,7 +111,7 @@ Previous subphase commit: `f28d58a`
 - Android CLI: available, version `1.0.16500706`.
 - Android SDK: available; SDK 37 is installed.
 - Flutter/Dart: pinned project revision available from the portable toolchain;
-  Flutter analysis reports no issues and all 41 tests pass.
+  Flutter analysis reports no issues and all 44 tests pass.
 - Android build: debug APK completed successfully; `aapt2` verifies package
   `com.nous.agent`, label `Nous`, launch activity `com.nous.agent.MainActivity`,
   compile SDK 37, and minimum SDK 26.
@@ -137,6 +151,13 @@ Previous subphase commit: `f28d58a`
   Activity, Settings, and landscape rail adaptation without a sampled fatal
   exception or RenderFlex overflow. Evidence is in
   `build/verification/nous_shell_*_tablet.png` (gitignored).
+- Brand asset verification: the canonical SVG and Android vectors agree, the
+  generated foreground keeps transparent adaptive-icon space, the center gate
+  remains open, the 32 px favicon stays non-empty, and the debug APK built with
+  SHA-256 `341A41266DB36BF5CFF9BEED55641E9A4EE31BC6EF40512CF7755F8A16A382A3`.
+- Preliminary identity search: broad searches for stepped paths, interlocking
+  routes, circuit marks, and approval gates found adjacent motifs but no exact
+  match to the final asymmetric construction. This is not legal clearance.
 
 ## Current limitations and risks
 
@@ -149,9 +170,12 @@ Previous subphase commit: `f28d58a`
   later phases implement real compiled and signed community skills.
 - Settings and secondary routes still carry inherited dense-card hierarchy;
   Subphase 1.9 covers every reachable screen and state, not only the hub.
-- The current letter-only `N` mark is explicitly rejected and will not ship.
-  Subphase 1.6 will replace and propagate it; engineering similarity screening
-  is not a substitute for formal trademark clearance before public launch.
+- Engineering similarity screening is not a substitute for formal trademark
+  clearance before public launch; relevant classes, jurisdictions, design-code
+  records, and common-law use still require qualified review.
+- The tablet was no longer visible to ADB during the final brand rebuild, so the
+  newly packaged launcher/splash assets still need a fresh physical-device
+  install check; earlier shell and tablet evidence remains valid.
 - Telegram polling works only while the Nous process is alive; the native/OEM
   survival relay remains Phase 4 work.
 - Android cleartext traffic remains process-wide so user-configured LAN and
@@ -174,6 +198,6 @@ Previous subphase commit: `f28d58a`
 
 ## Next action
 
-Complete Subphase 1.6: author a meaning-led, non-letter Nous mark, screen it for
-obvious market similarity, verify it at small sizes, and propagate the same
-geometry through every Flutter and platform asset.
+Complete Subphase 1.7: replace the provisional Home view with a plain-language
+command and health center whose first-run, ready, running, and blocked states
+guide nontechnical users to one clear next action.

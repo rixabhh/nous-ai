@@ -48,17 +48,23 @@ class _NousMarkPainter extends CustomPainter {
     );
 
     final mark = Path()
-      ..moveTo(size.width * 0.31, size.height * 0.72)
-      ..lineTo(size.width * 0.31, size.height * 0.28)
-      ..lineTo(size.width * 0.69, size.height * 0.72)
-      ..lineTo(size.width * 0.69, size.height * 0.28);
+      ..moveTo(size.width * 0.28, size.height * 0.72)
+      ..lineTo(size.width * 0.28, size.height * 0.3)
+      ..lineTo(size.width * 0.49, size.height * 0.3)
+      ..lineTo(size.width * 0.49, size.height * 0.51)
+      ..lineTo(size.width * 0.57, size.height * 0.51)
+      ..moveTo(size.width * 0.67, size.height * 0.51)
+      ..lineTo(size.width * 0.74, size.height * 0.51)
+      ..lineTo(size.width * 0.74, size.height * 0.72)
+      ..lineTo(size.width * 0.53, size.height * 0.72)
+      ..lineTo(size.width * 0.53, size.height * 0.63);
 
     canvas.drawPath(
       mark,
       Paint()
         ..color = foreground
         ..style = PaintingStyle.stroke
-        ..strokeWidth = side * 0.095
+        ..strokeWidth = side * 0.09
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
