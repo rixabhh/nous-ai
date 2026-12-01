@@ -50,29 +50,41 @@ class StatusPill extends StatelessWidget {
       ),
     };
     final radius = BorderRadius.circular(AstryxTokens.radiusFull);
+    final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+    final labelWidget = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 160),
+      child: Text(
+        label,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        textAlign: largeText ? TextAlign.center : TextAlign.start,
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(color: foreground),
+      ),
+    );
     final content = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AstryxTokens.space3,
         vertical: AstryxTokens.space1Half,
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon ?? defaultIcon, size: 16, color: foreground),
-          const SizedBox(width: AstryxTokens.space1Half),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 220),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(color: foreground),
+      child: largeText
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon ?? defaultIcon, size: 16, color: foreground),
+                const SizedBox(height: AstryxTokens.space1),
+                labelWidget,
+              ],
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon ?? defaultIcon, size: 16, color: foreground),
+                const SizedBox(width: AstryxTokens.space1Half),
+                labelWidget,
+              ],
             ),
-          ),
-        ],
-      ),
     );
 
     return Semantics(

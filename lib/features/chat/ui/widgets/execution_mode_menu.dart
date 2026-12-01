@@ -17,7 +17,7 @@ class ExecutionModeMenu extends ConsumerWidget {
     final (label, icon) = _modePresentation(mode);
 
     return PopupMenuButton<ChatMode>(
-      tooltip: 'Choose execution mode',
+      tooltip: 'Choose how Nous helps',
       initialValue: mode,
       position: PopupMenuPosition.under,
       onSelected: ref.read(chatControllerProvider.notifier).setChatMode,
@@ -42,7 +42,7 @@ class ExecutionModeMenu extends ConsumerWidget {
       }).toList(),
       child: Semantics(
         button: true,
-        label: 'Execution mode: $label',
+        label: 'How Nous helps: $label',
         child: Container(
           constraints: const BoxConstraints(
             minHeight: AstryxTokens.minimumTapTarget,
@@ -73,8 +73,8 @@ class ExecutionModeMenu extends ConsumerWidget {
   }
 
   (String, IconData) _modePresentation(ChatMode mode) => switch (mode) {
-    ChatMode.chat => ('Ask', AppIcons.messageSquare),
-    ChatMode.agent => ('Agent', AppIcons.bot),
-    ChatMode.local => ('Local', AppIcons.cpu),
+    ChatMode.chat => ('Answer', AppIcons.messageSquare),
+    ChatMode.agent => ('Act', AppIcons.play),
+    ChatMode.local => ('On device', AppIcons.cpu),
   };
 }

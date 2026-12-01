@@ -26,15 +26,32 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveVariant = danger ? AppButtonVariant.danger : variant;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+    final labelWidget = Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+    );
     final child = icon == null
-        ? Text(label)
+        ? labelWidget
+        : largeText
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 18),
+              const SizedBox(height: AstryxTokens.space1),
+              labelWidget,
+            ],
+          )
         : Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: 18),
               const SizedBox(width: AstryxTokens.space2),
-              Text(label),
+              Flexible(child: labelWidget),
             ],
           );
 

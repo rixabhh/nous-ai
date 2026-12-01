@@ -5,8 +5,8 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.6 — Meaning-led brand identity and platform assets
-Previous subphase commit: `91e3337`
+Subphase: 1.7 — Home command and health center
+Previous subphase commit: `8c5af85`
 
 ## Completed through this subphase
 
@@ -99,6 +99,18 @@ Previous subphase commit: `91e3337`
 - Added focused brand tests for canonical vector consistency, removal of the
   inherited path, PNG decoding/dimensions, adaptive transparency, the visible
   approval gap, and small-icon content.
+- Replaced the provisional Home view with an outcome-first command center that
+  keeps the request draft usable before setup and changes its single primary
+  action to the next required step.
+- Translated execution choices from infrastructure language to Answer, Act,
+  and On device while preserving the underlying chat, agent, and local modes.
+- Added live AI-service and Telegram readiness, truthful unavailable states for
+  Android app control and Power mode, and plain-language required-versus-
+  optional guidance without fabricated probes.
+- Added recent-work continuation from real conversation records and a
+  persistent active-run banner with View progress and Stop now actions.
+- Made shared buttons and status pills adapt their layout at 200% text instead
+  of clipping labels, benefiting every current and future screen.
 
 ## Checks
 
@@ -111,7 +123,7 @@ Previous subphase commit: `91e3337`
 - Android CLI: available, version `1.0.16500706`.
 - Android SDK: available; SDK 37 is installed.
 - Flutter/Dart: pinned project revision available from the portable toolchain;
-  Flutter analysis reports no issues and all 44 tests pass.
+  Flutter analysis reports no issues and all 47 tests pass.
 - Android build: debug APK completed successfully; `aapt2` verifies package
   `com.nous.agent`, label `Nous`, launch activity `com.nous.agent.MainActivity`,
   compile SDK 37, and minimum SDK 26.
@@ -158,14 +170,23 @@ Previous subphase commit: `91e3337`
 - Preliminary identity search: broad searches for stepped paths, interlocking
   routes, circuit marks, and approval gates found adjacent motifs but no exact
   match to the final asymmetric construction. This is not legal clearance.
+- Home widget checks cover first-run setup language, an editable pre-setup
+  draft, optional capability disclosure, functional emergency stop wiring,
+  preserved navigation state, phone layout, expanded layout, and 200% text.
+- Rendered web review at wide and 390×844 viewports confirmed the command-first
+  hierarchy, responsive composer, connections, recent work, and bottom
+  navigation without visible overlap; this was layout evidence, not Android
+  platform-behavior evidence.
+- Home-command debug APK SHA-256:
+  `8A17DE4F1C28754F679527C6286353FB2345B10A46C2653BACB0C4A641A93F45`.
 
 ## Current limitations and risks
 
 - R8/resource shrinking are disabled and release uses debug signing.
 - The debug APK still contains `arm64-v8a`, `armeabi-v7a`, and `x86_64` native
   libraries; ARM64-only filtering belongs to the low-RAM release subphase.
-- Home still needs real Telegram, Accessibility, power, inference, recent-run,
-  and emergency-stop state; its current setup callout is visually too heavy.
+- Android app control and Power mode are deliberately labeled unavailable on
+  Home until Phase 3 supplies real capability probes and setup flows.
 - Skills intentionally shows truthful pre-compiler/community empty states until
   later phases implement real compiled and signed community skills.
 - Settings and secondary routes still carry inherited dense-card hierarchy;
@@ -198,6 +219,6 @@ Previous subphase commit: `91e3337`
 
 ## Next action
 
-Complete Subphase 1.7: replace the provisional Home view with a plain-language
-command and health center whose first-run, ready, running, and blocked states
-guide nontechnical users to one clear next action.
+Complete Subphase 1.8: turn Skills and Activity into calm, task-led workspaces,
+preserve streaming and trace behavior, and remove the remaining inherited chat
+layout and technical-first controls from their primary states.
