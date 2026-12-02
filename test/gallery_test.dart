@@ -67,9 +67,9 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('AI Image Gallery'), findsOneWidget);
-      expect(find.text('No AI Images Yet'), findsOneWidget);
-      expect(find.text('🎨 Create New Image'), findsOneWidget);
+      expect(find.text('Images'), findsOneWidget);
+      expect(find.text('No saved images'), findsOneWidget);
+      expect(find.text('Start a request'), findsOneWidget);
     });
 
     testWidgets('renders grid cards when images are present', (tester) async {
@@ -103,8 +103,9 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('AI Image Gallery'), findsOneWidget);
-      expect(find.text('500 KB'), findsOneWidget);
+      expect(find.text('Images'), findsOneWidget);
+      expect(find.text('Saved images'), findsOneWidget);
+      expect(find.textContaining('500 KB'), findsOneWidget);
     });
 
     testWidgets('renders properly with light mode theme', (tester) async {
@@ -131,8 +132,8 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('AI Image Gallery'), findsOneWidget);
-      expect(find.text('No AI Images Yet'), findsOneWidget);
+      expect(find.text('Images'), findsOneWidget);
+      expect(find.text('No saved images'), findsOneWidget);
     });
   });
 }

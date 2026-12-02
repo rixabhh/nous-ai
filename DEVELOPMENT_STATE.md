@@ -1,12 +1,12 @@
 # Development state
 
-Updated: 2026-12-01
+Updated: 2026-12-02
 Repository: `rixabhh/nous-ai`  
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.8 — Skills and Activity workspaces
-Previous subphase commit: `4c36d93`
+Subphase: 1.9 — Onboarding, Settings, and secondary-screen overhaul
+Previous subphase commit: `adb6951`
 
 ## Completed through this subphase
 
@@ -130,6 +130,31 @@ Previous subphase commit: `4c36d93`
   decorative message shadows and thinking glow.
 - Renamed Activity actions in outcome language and stopped exposing raw
   database error strings in conversation history.
+- Rebuilt onboarding as four plain-language decisions: outcome, AI service,
+  human control, and the first useful Home action, with skip and 200% text
+  support.
+- Reorganized Settings around user jobs—Get connected, Make Nous yours,
+  Appearance, Advanced, and App—with real readiness summaries and technical
+  controls disclosed only when requested.
+- Rebuilt every reachable settings detail route, gallery state, image preview,
+  and approval sheet on the shared Astryx page, section, and flat-surface
+  primitives.
+- Replaced provider, local-model, Telegram, storage, memory, schedule, persona,
+  MCP, appearance, and export copy with task-first language and calm recovery
+  states that do not expose raw platform errors.
+- Removed the hard-coded MCP marketplace because its endpoints, tool counts,
+  and compatibility claims were not verified; custom connections now require a
+  user-supplied validated server address.
+- Enforced the memory-update preference in the actual tool registry and made
+  unavailable on-device image execution fail closed instead of simulating a
+  successful load.
+- Fixed local GGUF execution on ARM64 Android by packaging the missing 16 KB
+  page-compatible OpenMP runtime required by `libggml-cpu.so`.
+- Reset persisted RAM flags at process start so Settings never claims that a
+  model survived an app restart, while retaining the selected model and file.
+- Fixed Home's no-provider path to select the ready on-device model before
+  sending, so Start carries the original request directly into Activity rather
+  than asking the user to type it again.
 
 ## Checks
 
@@ -207,6 +232,26 @@ Previous subphase commit: `4c36d93`
   state was then corrected to a top-aligned constrained panel.
 - Skills-and-Activity debug APK SHA-256:
   `6AD142FAB9EDBC79B06D4B89B1DE33F28352BD550AA6321EB2988340537D9BEA`.
+- Onboarding and Settings widget checks cover the four-step introduction,
+  compact Settings hierarchy at 200% text, enforced memory-tool disabling,
+  restart-safe local-model RAM state, and direct Home-to-local-mode handoff.
+- Flutter analysis reports no issues and all 53 tests pass after the complete
+  secondary-screen overhaul.
+- Rendered review covered onboarding and Settings at wide and 390×844 phone
+  viewports; the local-model screen was corrected after the first review so
+  optional downloads stay collapsed instead of flooding the common path.
+- Galaxy Tab acceptance covered the native 800×1340 Home, Settings, and local
+  model routes with no sampled fatal exception, Flutter error, or RenderFlex
+  overflow. Evidence is under `build/verification/` and remains gitignored.
+- The tablet reproduced the local-model failure as a missing `libomp.so` native
+  dependency, then verified `libllama_jni.so` loaded after packaging the NDK 28
+  ARM64 runtime.
+- The same tablet loaded the existing 100.6 MB SmolLM2 GGUF, marked it active,
+  carried a Home request into Activity, and generated a persisted response at a
+  sampled 37.8 tokens/s. This debug observation is functional evidence, not a
+  release performance claim.
+- Onboarding-and-Settings debug APK SHA-256:
+  `960EE5BC08423530194F205A43ADDD6A8595E1E4B49E36FFDAD160521C1EDF13`.
 
 ## Current limitations and risks
 
@@ -217,14 +262,9 @@ Previous subphase commit: `4c36d93`
   Home until Phase 3 supplies real capability probes and setup flows.
 - Skills intentionally shows truthful pre-compiler/community guidance until
   later phases implement real compiled and signed community routines.
-- Settings and secondary routes still carry inherited dense-card hierarchy;
-  Subphase 1.9 covers every reachable screen and state, not only the hub.
 - Engineering similarity screening is not a substitute for formal trademark
   clearance before public launch; relevant classes, jurisdictions, design-code
   records, and common-law use still require qualified review.
-- The tablet was no longer visible to ADB during the final brand rebuild, so the
-  newly packaged launcher/splash assets still need a fresh physical-device
-  install check; earlier shell and tablet evidence remains valid.
 - Telegram polling works only while the Nous process is alive; the native/OEM
   survival relay remains Phase 4 work.
 - Android cleartext traffic remains process-wide so user-configured LAN and
@@ -238,15 +278,18 @@ Previous subphase commit: `4c36d93`
   persistence and deep links are not migrated.
 - `llama_flutter_android` still applies legacy Kotlin Gradle configuration and
   must be reassessed in Phase 2 before future Flutter enforcement changes.
-- The physical tablet exposed a concrete local-inference blocker:
-  `libllama_jni.so` cannot load because `libomp.so` is missing. Local AI is
-  disabled until the Phase 2 native-inference repair supplies a compatible
-  OpenMP runtime or removes that dependency.
+- The OpenMP repair currently targets the plugin's only supported native ABI,
+  ARM64. The release still needs low-memory, thermal, long-generation, and
+  background-interruption acceptance on representative devices.
+- The optional model catalog is still a small static list and does not yet
+  discover the broader ecosystem (including task-specific models), score task
+  fit, or filter from measured device capabilities. Those claims must remain
+  hidden until the next subphase supplies a verified catalog and profiler.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
 
 ## Next action
 
-Complete Subphase 1.9: rebuild onboarding, Settings, and every reachable
-secondary screen around nontechnical tasks and progressive disclosure so no
-inherited dense-card screen remains as a visual exception.
+Complete Subphase 1.10: add capability-aware model discovery and finish the
+cross-screen legacy-UX audit, with one clear action per state and no repeated
+request, setup, or navigation work.

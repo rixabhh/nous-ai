@@ -45,15 +45,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     super.dispose();
   }
 
-  Future<void> _submit(bool ready) async {
+  Future<void> _submit(bool ready, {required bool useLocal}) async {
     final command = _commandController.text.trim();
     if (!ready || command.isEmpty) return;
 
     _commandController.clear();
     FocusScope.of(context).unfocus();
-    final request = ref
-        .read(chatControllerProvider.notifier)
-        .sendMessage(text: command);
+    final chat = ref.read(chatControllerProvider.notifier);
+    if (useLocal) chat.setChatMode(ChatMode.local);
+    final request = chat.sendMessage(text: command);
     widget.onOpenActivity();
     await request;
   }
@@ -72,6 +72,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final localModel = ref.watch(localModelStoreProvider).activeModel;
     final localReady = localModel?.isLoadedInRam ?? false;
     final ready = providers.isNotEmpty || chatState.demoMode || localReady;
+    final useLocal = providers.isEmpty && localReady;
     final canSubmit =
         ready &&
         !chatState.isGenerating &&
@@ -156,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ready: ready,
                         running: chatState.isGenerating,
                         canSubmit: canSubmit,
-                        onSubmit: () => _submit(ready),
+                        onSubmit: () => _submit(ready, useLocal: useLocal),
                         onSetup: () =>
                             context.push(AppRoutes.settingsProviders),
                       ),

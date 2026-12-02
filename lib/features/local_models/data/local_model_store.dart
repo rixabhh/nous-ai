@@ -280,7 +280,9 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         final list = jsonDecode(rawJson) as List;
         models = list
             .map(
-              (item) => LocalModelInfo.fromJson(item as Map<String, dynamic>),
+              (item) => LocalModelInfo.fromJson(
+                item as Map<String, dynamic>,
+              ).copyWith(isLoadedInRam: false),
             )
             .toList();
       } catch (_) {}
@@ -636,8 +638,13 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
           return;
         }
       } else {
-        // Image diffusion model loading simulation
-        await Future.delayed(const Duration(milliseconds: 600));
+        state = state.copyWith(
+          isLoadingModel: false,
+          clearLoadingModelId: true,
+          errorMessage:
+              'On-device image model execution is not available in this build.',
+        );
+        return;
       }
 
       final updated = state.models.map((m) {

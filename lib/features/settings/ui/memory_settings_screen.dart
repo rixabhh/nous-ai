@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/astryx_tokens.dart';
-import 'package:nous/core/storage/prefs_provider.dart';
-import 'package:nous/shared/widgets/app_icons.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../core/storage/prefs_provider.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
 
 class MemorySettingsScreen extends ConsumerStatefulWidget {
   const MemorySettingsScreen({super.key});
@@ -13,103 +16,81 @@ class MemorySettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _MemorySettingsScreenState extends ConsumerState<MemorySettingsScreen> {
-  int _contextWindowSize = 20;
-  bool _enableRAG = true;
+  int _recentMessages = 20;
+  bool _crossConversationRecall = true;
 
   @override
   void initState() {
     super.initState();
     final prefs = ref.read(sharedPreferencesProvider);
-    _contextWindowSize = prefs.getInt('memory_context_window') ?? 20;
-    _enableRAG = prefs.getBool('memory_enable_rag') ?? true;
+    _recentMessages = prefs.getInt('memory_context_window') ?? 20;
+    _crossConversationRecall = prefs.getBool('memory_enable_rag') ?? true;
   }
 
   Future<void> _save() async {
     final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setInt('memory_context_window', _contextWindowSize);
-    await prefs.setBool('memory_enable_rag', _enableRAG);
+    await prefs.setInt('memory_context_window', _recentMessages);
+    await prefs.setBool('memory_enable_rag', _crossConversationRecall);
   }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.astryx;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Memory & Context',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: tokens.interactive,
-              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-              border: Border.all(color: tokens.border),
-            ),
+    return AppSettingsPage(
+      title: 'Context limits',
+      description:
+          'Control how much earlier information may be included when Nous prepares a response.',
+      children: [
+        AppSection(
+          title: 'Current conversation',
+          description: 'More messages provide context but can increase usage.',
+          child: AppSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(AppIcons.brain, color: tokens.accent, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Agent Memory & Recall',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
                 Text(
-                  'Short-term memory controls how many previous message turns are sent '
-                  'in the context window. Long-term memory enables local keyword/vector recall.',
-                  style: TextStyle(color: tokens.textSecondary),
+                  'Keep up to $_recentMessages recent messages',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: AstryxTokens.space3),
+                Slider(
+                  value: _recentMessages.toDouble(),
+                  min: 4,
+                  max: 100,
+                  divisions: 24,
+                  label: '$_recentMessages messages',
+                  onChanged: (value) {
+                    setState(() => _recentMessages = value.toInt());
+                    _save();
+                  },
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
-
-          Text(
-            'CONTEXT WINDOW TURNS ($_contextWindowSize messages)',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.8,
-              color: tokens.textSecondary,
+        ),
+        const SizedBox(height: AstryxTokens.space8),
+        AppSection(
+          title: 'Across conversations',
+          child: AppSurface(
+            padding: EdgeInsets.zero,
+            child: SwitchListTile(
+              minTileHeight: 76,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: AstryxTokens.space4,
+                vertical: AstryxTokens.space1,
+              ),
+              title: const Text('Recall relevant saved information'),
+              subtitle: const Text(
+                'Use the local memory index to find useful facts from earlier work',
+              ),
+              value: _crossConversationRecall,
+              onChanged: (value) {
+                setState(() => _crossConversationRecall = value);
+                _save();
+              },
             ),
           ),
-          Slider(
-            value: _contextWindowSize.toDouble(),
-            min: 4,
-            max: 100,
-            divisions: 24,
-            activeColor: tokens.accent,
-            onChanged: (val) {
-              setState(() => _contextWindowSize = val.toInt());
-              _save();
-            },
-          ),
-          const SizedBox(height: 14),
-
-          SwitchListTile(
-            title: const Text('Enable Long-Term RAG Memory Store'),
-            subtitle: const Text(
-              'Uses local indexing to recall relevant past facts across sessions',
-            ),
-            value: _enableRAG,
-            activeThumbColor: tokens.accent,
-            onChanged: (val) {
-              setState(() => _enableRAG = val);
-              _save();
-            },
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

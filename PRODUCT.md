@@ -33,6 +33,7 @@ The local product is organized around four durable work areas: Home for commands
 - Flutter and Riverpod provide the local interface; Drift SQLite is the durable store; Android-native services and bridges provide platform capabilities.
 - The app must not require root, a WebView runtime, a resident Python service, or a desktop companion.
 - Local inference is optional and lazy-loaded. Cloud inference must remain usable when a local model does not fit or is unavailable.
+- Model discovery must cover the models relevant to Nous workflows, explain each model's task fit in plain language, and show only artifacts that the measured device architecture, memory, storage, and runtime can actually support.
 - Sensitive or destructive actions require explicit, scoped confirmation. Emergency stop must be immediately reachable while autonomous work is active.
 - Telegram access is restricted to the configured chat identity, and secrets belong in platform-backed secure storage.
 - The UI must be responsive across Android phones and tablets, honor system Back and insets, support system font scaling and reduced motion, and keep interactive targets at least 48 dp.

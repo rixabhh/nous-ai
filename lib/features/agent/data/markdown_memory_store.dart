@@ -186,6 +186,7 @@ INSTRUCTIONS:
 
   /// Nous Memory Agent Tools.
   List<AgentTool> buildTools() {
+    if (!state.autoEvolveEnabled) return const [];
     return [
       AgentTool(
         name: 'learn_user_preference',

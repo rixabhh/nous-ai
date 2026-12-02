@@ -37,30 +37,21 @@ class AppSurface extends StatelessWidget {
       boxShadow: shadow ? tokens.shadowLow : null,
     );
 
-    Widget content = Container(
+    final paddedChild = Padding(
       padding: padding ?? const EdgeInsets.all(AstryxTokens.space4),
-      decoration: decoration,
       child: child,
     );
-
-    if (onTap != null) {
-      content = Material(
-        color: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: decoration,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: radius,
-            child: Padding(
-              padding: padding ?? const EdgeInsets.all(AstryxTokens.space4),
-              child: child,
-            ),
-          ),
-        ),
-      );
-    }
+    final content = Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: decoration,
+        child: onTap == null
+            ? paddedChild
+            : InkWell(onTap: onTap, borderRadius: radius, child: paddedChild),
+      ),
+    );
 
     return Container(margin: margin, child: content);
   }

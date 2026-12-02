@@ -5,12 +5,11 @@ import 'package:flutter/services.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/astryx_tokens.dart';
+import 'app_button.dart';
+import 'app_surface.dart';
 
-/// Result of a destructive/sensitive action confirmation.
 enum ConfirmResult { allow, deny }
 
-/// One-tap confirmation sheet used before destructive agent actions
-/// (delete/overwrite file, MCP tool calls, external sends).
 class ConfirmActionSheet extends StatelessWidget {
   const ConfirmActionSheet({
     super.key,
@@ -21,11 +20,8 @@ class ConfirmActionSheet extends StatelessWidget {
 
   final String title;
   final String description;
-
-  /// Pretty-printed tool arguments shown in a terminal-styled block.
   final Map<String, dynamic>? arguments;
 
-  /// Pops a modal bottom sheet and resolves with the user's decision.
   static Future<ConfirmResult> show(
     BuildContext context, {
     required String title,
@@ -36,6 +32,7 @@ class ConfirmActionSheet extends StatelessWidget {
     final result = await showModalBottomSheet<ConfirmResult>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => ConfirmActionSheet(
         title: title,
         description: description,
@@ -47,113 +44,73 @@ class ConfirmActionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.astryx;
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(AstryxTokens.radiusPage),
-        ),
-        border: Border(top: BorderSide(color: tokens.border)),
-      ),
+    return Padding(
       padding: EdgeInsets.fromLTRB(
         20,
-        16,
         20,
-        16 + MediaQuery.of(context).viewPadding.bottom,
+        20,
+        MediaQuery.viewPaddingOf(context).bottom + 16,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: tokens.textSecondary.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(2),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(
+              Icons.approval_outlined,
+              size: 28,
+              color: context.astryx.textSecondary,
+            ),
+            const SizedBox(height: AstryxTokens.space4),
+            Text(title, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: AstryxTokens.space2),
+            Text(
+              description,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: context.astryx.textSecondary,
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Icon(Icons.shield_outlined, color: tokens.accent, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
+            if (arguments != null && arguments!.isNotEmpty) ...[
+              const SizedBox(height: AstryxTokens.space5),
+              AppSurface(
+                padding: EdgeInsets.zero,
+                child: ExpansionTile(
+                  title: const Text('Review technical details'),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: SelectableText(
+                        const JsonEncoder.withIndent('  ').convert(arguments),
+                        style: AppTheme.mono(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),
-          ),
-          if (arguments != null && arguments!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: tokens.codeSurface,
-                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-                border: Border.all(color: tokens.border),
-              ),
-              child: Text(
-                const JsonEncoder.withIndent('  ').convert(arguments),
-                style: AppTheme.mono(
-                  fontSize: 12,
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
+            const SizedBox(height: AstryxTokens.space6),
+            AppButton(
+              label: 'Approve action',
+              icon: Icons.check_rounded,
+              expanded: true,
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                Navigator.pop(context, ConfirmResult.allow);
+              },
+            ),
+            const SizedBox(height: AstryxTokens.space3),
+            AppButton(
+              label: 'Not now',
+              variant: AppButtonVariant.outlined,
+              expanded: true,
+              onPressed: () => Navigator.pop(context, ConfirmResult.deny),
             ),
           ],
-
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () =>
-                      Navigator.of(context).pop(ConfirmResult.deny),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: tokens.border),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  child: const Text('Deny'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: FilledButton(
-                  onPressed: () {
-                    HapticFeedback.selectionClick();
-                    Navigator.of(context).pop(ConfirmResult.allow);
-                  },
-                  style: FilledButton.styleFrom(
-                    backgroundColor: tokens.accent,
-                    foregroundColor: tokens.onAccent,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  child: const Text('Allow'),
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

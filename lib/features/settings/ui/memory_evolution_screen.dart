@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/astryx_tokens.dart';
-import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/app_button.dart';
-import 'package:nous/features/agent/data/markdown_memory_store.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
+import '../../agent/data/markdown_memory_store.dart';
+
+enum _MemorySection { preferences, knowledge, behavior }
 
 class MemoryEvolutionScreen extends ConsumerStatefulWidget {
   const MemoryEvolutionScreen({super.key});
@@ -13,300 +18,173 @@ class MemoryEvolutionScreen extends ConsumerStatefulWidget {
       _MemoryEvolutionScreenState();
 }
 
-class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-  late TextEditingController _userController;
-  late TextEditingController _memoryController;
-  late TextEditingController _soulController;
+class _MemoryEvolutionScreenState extends ConsumerState<MemoryEvolutionScreen> {
+  late final TextEditingController _preferencesController;
+  late final TextEditingController _knowledgeController;
+  late final TextEditingController _behaviorController;
+  _MemorySection _section = _MemorySection.preferences;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
     final memory = ref.read(markdownMemoryProvider);
-    _userController = TextEditingController(text: memory.userProfile);
-    _memoryController = TextEditingController(text: memory.memoryBase);
-    _soulController = TextEditingController(text: memory.agentSoul);
+    _preferencesController = TextEditingController(text: memory.userProfile);
+    _knowledgeController = TextEditingController(text: memory.memoryBase);
+    _behaviorController = TextEditingController(text: memory.agentSoul);
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
-    _userController.dispose();
-    _memoryController.dispose();
-    _soulController.dispose();
+    _preferencesController.dispose();
+    _knowledgeController.dispose();
+    _behaviorController.dispose();
     super.dispose();
   }
 
-  Future<void> _saveCurrentTab() async {
+  TextEditingController get _activeController => switch (_section) {
+    _MemorySection.preferences => _preferencesController,
+    _MemorySection.knowledge => _knowledgeController,
+    _MemorySection.behavior => _behaviorController,
+  };
+
+  Future<void> _save() async {
     final notifier = ref.read(markdownMemoryProvider.notifier);
-    if (_tabController.index == 0) {
-      await notifier.updateUserProfile(_userController.text);
-    } else if (_tabController.index == 1) {
-      await notifier.updateMemoryBase(_memoryController.text);
-    } else {
-      await notifier.updateAgentSoul(_soulController.text);
+    switch (_section) {
+      case _MemorySection.preferences:
+        await notifier.updateUserProfile(_preferencesController.text);
+      case _MemorySection.knowledge:
+        await notifier.updateMemoryBase(_knowledgeController.text);
+      case _MemorySection.behavior:
+        await notifier.updateAgentSoul(_behaviorController.text);
     }
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Nous memory updated successfully!'),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Saved memory changes.')));
     }
+  }
+
+  Future<void> _reset() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset saved memory?'),
+        content: const Text(
+          'This replaces preferences, remembered context, and behavior notes with clean defaults.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep memory'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await ref.read(markdownMemoryProvider.notifier).resetToDefaults();
+    final updated = ref.read(markdownMemoryProvider);
+    _preferencesController.text = updated.userProfile;
+    _knowledgeController.text = updated.memoryBase;
+    _behaviorController.text = updated.agentSoul;
+    if (mounted) setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.astryx;
-    final state = ref.watch(markdownMemoryProvider);
-    final notifier = ref.read(markdownMemoryProvider.notifier);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Nous Memory',
-          style: Theme.of(context).textTheme.titleMedium,
+    final memory = ref.watch(markdownMemoryProvider);
+    return AppSettingsPage(
+      title: 'What Nous remembers',
+      description:
+          'Review and edit information that may be reused across requests on this device.',
+      actions: [
+        IconButton(
+          tooltip: 'Reset saved memory',
+          onPressed: _reset,
+          icon: const Icon(Icons.restart_alt_rounded),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Reset Memory to Defaults',
-            icon: Icon(
-              AppIcons.rotateCcw,
-              size: 18,
-              color: tokens.textSecondary,
+      ],
+      children: [
+        AppSurface(
+          padding: EdgeInsets.zero,
+          child: SwitchListTile(
+            minTileHeight: 76,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AstryxTokens.space4,
+              vertical: AstryxTokens.space1,
             ),
-            onPressed: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (dialogCtx) => AlertDialog(
-                  title: const Text('Reset Evolution Memory?'),
-                  content: const Text(
-                    'This will reset USER.md, MEMORY.md, and SOUL.md to default clean states.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(dialogCtx, false),
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(dialogCtx, true),
-                      child: const Text('Reset'),
-                    ),
-                  ],
-                ),
-              );
-              if (confirmed == true) {
-                await notifier.resetToDefaults();
-                final updated = ref.read(markdownMemoryProvider);
-                _userController.text = updated.userProfile;
-                _memoryController.text = updated.memoryBase;
-                _soulController.text = updated.agentSoul;
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Memory reset to clean defaults.'),
-                    ),
-                  );
-                }
-              }
-            },
+            title: const Text('Allow memory updates during requests'),
+            subtitle: const Text(
+              'Makes memory tools available; your approval rules still apply',
+            ),
+            value: memory.autoEvolveEnabled,
+            onChanged: (value) =>
+                ref.read(markdownMemoryProvider.notifier).setAutoEvolve(value),
           ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: tokens.accent,
-          labelColor: tokens.accent,
-          unselectedLabelColor: tokens.textSecondary,
-          tabs: const [
-            Tab(icon: Icon(Icons.person, size: 18), text: 'USER.md'),
-            Tab(icon: Icon(Icons.psychology, size: 18), text: 'MEMORY.md'),
-            Tab(icon: Icon(Icons.auto_awesome, size: 18), text: 'SOUL.md'),
-          ],
         ),
-      ),
-      body: Column(
-        children: [
-          // Auto-Evolve Toggle & Banner
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: tokens.interactive,
-              border: Border(bottom: BorderSide(color: tokens.border)),
-            ),
-            child: Row(
-              children: [
-                Icon(AppIcons.sparkles, color: tokens.accent, size: 18),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Autonomous Self-Evolution',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Text(
-                        'Agent grows with user personality and remembers facts across sessions.',
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                    ],
+        const SizedBox(height: AstryxTokens.space8),
+        AppSection(
+          title: 'Saved information',
+          description:
+              'These are editable Markdown notes stored locally by Nous.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SegmentedButton<_MemorySection>(
+                showSelectedIcon: false,
+                expandedInsets: EdgeInsets.zero,
+                segments: const [
+                  ButtonSegment(
+                    value: _MemorySection.preferences,
+                    label: Text('Preferences'),
+                  ),
+                  ButtonSegment(
+                    value: _MemorySection.knowledge,
+                    label: Text('Context'),
+                  ),
+                  ButtonSegment(
+                    value: _MemorySection.behavior,
+                    label: Text('Behavior'),
+                  ),
+                ],
+                selected: {_section},
+                onSelectionChanged: (selection) =>
+                    setState(() => _section = selection.first),
+              ),
+              const SizedBox(height: AstryxTokens.space4),
+              AppSurface(
+                child: TextField(
+                  key: ValueKey(_section),
+                  controller: _activeController,
+                  minLines: 12,
+                  maxLines: 20,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyMedium?.copyWith(fontFamily: 'monospace'),
+                  decoration: InputDecoration(
+                    labelText: switch (_section) {
+                      _MemorySection.preferences => 'Your preferences',
+                      _MemorySection.knowledge => 'Remembered context',
+                      _MemorySection.behavior => 'Nous behavior notes',
+                    },
+                    alignLabelWithHint: true,
                   ),
                 ),
-                Switch(
-                  value: state.autoEvolveEnabled,
-                  activeThumbColor: tokens.accent,
-                  onChanged: (val) => notifier.setAutoEvolve(val),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                // 1. USER.md (User Profile & Personality)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'USER.md (Learned User Personality & Traits)',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _userController,
-                          maxLines: null,
-                          expands: true,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: tokens.interactive,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                AstryxTokens.radiusElement,
-                              ),
-                              borderSide: BorderSide(color: tokens.border),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 2. MEMORY.md (Cross-Session Knowledge Base)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'MEMORY.md (Persistent Environment & Task Context)',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _memoryController,
-                          maxLines: null,
-                          expands: true,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: tokens.interactive,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                AstryxTokens.radiusElement,
-                              ),
-                              borderSide: BorderSide(color: tokens.border),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 3. SOUL.md (Agent Identity & Dynamic Persona)
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SOUL.md (Nous Agent Identity & Tone)',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.8,
-                          color: tokens.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _soulController,
-                          maxLines: null,
-                          expands: true,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 13,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: tokens.interactive,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(
-                                AstryxTokens.radiusElement,
-                              ),
-                              borderSide: BorderSide(color: tokens.border),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: AppButton(
-              label: 'Save Evolution Memory',
-              icon: AppIcons.save,
-              expanded: true,
-              onPressed: _saveCurrentTab,
-            ),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AstryxTokens.space6),
+        AppButton(
+          label: 'Save this section',
+          icon: Icons.save_outlined,
+          expanded: true,
+          onPressed: _save,
+        ),
+      ],
     );
   }
 }

@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nous/app/router.dart';
-import 'package:nous/app/theme/astryx_tokens.dart';
-import 'package:nous/core/storage/prefs_provider.dart';
-import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/app_logo.dart';
-import 'package:nous/shared/widgets/app_button.dart';
 
-/// First-run onboarding carousel.
+import '../../app/router.dart';
+import '../../app/theme/astryx_tokens.dart';
+import '../../core/storage/prefs_provider.dart';
+import '../../shared/widgets/app_button.dart';
+import '../../shared/widgets/app_logo.dart';
+
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -20,35 +19,39 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
 
-  static const _slides = [
+  static const _steps = [
     (
-      icon: AppIcons.messageSquare,
-      title: 'Chat with any AI',
+      icon: Icons.arrow_forward_rounded,
+      eyebrow: 'START WITH THE OUTCOME',
+      title: 'Tell Nous what you want done',
       body:
-          'OpenAI, Claude, Gemini, Groq, OpenRouter, Ollama — '
-          'or your own endpoint. Streaming, markdown, code highlighting.',
+          'Write a request in your own words. Nous keeps setup separate so the first screen stays focused on your work.',
+      note: 'Example: “Summarize my notes and list what needs attention.”',
     ),
     (
-      icon: AppIcons.bot,
-      title: 'Agent mode',
+      icon: Icons.cloud_outlined,
+      eyebrow: 'CHOOSE YOUR AI',
+      title: 'Connect only what you need',
       body:
-          'Let the model plan and act: it calls tools step by step '
-          'while you watch a live timeline — with confirmations for '
-          'risky actions.',
+          'Use an AI service for the easiest start, or add an on-device model later. Nous will guide you when a connection is required.',
+      note: 'Keys are stored in secure device storage, not inside your chats.',
     ),
     (
-      icon: AppIcons.plug,
-      title: 'Connect MCP servers',
+      icon: Icons.verified_user_outlined,
+      eyebrow: 'YOU STAY IN CONTROL',
+      title: 'Important actions always pause',
       body:
-          'Plug into Model Context Protocol servers and their tools '
-          'merge straight into your agent.',
+          'Nous can prepare and explain work, but sensitive or destructive actions wait for your approval before they run.',
+      note: 'You can stop active work from Home at any time.',
     ),
     (
-      icon: AppIcons.shieldCheck,
-      title: 'Private by design',
+      icon: Icons.home_outlined,
+      eyebrow: 'READY WHEN YOU ARE',
+      title: 'Home shows the next clear step',
       body:
-          'API keys live in the device keystore, chats stay on-device, '
-          'and destructive actions always need your approval first.',
+          'You will see what is ready, what is optional, and what still needs setup before you start a request.',
+      note:
+          'Advanced controls stay in Settings and never block the common path.',
     ),
   ];
 
@@ -57,109 +60,170 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     if (mounted) context.go(AppRoutes.chat);
   }
 
+  void _continue() {
+    if (_page == _steps.length - 1) {
+      _finish();
+      return;
+    }
+    _controller.nextPage(
+      duration: AstryxTokens.durationMedium,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final tokens = context.astryx;
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _finish,
-                child: Text(
-                  'Skip',
-                  style: TextStyle(color: tokens.textSecondary),
-                ),
-              ),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: _slides.length,
-                onPageChanged: (i) => setState(() => _page = i),
-                itemBuilder: (context, i) {
-                  final slide = _slides[i];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 96,
-                          height: 96,
-                          decoration: BoxDecoration(
-                            color: tokens.interactive,
-                            borderRadius: BorderRadius.circular(
-                              AstryxTokens.radiusPage,
-                            ),
-                            border: Border.all(color: tokens.border),
-                            boxShadow: tokens.shadowLow,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const AppLogo(size: 36),
+                      const SizedBox(width: AstryxTokens.space3),
+                      Expanded(
+                        child: Text(
+                          'Nous',
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _finish,
+                        child: const Text('Skip intro'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AstryxTokens.space6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            AstryxTokens.radiusFull,
                           ),
-                          child: slide.icon == AppIcons.bot
-                              ? Center(child: AppLogo(size: 58))
-                              : Icon(
-                                  slide.icon,
-                                  size: 44,
-                                  color: tokens.accent,
+                          child: LinearProgressIndicator(
+                            value: (_page + 1) / _steps.length,
+                            minHeight: 4,
+                            backgroundColor: context.astryx.interactive,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AstryxTokens.space3),
+                      Text(
+                        '${_page + 1} of ${_steps.length}',
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: context.astryx.textSecondary),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AstryxTokens.space8),
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _controller,
+                      itemCount: _steps.length,
+                      onPageChanged: (index) => setState(() => _page = index),
+                      itemBuilder: (context, index) {
+                        final item = _steps[index];
+                        return SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 12, bottom: 24),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  item.icon,
+                                  size: 32,
+                                  color: context.astryx.textSecondary,
                                 ),
-                        ),
-                        const SizedBox(height: 28),
-                        Text(
-                          slide.title,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          slide.body,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: tokens.textSecondary),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _slides.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: i == _page ? 22 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: i == _page
-                          ? tokens.accent
-                          : tokens.textSecondary.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(4),
+                                const SizedBox(height: AstryxTokens.space8),
+                                Text(
+                                  item.eyebrow,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: context.astryx.textAccent,
+                                        letterSpacing: 1,
+                                      ),
+                                ),
+                                const SizedBox(height: AstryxTokens.space3),
+                                Text(
+                                  item.title,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.displaySmall,
+                                ),
+                                const SizedBox(height: AstryxTokens.space4),
+                                Text(
+                                  item.body,
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        color: context.astryx.textSecondary,
+                                        height: 1.55,
+                                      ),
+                                ),
+                                const SizedBox(height: AstryxTokens.space6),
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: context.astryx.surface,
+                                    borderRadius: BorderRadius.circular(
+                                      AstryxTokens.radiusContainer,
+                                    ),
+                                    border: Border.all(
+                                      color: context.astryx.border,
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(
+                                      AstryxTokens.space4,
+                                    ),
+                                    child: Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Icon(
+                                          Icons.info_outline_rounded,
+                                          size: 20,
+                                          color: context.astryx.textSecondary,
+                                        ),
+                                        const SizedBox(
+                                          width: AstryxTokens.space3,
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            item.note,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: AppButton(
-                label: _page == _slides.length - 1 ? 'Get started' : 'Next',
-                expanded: true,
-                onPressed: () {
-                  if (_page == _slides.length - 1) {
-                    _finish();
-                  } else {
-                    _controller.nextPage(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                    );
-                  }
-                },
+                  AppButton(
+                    label: _page == _steps.length - 1
+                        ? 'Go to Home'
+                        : 'Continue',
+                    icon: Icons.arrow_forward_rounded,
+                    expanded: true,
+                    onPressed: _continue,
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,13 +1,17 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nous/app/theme/astryx_tokens.dart';
-import 'package:nous/core/db/app_database.dart';
-import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/app_logo.dart';
-import 'package:nous/shared/widgets/app_button.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../core/db/app_database.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_logo.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
 
 class AboutExportScreen extends ConsumerWidget {
   const AboutExportScreen({super.key});
@@ -15,337 +19,163 @@ class AboutExportScreen extends ConsumerWidget {
   Future<void> _exportData(BuildContext context, WidgetRef ref) async {
     final db = ref.read(appDatabaseProvider);
     final conversations = await db.conversationsDao.getAll();
-
-    final exportList = <Map<String, dynamic>>[];
-    for (final conv in conversations) {
-      final messages = await db.messagesDao.getForConversation(conv.id);
-      exportList.add({
+    final export = <Map<String, dynamic>>[];
+    for (final conversation in conversations) {
+      final messages = await db.messagesDao.getForConversation(conversation.id);
+      export.add({
         'conversation': {
-          'id': conv.id,
-          'title': conv.title,
-          'personaId': conv.personaId,
-          'createdAt': conv.createdAt.toIso8601String(),
-          'updatedAt': conv.updatedAt.toIso8601String(),
+          'id': conversation.id,
+          'title': conversation.title,
+          'personaId': conversation.personaId,
+          'createdAt': conversation.createdAt.toIso8601String(),
+          'updatedAt': conversation.updatedAt.toIso8601String(),
         },
         'messages': messages
             .map(
-              (m) => {
-                'id': m.id,
-                'role': m.role,
-                'content': m.content,
-                'toolName': m.toolName,
-                'createdAt': m.createdAt.toIso8601String(),
+              (message) => {
+                'id': message.id,
+                'role': message.role,
+                'content': message.content,
+                'toolName': message.toolName,
+                'createdAt': message.createdAt.toIso8601String(),
               },
             )
             .toList(),
       });
     }
-
-    final jsonStr = const JsonEncoder.withIndent('  ').convert(exportList);
-    await Clipboard.setData(ClipboardData(text: jsonStr));
-
+    await Clipboard.setData(
+      ClipboardData(text: const JsonEncoder.withIndent('  ').convert(export)),
+    );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Exported ${conversations.length} conversations to clipboard (JSON)!',
+            conversations.isEmpty
+                ? 'There is no conversation history to export.'
+                : '${conversations.length} conversation${conversations.length == 1 ? '' : 's'} copied as JSON.',
           ),
         ),
       );
     }
   }
 
-  Future<void> _wipeData(BuildContext context, WidgetRef ref) async {
+  Future<void> _deleteHistory(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Wipe All App Data?'),
+      builder: (context) => AlertDialog(
+        title: const Text('Delete conversation history?'),
         content: const Text(
-          'This will permanently delete all chat conversations, messages, '
-          'and local preferences. API keys in Keystore will remain intact.',
+          'This permanently removes conversations and messages from this device. Connections, keys, and other settings remain.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep history'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Wipe Everything'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete history'),
           ),
         ],
       ),
     );
+    if (confirmed != true) return;
+    final db = ref.read(appDatabaseProvider);
+    await db.customStatement('DELETE FROM messages;');
+    await db.customStatement('DELETE FROM conversations;');
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Conversation history deleted.')),
+      );
+    }
+  }
 
-    if (confirmed == true) {
-      final db = ref.read(appDatabaseProvider);
-      await db.customStatement('DELETE FROM messages;');
-      await db.customStatement('DELETE FROM conversations;');
-
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('All chat history wiped cleanly.')),
-        );
-      }
+  Future<void> _openProject(BuildContext context) async {
+    final opened = await launchUrl(
+      Uri.parse('https://github.com/rixabhh/nous-ai'),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The project page could not be opened.')),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.astryx;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Data & About',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // App Phone-in-Hand Logo & Info
-          Center(
-            child: Column(
-              children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: tokens.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: tokens.accent.withValues(alpha: 0.4),
-                      width: 1.2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: tokens.accent.withValues(alpha: 0.25),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Center(child: AppLogo(size: 44)),
-                ),
-                const SizedBox(height: 12),
-                Text('Nous', style: Theme.of(context).textTheme.headlineMedium),
-                const SizedBox(height: 4),
-                Text(
-                  'Version 1.0.0 (Build 1)',
-                  style: TextStyle(color: tokens.textSecondary),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Autonomous Mobile AI Agent & Local/Hybrid Workstation',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: tokens.textSecondary, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          Text(
-            'PROJECT',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.8,
-              color: tokens.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Project source card.
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: tokens.interactive,
-              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-              border: Border.all(color: tokens.border, width: 0.8),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+    return AppSettingsPage(
+      title: 'Data and about',
+      description: 'Review app information and manage local conversation data.',
+      children: [
+        AppSurface(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const AppLogo(size: 52),
+              const SizedBox(width: AstryxTokens.space4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: tokens.accent.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: tokens.accent.withValues(alpha: 0.35),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.person_rounded,
-                          color: tokens.accent,
-                          size: 20,
-                        ),
+                    Text('Nous', style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: AstryxTokens.space1),
+                    Text(
+                      'Version 1.0.0 · Build 1',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: context.astryx.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Open-source Nous project',
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Source, issues, and development history',
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: tokens.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    const SizedBox(height: AstryxTokens.space2),
+                    const Text(
+                      'A local-first workspace for guided AI tasks with explicit approvals.',
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
-
-                // GitHub repository link.
-                InkWell(
-                  borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-                  onTap: () =>
-                      _openUrl(context, 'https://github.com/rixabhh/nous-ai'),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tokens.accent.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-                      border: Border.all(
-                        color: tokens.accent.withValues(alpha: 0.25),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.code_rounded,
-                          size: 18,
-                          color: tokens.accent,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'GitHub Repository',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                'https://github.com/rixabhh/nous-ai',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: tokens.textSecondary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                        Icon(
-                          AppIcons.chevronRight,
-                          size: 14,
-                          color: tokens.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          Text(
-            'DATA MANAGEMENT',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.8,
-              color: tokens.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          AppButton(
-            label: 'Export Chat History (JSON)',
-            icon: AppIcons.download,
-            expanded: true,
-            onPressed: () => _exportData(context, ref),
-          ),
-          const SizedBox(height: 12),
-
-          OutlinedButton.icon(
-            icon: const Icon(AppIcons.trash2, color: Colors.redAccent),
-            label: const Text(
-              'Wipe All Local Data',
-              style: TextStyle(color: Colors.redAccent),
-            ),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              side: const BorderSide(color: Colors.redAccent),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
               ),
-            ),
-            onPressed: () => _wipeData(context, ref),
+            ],
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: AstryxTokens.space8),
+        AppSection(
+          title: 'Your data',
+          description: 'Exports are copied to the clipboard in JSON format.',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppButton(
+                label: 'Copy conversation export',
+                icon: Icons.copy_all_outlined,
+                expanded: true,
+                onPressed: () => _exportData(context, ref),
+              ),
+              const SizedBox(height: AstryxTokens.space3),
+              AppButton(
+                label: 'Delete conversation history',
+                icon: Icons.delete_outline_rounded,
+                variant: AppButtonVariant.outlined,
+                expanded: true,
+                onPressed: () => _deleteHistory(context, ref),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AstryxTokens.space8),
+        AppSection(
+          title: 'Project',
+          child: AppSurface(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              minTileHeight: 68,
+              leading: const Icon(Icons.code_rounded),
+              title: const Text('View the open-source project'),
+              subtitle: const Text('github.com/rixabhh/nous-ai'),
+              trailing: const Icon(Icons.open_in_new_rounded),
+              onTap: () => _openProject(context),
+            ),
+          ),
+        ),
+      ],
     );
-  }
-
-  Future<void> _openUrl(BuildContext context, String urlString) async {
-    final uri = Uri.parse(urlString);
-    try {
-      final launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-      if (!launched) {
-        final fallbackLaunched = await launchUrl(
-          uri,
-          mode: LaunchMode.platformDefault,
-        );
-        if (!fallbackLaunched && context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Could not open $urlString')));
-        }
-      }
-    } catch (e) {
-      try {
-        await launchUrl(uri);
-      } catch (err) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text('Error opening link: $err')));
-        }
-      }
-    }
   }
 }

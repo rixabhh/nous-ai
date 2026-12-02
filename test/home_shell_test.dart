@@ -4,10 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nous/app/theme/app_theme.dart';
 import 'package:nous/core/db/app_database.dart';
+import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/features/agent/data/cron_task_store.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
 import 'package:nous/features/chat/ui/home_shell.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/data/local_model_store.dart';
 import 'package:nous/features/mcp/application/mcp_controller.dart';
 import 'package:nous/features/mcp/data/mcp_connection_manager.dart';
 import 'package:nous/features/telegram/telegram_service.dart';
@@ -42,6 +45,16 @@ class _TestChatController extends ChatController {
   _TestChatController(super.ref);
 
   bool stopCalled = false;
+  String? sentText;
+
+  @override
+  Future<void> sendMessage({
+    required String text,
+    List<AttachmentMeta> attachments = const [],
+    bool Function()? isRequestActive,
+  }) async {
+    sentText = text;
+  }
 
   @override
   void stopGeneration() {
@@ -50,8 +63,28 @@ class _TestChatController extends ChatController {
   }
 }
 
+class _ReadyLocalModelStore extends LocalModelStoreNotifier {
+  @override
+  LocalModelState build() => LocalModelState(
+    activeModelId: 'local-ready',
+    models: [
+      LocalModelInfo(
+        id: 'local-ready',
+        name: 'Local model',
+        filePath: '/model.gguf',
+        fileSizeBytes: 1,
+        type: LocalModelType.chatGguf,
+        quantization: 'Q4_K_M',
+        isLoadedInRam: true,
+        importedAt: DateTime(2026),
+      ),
+    ],
+  );
+}
+
 Future<(ProviderContainer, AppDatabase)> _container({
   ChatController Function(Ref)? chatController,
+  LocalModelStoreNotifier Function()? localModelStore,
 }) async {
   SharedPreferences.setMockInitialValues({
     'onboarding_done': true,
@@ -68,6 +101,8 @@ Future<(ProviderContainer, AppDatabase)> _container({
       cronTaskProvider.overrideWith(_CronNotifier.new),
       if (chatController != null)
         chatControllerProvider.overrideWith(chatController),
+      if (localModelStore != null)
+        localModelStoreProvider.overrideWith(localModelStore),
     ],
   );
   return (container, db);
@@ -175,6 +210,38 @@ void main() {
     await tester.tap(find.text('Stop now'));
     await tester.pump();
     expect(controller.stopCalled, isTrue);
+  });
+
+  testWidgets('Home sends through the only ready on-device model', (
+    tester,
+  ) async {
+    final (container, db) = await _container(
+      chatController: _TestChatController.new,
+      localModelStore: _ReadyLocalModelStore.new,
+    );
+    final controller =
+        container.read(chatControllerProvider.notifier) as _TestChatController;
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+    });
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(theme: AppTheme.dark(), home: const HomeShell()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Use this model');
+    await tester.ensureVisible(find.text('Start'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    expect(controller.sentText, 'Use this model');
+    expect(controller.state.currentMode, ChatMode.local);
+    expect(find.text('Activity'), findsWidgets);
   });
 
   testWidgets('Home remains usable at 200 percent text on a compact screen', (
