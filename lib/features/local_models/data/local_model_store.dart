@@ -6,8 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:nous/core/services/notification_service.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/local_models/data/gguf_inspector.dart';
 import 'package:nous/features/local_models/data/local_model_engine.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/domain/gguf_metadata.dart';
 import 'package:nous/features/local_models/domain/model_catalog.dart';
 import 'package:uuid/uuid.dart';
 
@@ -98,6 +100,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
   static const _kActiveLocalModelIdKey = 'nous_active_local_model_id';
   static const _uuid = Uuid();
   final Map<String, CancelToken> _cancelTokens = {};
+  final GgufInspector _ggufInspector = GgufInspector();
 
   static List<LocalModelInfo> get defaultPresetModels => ModelCatalog.artifacts
       .where((artifact) => artifact.runtimeReady)
@@ -199,10 +202,13 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
     await prefs.setString(_kLocalModelsKey, rawJson);
   }
 
-  /// Imports a local GGUF / image model file from storage.
+  /// Imports a local GGUF model after validating its real header.
   Future<LocalModelInfo?> importModelFromFile() async {
     try {
-      final files = await FilePicker.pickFiles(type: FileType.any);
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['gguf'],
+      );
 
       if (files.isEmpty) return null;
       final file = files.first;
@@ -210,59 +216,21 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       if (path == null) return null;
 
       final name = file.name;
-      int size = 0;
-      try {
-        size = File(path).lengthSync();
-      } catch (_) {}
-
-      // Detect model type & quantization
-      final lowerName = name.toLowerCase();
-      final isImage =
-          lowerName.endsWith('.safetensors') ||
-          lowerName.endsWith('.ckpt') ||
-          lowerName.endsWith('.pt') ||
-          lowerName.endsWith('.bin') ||
-          lowerName.contains('sd') ||
-          lowerName.contains('diffusion') ||
-          lowerName.contains('flux') ||
-          lowerName.contains('realistic') ||
-          lowerName.contains('cyber') ||
-          lowerName.contains('vision') ||
-          lowerName.contains('checkpoint') ||
-          lowerName.contains('lora') ||
-          lowerName.contains('image');
-      final type = isImage
-          ? LocalModelType.imageModel
-          : LocalModelType.chatGguf;
-
-      var quant = 'Q4_K_M';
-      final nameUpper = name.toUpperCase();
-      if (nameUpper.contains('Q4_K_M')) {
-        quant = 'Q4_K_M';
-      } else if (nameUpper.contains('Q4_0')) {
-        quant = 'Q4_0';
-      } else if (nameUpper.contains('Q5_K_M')) {
-        quant = 'Q5_K_M';
-      } else if (nameUpper.contains('Q8_0')) {
-        quant = 'Q8_0';
-      } else if (nameUpper.contains('FP16') || nameUpper.contains('F16')) {
-        quant = 'FP16';
-      } else if (nameUpper.contains('Q2_K')) {
-        quant = 'Q2_K';
-      }
+      final inspection = await _ggufInspector.inspectLocal(path);
+      final size = inspection.fileSizeBytes;
 
       final model = LocalModelInfo(
         id: _uuid.v4(),
         name: name,
         filePath: path,
         fileSizeBytes: size,
-        type: type,
-        quantization: quant,
+        type: LocalModelType.chatGguf,
+        quantization: inspection.metadata.quantization,
         isLoadedInRam: false,
         ramUsageMb: (size / (1024 * 1024) * 1.15),
-        contextSize: 2048,
+        contextSize: inspection.metadata.contextLength.clamp(1, 4096),
         threads: 4,
-        gpuLayers: 16,
+        gpuLayers: 0,
         isDefault: state.models.isEmpty,
         importedAt: DateTime.now(),
       );
@@ -271,8 +239,17 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       state = state.copyWith(models: updated);
       await _saveModels(updated);
       return model;
-    } catch (e) {
-      state = state.copyWith(errorMessage: 'Failed to import model: $e');
+    } on GgufFormatException {
+      state = state.copyWith(
+        errorMessage:
+            'That file is not a supported GGUF model. Choose a complete GGUF v2 or v3 file.',
+      );
+      return null;
+    } catch (_) {
+      state = state.copyWith(
+        errorMessage:
+            'Nous could not open that model file. Try choosing it again.',
+      );
       return null;
     }
   }
@@ -324,10 +301,14 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       final docDir = await getApplicationDocumentsDirectory();
       targetPath = '${docDir.path}/${model.name}';
     }
+    targetPath = _availableModelPath(targetPath);
 
     final tempPath = '$targetPath.part';
 
     try {
+      final remoteInspection = await _ggufInspector.inspectRemote(
+        Uri.parse(url),
+      );
       final dio = Dio(
         BaseOptions(
           followRedirects: true,
@@ -349,9 +330,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         cancelToken: cancelToken,
         onReceiveProgress: (received, total) {
           if (total <= 0) {
-            total = model.fileSizeBytes > 0
-                ? model.fileSizeBytes
-                : 150 * 1024 * 1024;
+            total = remoteInspection.fileSizeBytes;
           }
           final progress = (received / total).clamp(0.0, 1.0);
           final recMb = (received / (1024 * 1024)).toStringAsFixed(1);
@@ -379,13 +358,14 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         },
       );
 
-      // Finalize file
       final tempFile = File(tempPath);
-      if (tempFile.existsSync()) {
-        final finalFile = File(targetPath);
-        if (finalFile.existsSync()) finalFile.deleteSync();
-        tempFile.renameSync(targetPath);
+      final localInspection = await _ggufInspector.inspectLocal(tempPath);
+      if (localInspection.fileSizeBytes != remoteInspection.fileSizeBytes) {
+        throw const GgufFormatException(
+          'The downloaded GGUF size does not match its remote metadata.',
+        );
       }
+      tempFile.renameSync(targetPath);
 
       // Success notification
       await notifService.showNotification(
@@ -394,11 +374,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         body: '${model.name} saved to Downloads folder! Tap to load into RAM.',
       );
 
-      int fileSize = model.fileSizeBytes;
-      try {
-        final f = File(targetPath);
-        if (f.existsSync()) fileSize = f.lengthSync();
-      } catch (_) {}
+      final fileSize = localInspection.fileSizeBytes;
 
       final updated = state.models.map((m) {
         if (m.id == model.id) {
@@ -418,7 +394,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       );
 
       await _saveModels(updated);
-    } catch (e) {
+    } catch (error) {
       if (cancelToken.isCancelled) {
         state = state.copyWith(
           clearDownloadingId: true,
@@ -427,7 +403,9 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       } else {
         state = state.copyWith(
           clearDownloadingId: true,
-          errorMessage: 'Download failed: $e',
+          errorMessage: error is GgufFormatException
+              ? 'This download is not a complete, supported GGUF model.'
+              : 'The model could not be downloaded. Check the connection and try again.',
           downloadStatus: {...state.downloadStatus, model.id: 'Failed'},
         );
       }
@@ -487,7 +465,19 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
             isLoadingModel: false,
             clearLoadingModelId: true,
             errorMessage:
-                'GGUF file not found at "$effectivePath". Please download or import the model first.',
+                'The model file is missing. Download it again or choose another model.',
+          );
+          return;
+        }
+
+        try {
+          await _ggufInspector.inspectLocal(effectivePath);
+        } on GgufFormatException {
+          state = state.copyWith(
+            isLoadingModel: false,
+            clearLoadingModelId: true,
+            errorMessage:
+                'This file is not a complete, supported GGUF model. Download it again or choose another model.',
           );
           return;
         }
@@ -545,11 +535,12 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         clearLoadingModelId: true,
       );
       await _saveModels(updated);
-    } catch (e) {
+    } catch (_) {
       state = state.copyWith(
         isLoadingModel: false,
         clearLoadingModelId: true,
-        errorMessage: 'Error loading model into RAM: $e',
+        errorMessage:
+            'The model could not be loaded. Try a smaller compatible model or download it again.',
       );
     }
   }
@@ -720,4 +711,20 @@ bool _sameModelIds(List<LocalModelInfo> left, List<LocalModelInfo> right) {
     if (left[index].id != right[index].id) return false;
   }
   return true;
+}
+
+String _availableModelPath(String preferredPath) {
+  if (!File(preferredPath).existsSync()) return preferredPath;
+  final separatorIndex = preferredPath.lastIndexOf(Platform.pathSeparator);
+  final extensionIndex = preferredPath.lastIndexOf('.');
+  final hasExtension = extensionIndex > separatorIndex;
+  final stem = hasExtension
+      ? preferredPath.substring(0, extensionIndex)
+      : preferredPath;
+  final extension = hasExtension ? preferredPath.substring(extensionIndex) : '';
+  for (var suffix = 2; suffix < 1000; suffix++) {
+    final candidate = '$stem ($suffix)$extension';
+    if (!File(candidate).existsSync()) return candidate;
+  }
+  return '$stem-${DateTime.now().millisecondsSinceEpoch}$extension';
 }

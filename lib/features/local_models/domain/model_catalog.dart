@@ -15,6 +15,7 @@ abstract final class ModelCatalog {
       summary: 'Fast, compact help for short instructions and extraction.',
       sourceUrl:
           'https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF',
+      kvCacheBytesPerToken: 40960,
     ),
     ModelArtifact(
       id: 'preset_qwen25_05b',
@@ -31,6 +32,7 @@ abstract final class ModelCatalog {
       ],
       summary: 'A balanced local assistant for everyday multilingual work.',
       sourceUrl: 'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF',
+      kvCacheBytesPerToken: 12288,
     ),
     ModelArtifact(
       id: 'preset_qwen3_06b',
@@ -43,6 +45,7 @@ abstract final class ModelCatalog {
       roles: [ModelRole.assistant, ModelRole.structuredWork],
       summary: 'Higher-quality local reasoning for more involved requests.',
       sourceUrl: 'https://huggingface.co/Qwen/Qwen3-0.6B-GGUF',
+      kvCacheBytesPerToken: 57344,
     ),
     ModelArtifact(
       id: 'preset_functiongemma_270m',
@@ -55,6 +58,7 @@ abstract final class ModelCatalog {
       roles: [ModelRole.toolRouting],
       summary: 'A compact specialist for choosing and formatting tool calls.',
       sourceUrl: 'https://huggingface.co/ggml-org/functiongemma-270m-it-GGUF',
+      kvCacheBytesPerToken: 11520,
       runtimeReady: false,
     ),
   ];

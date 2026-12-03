@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/02-hardware-inference`
 Base: `main` at `e72faed`
 Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.2 — Device-fit policy and verified model catalog
+Subphase: 2.3 — Bounded GGUF header inspection
 Previous phase merge: `e72faed`
 
 ## Completed through this subphase
@@ -198,6 +198,21 @@ Previous phase merge: `e72faed`
 - Added a non-destructive preset migration that removes retired undownloaded
   cards, retains imported/downloaded models, refreshes current artifact
   metadata, and recovers from a stale active-model preference.
+- Added a bounds-checked GGUF v2/v3 parser for architecture, file type,
+  context, layer, embedding, attention, grouped-query, and K/V dimensions
+  without reading tensor weights or allocating from untrusted length fields.
+- Added a Hugging Face-only remote inspector that performs one bounded `HEAD`
+  and one `Range: bytes=0-65535` request, validates the reported total size and
+  `Content-Range`, caps redirects and time, and rejects range-ignoring hosts.
+- Validated imported files before saving them to the model list, validates
+  downloads both before transfer and again before promotion, and rechecks a
+  local header before handing any file to the native runtime.
+- Stopped overwriting existing model files during a repeated download and
+  replaced filename-guessed quantization with `general.file_type` metadata.
+- Defaulted imported GGUF files to CPU execution instead of the inherited 16
+  GPU layers, matching the current runtime and the PRD's Vulkan-safe baseline.
+- Replaced raw import/download/load exceptions with short recovery guidance
+  suitable for nontechnical users.
 
 ## Checks
 
@@ -353,6 +368,16 @@ Previous phase merge: `e72faed`
   `856418483920E39D713776A1564507EBF2BB5E0C12C7A843CEB4F09C176E8A56`;
   `aapt2` reports package `com.nous.agent`, label `Nous`, launch activity
   `com.nous.agent.MainActivity`, and compile API 37.
+- Phase 2.3 Flutter analysis reports no issues and all 78 tests pass. New tests
+  cover valid scalar/array parsing, quantization metadata, malformed magic,
+  unsupported versions, truncated values, local bounded reads, exact HEAD/range
+  behavior, range refusal, and production URL restrictions.
+- A live zero-download smoke check successfully inspected all four curated
+  Hugging Face GGUF artifacts. It measured KV-cache costs of 40,960 bytes/token
+  for SmolLM2, 12,288 for Qwen2.5, 57,344 for Qwen3, and 11,520 for
+  FunctionGemma; those values now replace the prior generic estimate.
+- The exact Phase 2.3 debug APK built at 215,688,154 bytes with SHA-256
+  `7B78F152F86A5D0161A6A48BA6C0F95FDEA0CE90A3039A4565106A69D88413EE`.
 
 ## Current limitations and risks
 
@@ -382,8 +407,8 @@ Previous phase merge: `e72faed`
   ARM64. The release still needs low-memory, thermal, long-generation, and
   background-interruption acceptance on representative devices.
 - The verified catalog is intentionally curated rather than exhaustive. Live
-  GGUF header inspection and broader repository discovery remain Subphase 2.3,
-  and the Settings journey is not yet wired to the new compatibility filter.
+  repository search and the Settings journey are not yet wired to the new
+  compatibility filter, although direct GGUF URLs can now be inspected safely.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
 - ADB did not expose the Galaxy Tab during the final cleanup build, so the
@@ -392,9 +417,12 @@ Previous phase merge: `e72faed`
 - ADB still exposed no device during Subphase 2.1, so the native profiler is
   compile-verified and contract-tested but its exact Galaxy Tab snapshot has
   not yet been calibrated against `dumpsys` and `/proc` evidence.
+- ADB still lists no device after the Subphase 2.3 build, so validated import,
+  download, and pre-load recovery must be exercised on the Galaxy Tab when its
+  USB debugging connection becomes visible again.
 
 ## Next action
 
-Complete Subphase 2.3 with bounded GGUF header inspection so imported and
-discovered artifacts are validated from their real metadata before download or
-load rather than trusted by filename.
+Complete Subphase 2.4 by enforcing the local inference safety boundary:
+supported architectures/templates, fit checks before download and load,
+CPU-safe defaults, and explicit unload-before-actuate behavior.
