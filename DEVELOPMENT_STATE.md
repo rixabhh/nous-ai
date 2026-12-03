@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/02-hardware-inference`
 Base: `main` at `e72faed`
 Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.1 — Native hardware profiler
+Subphase: 2.2 — Device-fit policy and verified model catalog
 Previous phase merge: `e72faed`
 
 ## Completed through this subphase
@@ -183,6 +183,21 @@ Previous phase merge: `e72faed`
   is presented as Big-core evidence.
 - Replaced the agent's static OS/core response with the same measured profiler
   while returning a calm unavailable result if the native bridge cannot answer.
+- Added a pure device-fit policy that accounts for GGUF weight size, KV cache,
+  compute overhead, the 65/80 percent RAM bands, 1.5× free-storage headroom,
+  ARM64 runtime support, thermal pressure, and current low-memory pressure.
+- Kept temporary heat and memory pressure separate from permanent device
+  incompatibility so discovery remains stable while unsafe loads fail closed.
+- Added the 2,048-token tight-fit cap and unload-before-actuate requirement for
+  tight fits and devices with at most 6 GiB RAM.
+- Replaced the inherited hype-heavy and nonfunctional preset list with three
+  verified, directly downloadable GGUF artifacts from Qwen and Hugging Face,
+  organized by quick-task, assistant, and structured-work roles.
+- Recorded FunctionGemma as a tool-routing candidate but kept it out of the
+  visible/runtime-ready set until its specialized prompt contract is enforced.
+- Added a non-destructive preset migration that removes retired undownloaded
+  cards, retains imported/downloaded models, refreshes current artifact
+  metadata, and recovers from a stale active-model preference.
 
 ## Checks
 
@@ -327,6 +342,17 @@ Previous phase merge: `e72faed`
   `C285389BA142C64989AF1BDA3D46523A6B97945518B4FA20EF4EECA153D23441`.
 - Android CLI documentation lookup confirmed the platform memory, app-storage,
   thermal, Vulkan-feature, and ABI guidance used by the native probes.
+- Phase 2.2 Flutter analysis reports no issues and all 70 tests pass. New tests
+  cover exact 65/80 percent boundaries, context capping, storage headroom,
+  ARM64/runtime rejection, temporary pressure, six-GiB unload behavior,
+  discoverability filtering, and non-destructive preset migration.
+- Direct artifact headers verified exact catalog sizes and reachable download
+  URLs for Qwen2.5 0.5B Q4_K_M, Qwen3 0.6B Q8_0, SmolLM2 360M Q8_0, and the
+  deferred FunctionGemma 270M Q8_0 candidate.
+- The exact Phase 2.2 debug APK built at 215,688,154 bytes with SHA-256
+  `856418483920E39D713776A1564507EBF2BB5E0C12C7A843CEB4F09C176E8A56`;
+  `aapt2` reports package `com.nous.agent`, label `Nous`, launch activity
+  `com.nous.agent.MainActivity`, and compile API 37.
 
 ## Current limitations and risks
 
@@ -355,10 +381,9 @@ Previous phase merge: `e72faed`
 - The OpenMP repair currently targets the plugin's only supported native ABI,
   ARM64. The release still needs low-memory, thermal, long-generation, and
   background-interruption acceptance on representative devices.
-- The optional model catalog is still a small static list and does not yet
-  discover the broader ecosystem (including task-specific models), score task
-  fit, or filter from measured device capabilities. Those claims must remain
-  hidden until the next subphase supplies a verified catalog and profiler.
+- The verified catalog is intentionally curated rather than exhaustive. Live
+  GGUF header inspection and broader repository discovery remain Subphase 2.3,
+  and the Settings journey is not yet wired to the new compatibility filter.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
 - ADB did not expose the Galaxy Tab during the final cleanup build, so the
@@ -370,6 +395,6 @@ Previous phase merge: `e72faed`
 
 ## Next action
 
-Complete Subphase 2.2 with a pure fit-check engine and role-based catalog that
-uses only this measured profile, then expose compatible artifacts in the model
-discovery journey without guessing support.
+Complete Subphase 2.3 with bounded GGUF header inspection so imported and
+discovered artifacts are validated from their real metadata before download or
+load rather than trusted by filename.
