@@ -25,6 +25,8 @@ class ModelArtifact {
     required this.roles,
     required this.summary,
     required this.sourceUrl,
+    this.architecture,
+    this.promptFormat,
     this.defaultContextTokens = 4096,
     this.kvCacheBytesPerToken = 128 * 1024,
     this.runtimeReady = true,
@@ -42,6 +44,8 @@ class ModelArtifact {
   final List<ModelRole> roles;
   final String summary;
   final String sourceUrl;
+  final String? architecture;
+  final String? promptFormat;
   final int defaultContextTokens;
   final int kvCacheBytesPerToken;
   final bool runtimeReady;
@@ -89,6 +93,7 @@ class ModelFitPolicy {
     ModelArtifact artifact,
     HardwareProfile hardware, {
     int? requestedContextTokens,
+    bool enforceStorageHeadroom = true,
   }) {
     final context = requestedContextTokens ?? artifact.defaultContextTokens;
     if (context <= 0) {
@@ -111,7 +116,8 @@ class ModelFitPolicy {
     }
 
     final requiredStorage = (artifact.fileSizeBytes * 3 + 1) ~/ 2;
-    if (hardware.storage.availableBytes < requiredStorage) {
+    if (enforceStorageHeadroom &&
+        hardware.storage.availableBytes < requiredStorage) {
       issues.add(ModelFitIssue.insufficientStorage);
     }
 

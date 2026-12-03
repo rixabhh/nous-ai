@@ -199,14 +199,32 @@ class ChatController extends StateNotifier<ChatState> {
         : (isSlashImageCommand || isNaturalImageCommand);
 
     if (state.localMode || isExplicitImage) {
-      final localStore = ref.read(localModelStoreProvider);
-      final activeLocal = localStore.activeModel;
-      provider = LocalAIProvider(activeModel: activeLocal);
-      model = activeLocal?.name ?? 'local-gguf-default';
-      params = GenerationParams(
-        temperature: 0.7,
-        maxTokens: activeLocal?.contextSize ?? 2048,
+      var localStore = ref.read(localModelStoreProvider);
+      var activeLocal = localStore.activeModel;
+      if (state.localMode &&
+          activeLocal != null &&
+          !activeLocal.isLoadedInRam) {
+        await ref
+            .read(localModelStoreProvider.notifier)
+            .loadModelIntoRam(activeLocal.id);
+        if (!isActive()) return;
+        localStore = ref.read(localModelStoreProvider);
+        activeLocal = localStore.activeModel;
+        if (activeLocal == null || !activeLocal.isLoadedInRam) {
+          state = state.copyWith(
+            error:
+                localStore.errorMessage ??
+                'The on-device model could not be prepared safely.',
+          );
+          return;
+        }
+      }
+      provider = LocalAIProvider(
+        activeModel: activeLocal,
+        engine: ref.read(localInferenceEngineProvider),
       );
+      model = activeLocal?.name ?? 'local-gguf-default';
+      params = GenerationParams(temperature: 0.7, maxTokens: 512);
     } else if (state.demoMode) {
       provider = const MockProvider();
       model = 'mock-v1';

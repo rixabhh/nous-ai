@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/02-hardware-inference`
 Base: `main` at `e72faed`
 Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.3 — Bounded GGUF header inspection
+Subphase: 2.4 — Local inference safety boundary
 Previous phase merge: `e72faed`
 
 ## Completed through this subphase
@@ -213,6 +213,24 @@ Previous phase merge: `e72faed`
   GPU layers, matching the current runtime and the PRD's Vulkan-safe baseline.
 - Replaced raw import/download/load exceptions with short recovery guidance
   suitable for nontechnical users.
+- Added a pluggable local-inference engine boundary so chat and model management
+  share one validated native runtime instead of loading files through separate
+  paths.
+- Added a fail-closed load plan for the supported GGUF architectures,
+  `Q4_0`/`Q4_K_M`/`Q8_0` quantizations, known prompt families, measured CPU
+  performance cores, context limits, current memory pressure, and thermal state.
+- Kept FunctionGemma blocked rather than applying a generic Gemma template; its
+  developer-role and tool-call contract must be implemented and tested before it
+  can become runtime-ready.
+- Re-evaluates the fully downloaded local GGUF instead of trusting remote header
+  metadata, applies download storage headroom only while storage is needed, and
+  prevents concurrent or automatic native loads from bypassing the store policy.
+- Made local model switching single-resident and fail-closed: stale native model
+  identity is cleared before initialization, failed loads clear false residency,
+  and each successful switch marks every other model unloaded.
+- Bounded local replies to 512 output tokens inside the native runtime's 2,048
+  token context ceiling and replaced raw native generation exceptions with a
+  plain-language recovery path.
 
 ## Checks
 
@@ -378,6 +396,14 @@ Previous phase merge: `e72faed`
   FunctionGemma; those values now replace the prior generic estimate.
 - The exact Phase 2.3 debug APK built at 215,688,154 bytes with SHA-256
   `7B78F152F86A5D0161A6A48BA6C0F95FDEA0CE90A3039A4565106A69D88413EE`.
+- Phase 2.4 Flutter analysis reports no issues and all 85 tests pass. New tests
+  cover supported and blocked runtime plans, conservative core selection,
+  temporary thermal rejection, local-file storage semantics, and prevention of
+  provider-side load bypasses.
+- The exact Phase 2.4 debug APK built at 215,688,154 bytes with SHA-256
+  `C35B7F35C7A807968B4AAA5A9B2D582AE2544E87385A4F24B772D96EDD3FE64C`;
+  `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
+  compile API 37.
 
 ## Current limitations and risks
 
@@ -403,6 +429,13 @@ Previous phase merge: `e72faed`
   persistence and deep links are not migrated.
 - `llama_flutter_android` still applies legacy Kotlin Gradle configuration and
   must be reassessed in Phase 2 before future Flutter enforcement changes.
+- The pinned `llama_flutter_android` 0.2.6 build compiles with `GGML_VULKAN=OFF`
+  and exposes no KV-cache-type parameter through its Dart load API. Nous therefore
+  remains CPU-only with the conservative F16 KV fit calculation; an opt-in Vulkan
+  smoke test and Q8/Q4 KV selection cannot be shipped truthfully on this runtime.
+- FunctionGemma remains intentionally undiscoverable and unload-before-actuate
+  remains a fit-policy decision until the Phase 3 actuation path exists to consume
+  it; neither behavior is simulated in the interface.
 - The OpenMP repair currently targets the plugin's only supported native ABI,
   ARM64. The release still needs low-memory, thermal, long-generation, and
   background-interruption acceptance on representative devices.
@@ -417,12 +450,11 @@ Previous phase merge: `e72faed`
 - ADB still exposed no device during Subphase 2.1, so the native profiler is
   compile-verified and contract-tested but its exact Galaxy Tab snapshot has
   not yet been calibrated against `dumpsys` and `/proc` evidence.
-- ADB still lists no device after the Subphase 2.3 build, so validated import,
+- ADB still lists no device after the Subphase 2.4 build, so validated import,
   download, and pre-load recovery must be exercised on the Galaxy Tab when its
   USB debugging connection becomes visible again.
 
 ## Next action
 
-Complete Subphase 2.4 by enforcing the local inference safety boundary:
-supported architectures/templates, fit checks before download and load,
-CPU-safe defaults, and explicit unload-before-actuate behavior.
+Complete Subphase 2.5 by normalizing provider configuration: priority,
+capabilities, context limits, secure key references, and safe test requests.

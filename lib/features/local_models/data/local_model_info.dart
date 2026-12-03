@@ -12,6 +12,8 @@ class LocalModelInfo {
     required this.quantization,
     this.downloadUrl,
     this.description,
+    this.architecture,
+    this.promptFormat,
     this.isLoadedInRam = false,
     this.ramUsageMb = 0,
     this.contextSize = 2048,
@@ -34,6 +36,8 @@ class LocalModelInfo {
   final String quantization;
   final String? downloadUrl;
   final String? description;
+  final String? architecture;
+  final String? promptFormat;
   final bool isLoadedInRam;
   final double ramUsageMb;
   final int contextSize;
@@ -99,6 +103,8 @@ class LocalModelInfo {
     String? quantization,
     String? downloadUrl,
     String? description,
+    String? architecture,
+    String? promptFormat,
     bool? isLoadedInRam,
     double? ramUsageMb,
     int? contextSize,
@@ -120,6 +126,8 @@ class LocalModelInfo {
     quantization: quantization ?? this.quantization,
     downloadUrl: downloadUrl ?? this.downloadUrl,
     description: description ?? this.description,
+    architecture: architecture ?? this.architecture,
+    promptFormat: promptFormat ?? this.promptFormat,
     isLoadedInRam: isLoadedInRam ?? this.isLoadedInRam,
     ramUsageMb: ramUsageMb ?? this.ramUsageMb,
     contextSize: contextSize ?? this.contextSize,
@@ -143,6 +151,8 @@ class LocalModelInfo {
     'quantization': quantization,
     'downloadUrl': downloadUrl,
     'description': description,
+    'architecture': architecture,
+    'promptFormat': promptFormat,
     'isLoadedInRam': isLoadedInRam,
     'ramUsageMb': ramUsageMb,
     'contextSize': contextSize,
@@ -166,6 +176,8 @@ class LocalModelInfo {
     quantization: json['quantization'] as String? ?? 'Q4_K_M',
     downloadUrl: json['downloadUrl'] as String?,
     description: json['description'] as String?,
+    architecture: json['architecture'] as String?,
+    promptFormat: json['promptFormat'] as String?,
     isLoadedInRam: json['isLoadedInRam'] as bool? ?? false,
     ramUsageMb: (json['ramUsageMb'] as num?)?.toDouble() ?? 0.0,
     contextSize: json['contextSize'] as int? ?? 2048,

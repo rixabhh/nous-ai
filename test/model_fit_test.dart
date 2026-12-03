@@ -51,6 +51,17 @@ void main() {
       expect(result.issues, contains(ModelFitIssue.insufficientStorage));
     });
 
+    test('can skip download headroom for a file already on device', () {
+      final result = policy.evaluate(
+        _artifact(fileSizeBytes: 600),
+        _hardware(availableStorageBytes: 0),
+        enforceStorageHeadroom: false,
+      );
+
+      expect(result.tier, ModelFitTier.optimal);
+      expect(result.issues, isNot(contains(ModelFitIssue.insufficientStorage)));
+    });
+
     test('rejects non-arm64 devices and unavailable runtimes', () {
       final result = policy.evaluate(
         _artifact(fileSizeBytes: 100, runtimeReady: false),
