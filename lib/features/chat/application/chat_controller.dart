@@ -3,32 +3,30 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/theme_controller.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
-import 'package:pocketstrike/core/models/chat_models.dart';
-import 'package:pocketstrike/features/agent/data/agent_engine.dart';
-import 'package:pocketstrike/features/agent/data/hermes_memory_store.dart';
-import 'package:pocketstrike/features/agent/domain/agent_event.dart';
-import 'package:pocketstrike/features/agent/domain/agent_tool.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_engine.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_info.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_store.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
-import 'package:pocketstrike/features/providers/data/mock_provider.dart';
-import 'package:pocketstrike/features/providers/domain/ai_provider.dart';
-import 'package:pocketstrike/features/providers/domain/provider_types.dart';
-import 'package:pocketstrike/shared/widgets/confirm_action_sheet.dart';
+import 'package:nous/core/db/app_database.dart';
+import 'package:nous/core/models/chat_models.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/agent/data/agent_engine.dart';
+import 'package:nous/features/agent/data/markdown_memory_store.dart';
+import 'package:nous/features/agent/domain/agent_event.dart';
+import 'package:nous/features/agent/domain/agent_tool.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
+import 'package:nous/features/local_models/data/local_model_engine.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/data/local_model_store.dart';
+import 'package:nous/features/providers/application/providers_controller.dart';
+import 'package:nous/features/providers/data/mock_provider.dart';
+import 'package:nous/features/providers/domain/ai_provider.dart';
+import 'package:nous/features/providers/domain/provider_types.dart';
+import 'package:nous/shared/widgets/confirm_action_sheet.dart';
 import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();
 
 enum ChatMode { chat, agent, local }
 
-typedef ConfirmHandler = Future<ConfirmResult> Function(
-  AgentTool tool,
-  ToolCallInfo call,
-);
+typedef ConfirmHandler =
+    Future<ConfirmResult> Function(AgentTool tool, ToolCallInfo call);
 
 class ChatState {
   const ChatState({
@@ -132,8 +130,6 @@ class ChatController extends StateNotifier<ChatState> {
   ConfirmHandler? confirmHandler;
 
   CancelToken? _cancelToken;
-  final Set<String> _sessionApprovedTools = {};
-
   void toggleAgentMode(bool enabled) {
     state = state.copyWith(agentMode: enabled, localMode: false);
   }
@@ -164,15 +160,20 @@ class ChatController extends StateNotifier<ChatState> {
   Future<void> sendMessage({
     required String text,
     List<AttachmentMeta> attachments = const [],
+    bool Function()? isRequestActive,
   }) async {
+    bool isActive() => isRequestActive?.call() ?? true;
+
     final trimmed = text.trim();
     if (trimmed.isEmpty && attachments.isEmpty) return;
     if (state.isGenerating) return;
+    if (!isActive()) return;
 
     // 1. Ensure active conversation exists.
     final conversationId = await ref
         .read(conversationActionsProvider)
         .ensureActiveConversation();
+    if (!isActive()) return;
 
     // 2. Resolve AI provider & model.
     AIProvider provider;
@@ -180,9 +181,10 @@ class ChatController extends StateNotifier<ChatState> {
     GenerationParams params;
 
     final lowerTrimmed = trimmed.toLowerCase();
-    final isSlashImageCommand = lowerTrimmed.startsWith('/image') ||
-        lowerTrimmed.startsWith('/img');
-    final isNaturalImageCommand = lowerTrimmed.startsWith('generate image') ||
+    final isSlashImageCommand =
+        lowerTrimmed.startsWith('/image') || lowerTrimmed.startsWith('/img');
+    final isNaturalImageCommand =
+        lowerTrimmed.startsWith('generate image') ||
         lowerTrimmed.startsWith('generate an image') ||
         lowerTrimmed.startsWith('create image') ||
         lowerTrimmed.startsWith('create an image') ||
@@ -211,15 +213,18 @@ class ChatController extends StateNotifier<ChatState> {
       params = const GenerationParams();
     } else {
       final activeConfig = await ref.read(activeProviderConfigProvider.future);
+      if (!isActive()) return;
       if (activeConfig == null) {
         state = state.copyWith(
-          error: 'No active AI provider configured. Add one in Settings or switch to Local mode.',
+          error:
+              'No active AI provider configured. Add one in Settings or switch to Local mode.',
         );
         return;
       }
       final resolved = await ref
           .read(providerResolverProvider)
           .resolve(configId: activeConfig.id);
+      if (!isActive()) return;
       if (resolved == null) {
         state = state.copyWith(error: 'Failed to initialize AI provider.');
         return;
@@ -232,9 +237,11 @@ class ChatController extends StateNotifier<ChatState> {
       params = await ref
           .read(providerResolverProvider)
           .paramsFor(provider.configId);
+      if (!isActive()) return;
     }
 
     // 3. Persist the user message.
+    if (!isActive()) return;
     final userMessage = ChatMessage(
       id: _uuid.v4(),
       role: MessageRole.user,
@@ -243,13 +250,19 @@ class ChatController extends StateNotifier<ChatState> {
       createdAt: DateTime.now(),
     );
     await _persistMessage(conversationId, userMessage);
+    if (!isActive()) return;
     await _maybeAutoTitle(conversationId, trimmed);
+    if (!isActive()) return;
 
     // 4. Build provider history (system prompt from persona + prior msgs).
     final history = await _buildHistory(conversationId, params);
+    if (!isActive()) return;
 
     final localStore = ref.read(localModelStoreProvider);
-    final isImageRequest = (state.localMode && localStore.activeModel?.type == LocalModelType.imageModel) || isExplicitImage;
+    final isImageRequest =
+        (state.localMode &&
+            localStore.activeModel?.type == LocalModelType.imageModel) ||
+        isExplicitImage;
 
     state = state.copyWith(
       isGenerating: true,
@@ -344,10 +357,10 @@ class ChatController extends StateNotifier<ChatState> {
   /// Edits a past user message and re-runs from that point.
   Future<void> editAndResend(Message message, String newText) async {
     if (state.isGenerating) return;
-    await ref.read(appDatabaseProvider).messagesDao.deleteFrom(
-          message.conversationId,
-          message.createdAt,
-        );
+    await ref
+        .read(appDatabaseProvider)
+        .messagesDao
+        .deleteFrom(message.conversationId, message.createdAt);
     await sendMessage(text: newText);
   }
 
@@ -369,12 +382,14 @@ class ChatController extends StateNotifier<ChatState> {
     var tokenCount = 0;
     double? lastTps;
 
-    await for (final event in provider.streamMessage(ChatRequest(
-      messages: history,
-      model: model,
-      params: params,
-      cancelToken: _cancelToken,
-    ))) {
+    await for (final event in provider.streamMessage(
+      ChatRequest(
+        messages: history,
+        model: model,
+        params: params,
+        cancelToken: _cancelToken,
+      ),
+    )) {
       switch (event) {
         case TextDeltaEvent(:final text):
           buffer.write(text);
@@ -439,8 +454,8 @@ class ChatController extends StateNotifier<ChatState> {
           createdAt: DateTime.now(),
         ),
         promptTokens: usageInfo?.promptTokens,
-        completionTokens: usageInfo?.completionTokens ??
-            (tokenCount > 0 ? tokenCount : null),
+        completionTokens:
+            usageInfo?.completionTokens ?? (tokenCount > 0 ? tokenCount : null),
       );
     }
   }
@@ -460,7 +475,10 @@ class ChatController extends StateNotifier<ChatState> {
     final forceConfirm = await _forcedMcpConfirmations(conversationId);
 
     final runId = _uuid.v4();
-    await ref.read(appDatabaseProvider).agentRunsDao.upsert(
+    await ref
+        .read(appDatabaseProvider)
+        .agentRunsDao
+        .upsert(
           AgentRunsCompanion.insert(
             id: runId,
             conversationId: conversationId,
@@ -485,17 +503,12 @@ class ChatController extends StateNotifier<ChatState> {
       params: params,
       tools: tools,
       policy: _policy,
-      sessionApproved: _sessionApprovedTools,
       forceConfirm: forceConfirm,
       cancelToken: _cancelToken,
       requestConfirmation: (tool, call) async {
         final handler = confirmHandler;
         if (handler == null) return ConfirmResult.deny;
-        final result = await handler(tool, call);
-        if (result == ConfirmResult.allowAlways) {
-          _sessionApprovedTools.add(tool.name);
-        }
-        return result;
+        return handler(tool, call);
       },
     )) {
       switch (event) {
@@ -516,25 +529,33 @@ class ChatController extends StateNotifier<ChatState> {
           );
           break;
         case AgentToolCallStartedEvent(:final call):
-          steps.add(AgentStep(
-            type: 'toolCall',
-            timestamp: DateTime.now(),
-            toolName: call.name,
-            argumentsJson: call.argumentsJson,
-          ));
+          steps.add(
+            AgentStep(
+              type: 'toolCall',
+              timestamp: DateTime.now(),
+              toolName: call.name,
+              argumentsJson: call.argumentsJson,
+            ),
+          );
           state = state.copyWith(
             steps: List.unmodifiable(steps),
             status: 'Running ${call.name}…',
           );
           break;
-        case AgentToolCallCompletedEvent(:final call, :final result, :final isError):
-          steps.add(AgentStep(
-            type: 'observation',
-            timestamp: DateTime.now(),
-            toolName: call.name,
-            result: result,
-            isError: isError,
-          ));
+        case AgentToolCallCompletedEvent(
+          :final call,
+          :final result,
+          :final isError,
+        ):
+          steps.add(
+            AgentStep(
+              type: 'observation',
+              timestamp: DateTime.now(),
+              toolName: call.name,
+              result: result,
+              isError: isError,
+            ),
+          );
           state = state.copyWith(
             steps: List.unmodifiable(steps),
             status: 'Reasoning…',
@@ -552,11 +573,13 @@ class ChatController extends StateNotifier<ChatState> {
           );
           break;
         case AgentToolCallDeniedEvent(:final call):
-          steps.add(AgentStep(
-            type: 'denied',
-            timestamp: DateTime.now(),
-            toolName: call.name,
-          ));
+          steps.add(
+            AgentStep(
+              type: 'denied',
+              timestamp: DateTime.now(),
+              toolName: call.name,
+            ),
+          );
           state = state.copyWith(
             steps: List.unmodifiable(steps),
             status: 'Denied ${call.name}',
@@ -587,10 +610,10 @@ class ChatController extends StateNotifier<ChatState> {
     String contentToPersist = finalText.isNotEmpty
         ? finalText
         : (finalAssistant != null && finalAssistant.content.trim().isNotEmpty
-            ? finalAssistant.content.trim()
-            : (steps.isNotEmpty
-                ? '✅ Finished executing ${steps.where((s) => s.type == 'observation').length} actions.'
-                : 'Task completed.'));
+              ? finalAssistant.content.trim()
+              : (steps.isNotEmpty
+                    ? '✅ Finished executing ${steps.where((s) => s.type == 'observation').length} actions.'
+                    : 'Task completed.'));
 
     // If the agent generated images, format cleanly with a single verified image card and heading
     final imageGenSteps = steps
@@ -600,9 +623,11 @@ class ChatController extends StateNotifier<ChatState> {
     if (imageGenSteps.isNotEmpty) {
       final verifiedImageTags = <String>[];
       for (final step in imageGenSteps) {
-        if (step.result != null && step.result!.contains('![Generated Image](')) {
-          final matches = RegExp(r'!\[Generated Image\]\([^)]+\)')
-              .allMatches(step.result!);
+        if (step.result != null &&
+            step.result!.contains('![Generated Image](')) {
+          final matches = RegExp(
+            r'!\[Generated Image\]\([^)]+\)',
+          ).allMatches(step.result!);
           for (final m in matches) {
             final tag = m.group(0);
             if (tag != null && !verifiedImageTags.contains(tag)) {
@@ -627,7 +652,8 @@ class ChatController extends StateNotifier<ChatState> {
           .trim();
 
       final textLower = cleaned.toLowerCase();
-      final isGeneric = cleaned.isEmpty ||
+      final isGeneric =
+          cleaned.isEmpty ||
           textLower.startsWith('i have generated') ||
           textLower.startsWith('i\'ve generated') ||
           textLower.startsWith('here is the image') ||
@@ -639,7 +665,8 @@ class ChatController extends StateNotifier<ChatState> {
           textLower.startsWith('✅ finished executing');
 
       if (isGeneric && verifiedImageTags.isNotEmpty) {
-        contentToPersist = 'Here is your image:\n\n${verifiedImageTags.join('\n\n')}';
+        contentToPersist =
+            'Here is your image:\n\n${verifiedImageTags.join('\n\n')}';
       } else if (verifiedImageTags.isNotEmpty) {
         contentToPersist = '$cleaned\n\n${verifiedImageTags.join('\n\n')}';
       }
@@ -691,7 +718,10 @@ class ChatController extends StateNotifier<ChatState> {
     );
 
     state = state.copyWith(steps: List.unmodifiable(steps));
-    await ref.read(appDatabaseProvider).agentRunsDao.updateRun(
+    await ref
+        .read(appDatabaseProvider)
+        .agentRunsDao
+        .updateRun(
           runId,
           runStatus,
           jsonEncode(steps.map((s) => s.toJson()).toList()),
@@ -706,17 +736,17 @@ class ChatController extends StateNotifier<ChatState> {
     return ref.read(providerResolverProvider).availableTools(conversationId);
   }
 
-  Future<Set<String>> _forcedMcpConfirmations(
-      String conversationId) async {
+  Future<Set<String>> _forcedMcpConfirmations(String conversationId) async {
     return ref
         .read(providerResolverProvider)
         .forcedMcpConfirmations(conversationId);
   }
 
   ConfirmationPolicy get _policy {
-    return ref.read(themeModeProvider).isDark
-        ? ConfirmationPolicy.destructiveOnly
-        : ConfirmationPolicy.autonomous;
+    final stored = ref
+        .read(sharedPreferencesProvider)
+        .getString('confirm_policy');
+    return ConfirmationPolicyX.fromId(stored);
   }
 
   Future<List<ChatMessage>> _buildHistory(
@@ -749,7 +779,9 @@ class ChatController extends StateNotifier<ChatState> {
       }
       return ChatMessage(
         id: m.id,
-        role: MessageRole.values.where((r) => r.name == m.role).firstOrNull ?? MessageRole.user,
+        role:
+            MessageRole.values.where((r) => r.name == m.role).firstOrNull ??
+            MessageRole.user,
         content: m.content,
         toolCallId: m.toolCallId,
         toolName: m.toolName,
@@ -770,12 +802,15 @@ class ChatController extends StateNotifier<ChatState> {
     }
 
     if (!state.localMode) {
-      final hermesContext = ref.read(hermesMemoryProvider.notifier).buildHermesSystemPrompt();
+      final memoryContext = ref
+          .read(markdownMemoryProvider.notifier)
+          .buildMemorySystemPrompt();
       systemPrompt = systemPrompt.isEmpty
-          ? hermesContext
-          : '$systemPrompt\n\n$hermesContext';
+          ? memoryContext
+          : '$systemPrompt\n\n$memoryContext';
     } else if (systemPrompt.isEmpty) {
-      systemPrompt = 'You are PocketStrike AI, a helpful, intelligent, and concise assistant.';
+      systemPrompt =
+          'You are Nous AI, a helpful, intelligent, and concise assistant.';
     }
 
     if (state.agentMode) {
@@ -815,7 +850,10 @@ class ChatController extends StateNotifier<ChatState> {
       callsJson = jsonEncode(msg.toolCalls.map((c) => c.toJson()).toList());
     }
 
-    await ref.read(appDatabaseProvider).messagesDao.insertMessage(
+    await ref
+        .read(appDatabaseProvider)
+        .messagesDao
+        .insertMessage(
           MessagesCompanion.insert(
             id: msg.id,
             conversationId: conversationId,
@@ -839,14 +877,13 @@ class ChatController extends StateNotifier<ChatState> {
         .getById(conversationId);
     if (conv != null && (conv.title == 'New chat' || conv.title.isEmpty)) {
       final title = text.length > 30 ? '${text.substring(0, 30)}…' : text;
-      await ref
-          .read(conversationActionsProvider)
-          .rename(conversationId, title);
+      await ref.read(conversationActionsProvider).rename(conversationId, title);
     }
   }
 }
 
-final chatControllerProvider =
-    StateNotifierProvider<ChatController, ChatState>((ref) {
-  return ChatController(ref);
-});
+final chatControllerProvider = StateNotifierProvider<ChatController, ChatState>(
+  (ref) {
+    return ChatController(ref);
+  },
+);

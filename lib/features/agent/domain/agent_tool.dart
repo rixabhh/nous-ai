@@ -19,29 +19,23 @@ enum ConfirmationPolicy {
 
   /// Confirm only `external` and `destructive` tools (default).
   destructiveOnly,
-
-  /// Never confirm (power users).
-  autonomous,
 }
 
 extension ConfirmationPolicyX on ConfirmationPolicy {
   String get id => switch (this) {
-        ConfirmationPolicy.alwaysAsk => 'alwaysAsk',
-        ConfirmationPolicy.destructiveOnly => 'destructiveOnly',
-        ConfirmationPolicy.autonomous => 'autonomous',
-      };
+    ConfirmationPolicy.alwaysAsk => 'alwaysAsk',
+    ConfirmationPolicy.destructiveOnly => 'destructiveOnly',
+  };
 
   String get label => switch (this) {
-        ConfirmationPolicy.alwaysAsk => 'Always ask',
-        ConfirmationPolicy.destructiveOnly => 'Ask for risky actions only',
-        ConfirmationPolicy.autonomous => 'Autonomous (no confirmations)',
-      };
+    ConfirmationPolicy.alwaysAsk => 'Always ask',
+    ConfirmationPolicy.destructiveOnly => 'Ask for risky actions only',
+  };
 
   static ConfirmationPolicy fromId(String? id) => switch (id) {
-        'alwaysAsk' => ConfirmationPolicy.alwaysAsk,
-        'autonomous' => ConfirmationPolicy.autonomous,
-        _ => ConfirmationPolicy.destructiveOnly,
-      };
+    'alwaysAsk' => ConfirmationPolicy.alwaysAsk,
+    _ => ConfirmationPolicy.destructiveOnly,
+  };
 }
 
 /// Normalized tool used by the agent engine.
@@ -73,8 +67,8 @@ class AgentTool {
   final String? mcpServerId;
 
   ProviderToolSpec toSpec() => ProviderToolSpec(
-        name: name,
-        description: description,
-        parameters: inputSchema,
-      );
+    name: name,
+    description: description,
+    parameters: inputSchema,
+  );
 }

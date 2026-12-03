@@ -1,25 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/features/agent/ui/agent_run_screen.dart';
-import 'package:pocketstrike/features/chat/ui/home_shell.dart';
-import 'package:pocketstrike/features/onboarding/onboarding_screen.dart';
-import 'package:pocketstrike/features/onboarding/splash_screen.dart';
-import 'package:pocketstrike/features/settings/ui/about_export_screen.dart';
-import 'package:pocketstrike/features/settings/ui/agent_tools_screen.dart';
-import 'package:pocketstrike/features/settings/ui/appearance_settings_screen.dart';
-import 'package:pocketstrike/features/settings/ui/cron_tasks_screen.dart';
-import 'package:pocketstrike/features/settings/ui/hermes_evolution_screen.dart';
-import 'package:pocketstrike/features/settings/ui/local_models_screen.dart';
-import 'package:pocketstrike/features/settings/ui/mcp_settings_screen.dart';
-import 'package:pocketstrike/features/settings/ui/memory_settings_screen.dart';
-import 'package:pocketstrike/features/settings/ui/model_params_screen.dart';
-import 'package:pocketstrike/features/settings/ui/provider_edit_screen.dart';
-import 'package:pocketstrike/features/settings/ui/providers_settings_screen.dart';
-import 'package:pocketstrike/features/settings/ui/settings_screen.dart';
-import 'package:pocketstrike/features/gallery/ui/gallery_screen.dart';
-import 'package:pocketstrike/features/settings/ui/storage_settings_screen.dart';
-import 'package:pocketstrike/features/settings/ui/telegram_settings_screen.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/agent/ui/agent_run_screen.dart';
+import 'package:nous/features/chat/ui/home_shell.dart';
+import 'package:nous/features/onboarding/onboarding_screen.dart';
+import 'package:nous/features/onboarding/splash_screen.dart';
+import 'package:nous/features/settings/ui/about_export_screen.dart';
+import 'package:nous/features/settings/ui/agent_tools_screen.dart';
+import 'package:nous/features/settings/ui/appearance_settings_screen.dart';
+import 'package:nous/features/settings/ui/cron_tasks_screen.dart';
+import 'package:nous/features/settings/ui/memory_evolution_screen.dart';
+import 'package:nous/features/settings/ui/local_models_screen.dart';
+import 'package:nous/features/settings/ui/mcp_settings_screen.dart';
+import 'package:nous/features/settings/ui/memory_settings_screen.dart';
+import 'package:nous/features/settings/ui/model_params_screen.dart';
+import 'package:nous/features/settings/ui/provider_edit_screen.dart';
+import 'package:nous/features/settings/ui/providers_settings_screen.dart';
+import 'package:nous/features/settings/ui/settings_screen.dart';
+import 'package:nous/features/gallery/ui/gallery_screen.dart';
+import 'package:nous/features/settings/ui/storage_settings_screen.dart';
+import 'package:nous/features/settings/ui/telegram_settings_screen.dart';
 
 /// App routes.
 abstract class AppRoutes {
@@ -38,7 +38,7 @@ abstract class AppRoutes {
   static const settingsStorage = '/settings/storage';
   static const settingsTools = '/settings/tools';
   static const settingsMemory = '/settings/memory';
-  static const settingsHermes = '/settings/hermes';
+  static const settingsMemoryEvolution = '/settings/memory-evolution';
   static const settingsTasks = '/settings/tasks';
   static const settingsAbout = '/settings/about';
   static const agentRun = '/agent-run';
@@ -126,8 +126,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MemorySettingsScreen(),
       ),
       GoRoute(
-        path: AppRoutes.settingsHermes,
-        builder: (context, state) => const HermesEvolutionScreen(),
+        path: AppRoutes.settingsMemoryEvolution,
+        builder: (context, state) => const MemoryEvolutionScreen(),
       ),
       GoRoute(
         path: AppRoutes.settingsTasks,

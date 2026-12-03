@@ -1,57 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
 
-/// AppBar icon menu allowing the user to toggle which connected MCP
-/// servers supply tools to the current conversation.
+import '../../conversations/application/conversations_controller.dart';
+import '../application/mcp_controller.dart';
+
 class McpToggleMenu extends ConsumerWidget {
   const McpToggleMenu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
     final servers = ref.watch(mcpServersProvider).valueOrNull ?? const [];
-    final activeId = ref.watch(currentConversationIdProvider);
+    final conversationId = ref.watch(currentConversationIdProvider);
     final conversation = ref.watch(currentConversationProvider).valueOrNull;
-
-    if (servers.isEmpty || activeId == null) {
+    if (servers.isEmpty || conversationId == null) {
       return const SizedBox.shrink();
     }
 
-    final enabledSet = conversation?.enabledMcpServerIds ?? const <String>{};
-
+    final enabled = conversation?.enabledMcpServerIds ?? const <String>{};
     return PopupMenuButton<String>(
-      tooltip: 'Toggle MCP servers',
-      icon: Icon(AppIcons.plug, color: tokens.accent),
+      tooltip: 'External connections for this conversation',
+      icon: const Icon(Icons.hub_outlined),
       onSelected: (serverId) async {
-        final next = Set<String>.from(enabledSet);
-        if (next.contains(serverId)) {
-          next.remove(serverId);
-        } else {
-          next.add(serverId);
-        }
+        final next = Set<String>.from(enabled);
+        next.contains(serverId) ? next.remove(serverId) : next.add(serverId);
         await ref
             .read(conversationActionsProvider)
-            .updateEnabledMcpServers(activeId, next);
+            .updateEnabledMcpServers(conversationId, next);
       },
       itemBuilder: (context) => [
-        PopupMenuItem<String>(
+        const PopupMenuItem<String>(
           enabled: false,
-          child: Text(
-            'ACTIVE MCP SERVERS',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.8,
-                ),
-          ),
+          child: Text('Connections for this conversation'),
         ),
         for (final server in servers)
           CheckedPopupMenuItem<String>(
             value: server.id,
-            checked: enabledSet.contains(server.id),
+            checked: enabled.contains(server.id),
             child: Text(server.name),
           ),
       ],

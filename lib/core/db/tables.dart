@@ -16,8 +16,7 @@ class Conversations extends Table {
   TextColumn get source => text().withDefault(const Constant('app'))();
 
   /// JSON array of MCP server ids enabled for this conversation.
-  TextColumn get mcpServerIds =>
-      text().withDefault(const Constant('[]'))();
+  TextColumn get mcpServerIds => text().withDefault(const Constant('[]'))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -28,8 +27,8 @@ class Conversations extends Table {
 /// Individual chat messages.
 class Messages extends Table {
   TextColumn get id => text()();
-  TextColumn get conversationId => text().references(Conversations, #id,
-      onDelete: KeyAction.cascade)();
+  TextColumn get conversationId =>
+      text().references(Conversations, #id, onDelete: KeyAction.cascade)();
   TextColumn get role => text()(); // system|user|assistant|tool
   TextColumn get content => text().withDefault(const Constant(''))();
   TextColumn get toolCallsJson => text().nullable()();
@@ -89,10 +88,85 @@ class ProviderConfigs extends Table {
   TextColumn get paramsJson => text().withDefault(const Constant('{}'))();
   BoolColumn get isDefault => boolean().withDefault(const Constant(false))();
   BoolColumn get hasKey => boolean().withDefault(const Constant(false))();
+  IntColumn get priorityOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get supportsVision =>
+      boolean().withDefault(const Constant(false))();
+  BoolColumn get supportsJsonSchema =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get maxContextTokens =>
+      integer().withDefault(const Constant(32768))();
+  IntColumn get cooldownUntilEpoch =>
+      integer().withDefault(const Constant(0))();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// User-approved deterministic workflows compiled from successful runs.
+class CompiledSkills extends Table {
+  TextColumn get skillId => text()();
+  TextColumn get name => text()();
+  TextColumn get description => text()();
+  TextColumn get source => text().withDefault(const Constant('LOCAL'))();
+  TextColumn get targetPackage => text()();
+  IntColumn get targetVersionCode => integer().nullable()();
+  TextColumn get triggerExamplesJson => text()();
+  TextColumn get parametersSchemaJson => text()();
+  TextColumn get actionGraphJson => text()();
+  TextColumn get webhookConfigJson => text().nullable()();
+  RealColumn get avgLlmCalls => real().withDefault(const Constant(1.0))();
+  IntColumn get executionCount => integer().withDefault(const Constant(0))();
+  IntColumn get consecutiveFailures =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get lastExecutedAt => integer().nullable()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {skillId};
+}
+
+/// Pruned exploratory trajectories used to detect repeatable workflows.
+class ExecutionTraces extends Table {
+  TextColumn get traceId => text()();
+  TextColumn get normalizedIntent => text()();
+  TextColumn get intentFingerprint => text()();
+  TextColumn get primaryPackage => text()();
+  IntColumn get appVersionCode => integer().nullable()();
+  TextColumn get stepsJson => text()();
+  IntColumn get llmCallsUsed => integer()();
+  TextColumn get status => text()();
+  TextColumn get compiledSkillId => text().nullable()();
+  BoolColumn get uploadedAnonymously =>
+      boolean().withDefault(const Constant(false))();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {traceId};
+}
+
+/// Per-skill keys already handled by deterministic workflows.
+class SkillDedupCache extends Table {
+  TextColumn get skillId => text()();
+  TextColumn get itemKey => text()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {skillId, itemKey};
+}
+
+/// Verified local manifest state for community workflow packages.
+class CommunityPackSync extends Table {
+  TextColumn get packageName => text()();
+  IntColumn get appVersionCode => integer()();
+  TextColumn get etag => text()();
+  BoolColumn get signatureVerified =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get syncedAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {packageName};
 }
 
 /// Persisted agent runs (tool-call timelines) for the Run Viewer.
@@ -100,8 +174,9 @@ class AgentRuns extends Table {
   TextColumn get id => text()();
   TextColumn get conversationId => text()();
   TextColumn get triggerMessageId => text().nullable()();
-  TextColumn get status =>
-      text().withDefault(const Constant('running'))(); // running|done|error|cancelled
+  TextColumn get status => text().withDefault(
+    const Constant('running'),
+  )(); // running|done|error|cancelled
   TextColumn get stepsJson => text().withDefault(const Constant('[]'))();
   DateTimeColumn get createdAt => dateTime()();
 

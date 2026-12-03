@@ -14,11 +14,14 @@ class AnthropicProvider implements AIProvider {
     required this.baseUrl,
     this.apiKey,
     Dio? dio,
-  }) : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 20),
-              receiveTimeout: const Duration(minutes: 5),
-            ));
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               connectTimeout: const Duration(seconds: 20),
+               receiveTimeout: const Duration(minutes: 5),
+             ),
+           );
 
   static const _apiVersion = '2023-06-01';
 
@@ -49,8 +52,10 @@ class AnthropicProvider implements AIProvider {
 
   @override
   Stream<ChatStreamEvent> streamMessage(ChatRequest request) async* {
-    final (system, messages) =
-        convertMessages(request.messages, request.params.systemPrompt);
+    final (system, messages) = convertMessages(
+      request.messages,
+      request.params.systemPrompt,
+    );
     final body = <String, dynamic>{
       'model': request.model,
       'messages': messages,
@@ -67,10 +72,7 @@ class AnthropicProvider implements AIProvider {
       response = await _dio.post<ResponseBody>(
         '$baseUrl/v1/messages',
         data: jsonEncode(body),
-        options: Options(
-          headers: _headers,
-          responseType: ResponseType.stream,
-        ),
+        options: Options(headers: _headers, responseType: ResponseType.stream),
         cancelToken: request.cancelToken,
       );
     } on DioException catch (e) {
@@ -97,8 +99,7 @@ class AnthropicProvider implements AIProvider {
       final type = json['type'] as String?;
       switch (type) {
         case 'message_start':
-          final usage =
-              (json['message'] as Map<String, dynamic>?)?['usage'];
+          final usage = (json['message'] as Map<String, dynamic>?)?['usage'];
           if (usage is Map<String, dynamic>) {
             inputTokens = (usage['input_tokens'] as num?)?.toInt();
           }
@@ -137,22 +138,23 @@ class AnthropicProvider implements AIProvider {
     }
 
     if (inputTokens != null || outputTokens != null) {
-      yield UsageEvent(UsageInfo(
-        promptTokens: inputTokens,
-        completionTokens: outputTokens,
-      ));
+      yield UsageEvent(
+        UsageInfo(promptTokens: inputTokens, completionTokens: outputTokens),
+      );
     }
 
     if (toolBuilders.isNotEmpty) {
       final calls = toolBuilders.entries
           .where((e) => e.value.name.isNotEmpty)
-          .map((e) => ToolCallInfo(
-                id: e.value.id,
-                name: e.value.name,
-                argumentsJson: e.value.jsonInput.isEmpty
-                    ? '{}'
-                    : e.value.jsonInput.toString(),
-              ))
+          .map(
+            (e) => ToolCallInfo(
+              id: e.value.id,
+              name: e.value.name,
+              argumentsJson: e.value.jsonInput.isEmpty
+                  ? '{}'
+                  : e.value.jsonInput.toString(),
+            ),
+          )
           .toList();
       if (calls.isNotEmpty) yield ToolCallsEvent(calls);
     }
@@ -218,9 +220,7 @@ class AnthropicProvider implements AIProvider {
     }
   }
 
-  static List<Map<String, dynamic>> convertTools(
-    List<ProviderToolSpec> tools,
-  ) {
+  static List<Map<String, dynamic>> convertTools(List<ProviderToolSpec> tools) {
     return [
       for (final tool in tools)
         {
@@ -261,4 +261,3 @@ class _AnthropicToolBlock {
   final String name;
   final StringBuffer jsonInput = StringBuffer();
 }
-

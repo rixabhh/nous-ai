@@ -19,15 +19,16 @@ class LocalNotificationService {
     _isInitializing = true;
 
     try {
-      const androidSettings =
-          AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings = AndroidInitializationSettings('ic_notification');
       const initSettings = InitializationSettings(android: androidSettings);
 
       await _plugin.initialize(initSettings);
 
       // Request Android 13+ Notification permission safely
-      final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidImpl = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidImpl != null) {
         try {
           await androidImpl.requestNotificationsPermission();
@@ -51,8 +52,8 @@ class LocalNotificationService {
       await init();
 
       const androidDetails = AndroidNotificationDetails(
-        'pocketstrike_reminders_channel',
-        'PocketStrike Reminders & Tasks',
+        'nous_reminders_channel',
+        'Nous Reminders & Tasks',
         channelDescription:
             'Local OS notifications for scheduled agent reminders and cron tasks.',
         importance: Importance.max,
@@ -62,12 +63,7 @@ class LocalNotificationService {
 
       const details = NotificationDetails(android: androidDetails);
 
-      await _plugin.show(
-        id,
-        title,
-        body,
-        details,
-      );
+      await _plugin.show(id, title, body, details);
     } catch (_) {}
   }
 
@@ -83,7 +79,7 @@ class LocalNotificationService {
       await init();
 
       final androidDetails = AndroidNotificationDetails(
-        'pocketstrike_downloads_channel',
+        'nous_downloads_channel',
         'Model Downloads',
         channelDescription:
             'Download progress notifications for offline AI models.',
@@ -100,12 +96,7 @@ class LocalNotificationService {
 
       final details = NotificationDetails(android: androidDetails);
 
-      await _plugin.show(
-        id,
-        title,
-        body,
-        details,
-      );
+      await _plugin.show(id, title, body, details);
     } catch (_) {}
   }
 

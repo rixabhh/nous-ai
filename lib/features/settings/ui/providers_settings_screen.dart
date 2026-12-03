@@ -1,155 +1,179 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/shared/widgets/status_dot.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
+
+import '../../../app/router.dart';
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
+import '../../../shared/widgets/status_pill.dart';
+import '../../providers/application/providers_controller.dart';
 
 class ProvidersSettingsScreen extends ConsumerWidget {
   const ProvidersSettingsScreen({super.key});
 
+  Future<void> _delete(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String name,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove this service?'),
+        content: Text(
+          '$name will no longer be available to new requests. Your conversations will remain on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep service'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(providerActionsProvider).deleteProvider(id);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
     final configs = ref.watch(providerConfigsProvider).valueOrNull ?? const [];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'AI Providers',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-      ),
-      body: configs.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(AppIcons.key,
-                        size: 48, color: tokens.textSecondary),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No AI Providers Configured',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Add an OpenAI, Anthropic Claude, Gemini, Groq, OpenRouter, '
-                      'or Ollama provider key to start chatting.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: tokens.textSecondary),
-                    ),
-                    const SizedBox(height: 24),
-                    GlassButton(
-                      label: 'Add AI Provider',
-                      icon: AppIcons.plus,
-                      onPressed: () => context.push(AppRoutes.settingsProviderEdit),
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
+    return AppSettingsPage(
+      title: 'AI services',
+      description:
+          'Connect the service that powers requests. Nous stores service keys in secure device storage.',
+      children: [
+        if (configs.isEmpty)
+          AppSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final config in configs)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: tokens.glassColor,
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                      border: Border.all(
-                        color: config.isDefault
-                            ? tokens.accent
-                            : tokens.glassBorder,
-                      ),
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                      child: ListTile(
-                        leading: StatusDot(
-                          state: config.hasKey
-                              ? StatusDotState.connected
-                              : StatusDotState.idle,
-                        ),
-                        title: Row(
-                          children: [
-                            Text(config.name,
-                                style: Theme.of(context).textTheme.titleMedium),
-                            if (config.isDefault) ...[
-                              const SizedBox(width: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: tokens.accent.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  'DEFAULT',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: tokens.accent,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                        subtitle: Text(
-                          'Model: ${config.defaultModel.isEmpty ? "Provider default" : config.defaultModel}',
-                          style: TextStyle(color: tokens.textSecondary),
-                        ),
-                        trailing: PopupMenuButton<String>(
-                          onSelected: (val) async {
-                            if (val == 'edit') {
-                              context.push(AppRoutes.settingsProviderEdit,
-                                  extra: config.id);
-                            } else if (val == 'make_default') {
-                              await ref
-                                  .read(providerActionsProvider)
-                                  .setDefault(config.id);
-                            } else if (val == 'delete') {
-                              await ref
-                                  .read(providerActionsProvider)
-                                  .deleteProvider(config.id);
-                            }
-                          },
-                          itemBuilder: (context) => [
-                            const PopupMenuItem(
-                                value: 'edit', child: Text('Edit')),
-                            if (!config.isDefault)
-                              const PopupMenuItem(
-                                  value: 'make_default',
-                                  child: Text('Make Default')),
-                            const PopupMenuItem(
-                              value: 'delete',
-                              child: Text('Delete',
-                                  style: TextStyle(color: Colors.redAccent)),
-                            ),
-                          ],
-                        ),
-                        onTap: () => context.push(AppRoutes.settingsProviderEdit,
-                            extra: config.id),
-                      ),
-                    ),
+                Icon(
+                  Icons.cloud_off_outlined,
+                  size: 28,
+                  color: context.astryx.textSecondary,
+                ),
+                const SizedBox(height: AstryxTokens.space4),
+                Text(
+                  'Connect your first service',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AstryxTokens.space2),
+                Text(
+                  'You can use a hosted service for the easiest start or connect a compatible service you already run.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
                   ),
-                const SizedBox(height: 12),
-                GlassButton(
-                  label: 'Add Another Provider',
-                  icon: AppIcons.plus,
-                  expanded: true,
+                ),
+                const SizedBox(height: AstryxTokens.space6),
+                AppButton(
+                  label: 'Connect a service',
+                  icon: Icons.add_rounded,
                   onPressed: () => context.push(AppRoutes.settingsProviderEdit),
                 ),
               ],
             ),
+          )
+        else ...[
+          AppSurface(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var index = 0; index < configs.length; index++) ...[
+                  ListTile(
+                    minTileHeight: 76,
+                    contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    leading: Icon(
+                      Icons.cloud_done_outlined,
+                      color: configs[index].hasKey
+                          ? context.astryx.textSuccess
+                          : context.astryx.textSecondary,
+                    ),
+                    title: Wrap(
+                      spacing: AstryxTokens.space2,
+                      runSpacing: AstryxTokens.space1,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(configs[index].name),
+                        if (configs[index].isDefault)
+                          const StatusPill(
+                            label: 'Used by default',
+                            status: AppStatus.info,
+                          ),
+                      ],
+                    ),
+                    subtitle: Text(
+                      configs[index].defaultModel.isEmpty
+                          ? 'Service chooses the model'
+                          : configs[index].defaultModel,
+                    ),
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'More options for ${configs[index].name}',
+                      onSelected: (value) async {
+                        if (value == 'edit') {
+                          context.push(
+                            AppRoutes.settingsProviderEdit,
+                            extra: configs[index].id,
+                          );
+                        } else if (value == 'default') {
+                          await ref
+                              .read(providerActionsProvider)
+                              .setDefault(configs[index].id);
+                        } else if (value == 'delete') {
+                          await _delete(
+                            context,
+                            ref,
+                            configs[index].id,
+                            configs[index].name,
+                          );
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        const PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        if (!configs[index].isDefault)
+                          const PopupMenuItem(
+                            value: 'default',
+                            child: Text('Use by default'),
+                          ),
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Remove service'),
+                        ),
+                      ],
+                    ),
+                    onTap: () => context.push(
+                      AppRoutes.settingsProviderEdit,
+                      extra: configs[index].id,
+                    ),
+                  ),
+                  if (index != configs.length - 1)
+                    Divider(
+                      height: 1,
+                      indent: 56,
+                      color: context.astryx.border,
+                    ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: AstryxTokens.space6),
+          AppButton(
+            label: 'Connect another service',
+            icon: Icons.add_rounded,
+            expanded: true,
+            onPressed: () => context.push(AppRoutes.settingsProviderEdit),
+          ),
+        ],
+      ],
     );
   }
 }

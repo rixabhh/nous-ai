@@ -4,20 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pocketstrike/app/theme/app_theme.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
-import 'package:pocketstrike/features/chat/ui/chat_screen.dart';
-import 'package:pocketstrike/features/conversations/application/conversations_controller.dart';
-import 'package:pocketstrike/features/telegram/telegram_service.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
-import 'package:pocketstrike/features/mcp/data/mcp_connection_manager.dart';
-import 'package:pocketstrike/features/agent/data/cron_task_store.dart';
+import 'package:nous/app/theme/app_theme.dart';
+import 'package:nous/core/db/app_database.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
+import 'package:nous/features/chat/ui/chat_screen.dart';
+import 'package:nous/features/conversations/application/conversations_controller.dart';
+import 'package:nous/features/telegram/telegram_service.dart';
+import 'package:nous/features/mcp/application/mcp_controller.dart';
+import 'package:nous/features/mcp/data/mcp_connection_manager.dart';
+import 'package:nous/features/agent/data/cron_task_store.dart';
 
 class MockTelegramNotifier extends TelegramServiceNotifier {
   @override
-  TelegramServiceState build() => const TelegramServiceState(status: TelegramBridgeStatus.disabled);
+  TelegramServiceState build() =>
+      const TelegramServiceState(status: TelegramBridgeStatus.disabled);
   @override
   Future<void> startPolling() async {}
   @override
@@ -37,8 +38,13 @@ class MockCronTaskNotifier extends CronTaskNotifier {
 }
 
 void main() {
-  testWidgets('ChatScreen autoscrolls as streaming text updates', (tester) async {
-    SharedPreferences.setMockInitialValues({'onboarding_done': true, 'telegram_bridge_enabled': false});
+  testWidgets('ChatScreen autoscrolls as streaming text updates', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'onboarding_done': true,
+      'telegram_bridge_enabled': false,
+    });
     final prefs = await SharedPreferences.getInstance();
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
@@ -75,10 +81,7 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: MaterialApp(
-          theme: AppTheme.dark(),
-          home: const ChatScreen(),
-        ),
+        child: MaterialApp(theme: AppTheme.dark(), home: const ChatScreen()),
       ),
     );
 
@@ -86,17 +89,27 @@ void main() {
 
     // Verify ChatScreen renders
     expect(find.byType(ChatScreen), findsOneWidget);
+    expect(find.text('Start a new request'), findsOneWidget);
+    expect(find.byTooltip('Voice input'), findsNothing);
 
     // Simulate streaming text arrival
     container.read(chatControllerProvider.notifier).state = const ChatState(
       demoMode: true,
       isGenerating: true,
-      streamingText: 'Line 1: Hello from AI\nLine 2: Token streaming\nLine 3: Autoscroll follow',
+      streamingText:
+          'Line 1: Hello from AI\nLine 2: Token streaming\nLine 3: Autoscroll follow',
     );
 
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.textContaining('Line 1: Hello from AI'), findsOneWidget);
+    expect(find.byTooltip('Copy response'), findsOneWidget);
+    expect(
+      tester.getSize(find.byTooltip('Copy response')).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(find.text('Nous'), findsNothing);
+    expect(find.text('Strike'), findsNothing);
   });
 }

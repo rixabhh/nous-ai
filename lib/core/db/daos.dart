@@ -23,39 +23,38 @@ class ConversationsDao extends DatabaseAccessor<AppDatabase>
   Future<List<Conversation>> getAll() => select(conversations).get();
 
   Future<Conversation?> getById(String id) =>
-      (select(conversations)..where((t) => t.id.equals(id)))
-          .getSingleOrNull();
+      (select(conversations)..where((t) => t.id.equals(id))).getSingleOrNull();
 
   Future<void> upsert(ConversationsCompanion entry) =>
       into(conversations).insertOnConflictUpdate(entry);
 
   Future<void> rename(String id, String title) =>
-      (update(conversations)..where((t) => t.id.equals(id)))
-          .write(ConversationsCompanion(title: Value(title)));
+      (update(conversations)..where((t) => t.id.equals(id))).write(
+        ConversationsCompanion(title: Value(title)),
+      );
 
   Future<void> setPinned(String id, bool pinned) =>
-      (update(conversations)..where((t) => t.id.equals(id)))
-          .write(ConversationsCompanion(pinned: Value(pinned)));
+      (update(conversations)..where((t) => t.id.equals(id))).write(
+        ConversationsCompanion(pinned: Value(pinned)),
+      );
 
   Future<void> touch(String id) =>
-      (update(conversations)..where((t) => t.id.equals(id)))
-          .write(ConversationsCompanion(updatedAt: Value(DateTime.now())));
+      (update(conversations)..where((t) => t.id.equals(id))).write(
+        ConversationsCompanion(updatedAt: Value(DateTime.now())),
+      );
 
   Future<void> setProviderAndModel(
     String id, {
     String? providerId,
     String? model,
-  }) =>
-      (update(conversations)..where((t) => t.id.equals(id))).write(
-        ConversationsCompanion(
-          providerId: Value(providerId),
-          model: Value(model),
-        ),
-      );
+  }) => (update(conversations)..where((t) => t.id.equals(id))).write(
+    ConversationsCompanion(providerId: Value(providerId), model: Value(model)),
+  );
 
   Future<void> setMcpServerIds(String id, String jsonIds) =>
-      (update(conversations)..where((t) => t.id.equals(id)))
-          .write(ConversationsCompanion(mcpServerIds: Value(jsonIds)));
+      (update(conversations)..where((t) => t.id.equals(id))).write(
+        ConversationsCompanion(mcpServerIds: Value(jsonIds)),
+      );
 
   Future<int> deleteById(String id) =>
       (delete(conversations)..where((t) => t.id.equals(id))).go();
@@ -84,20 +83,22 @@ class MessagesDao extends DatabaseAccessor<AppDatabase>
       into(messages).insertOnConflictUpdate(entry);
 
   Future<void> updateContent(String id, String content) =>
-      (update(messages)..where((t) => t.id.equals(id)))
-          .write(MessagesCompanion(content: Value(content)));
+      (update(messages)..where((t) => t.id.equals(id))).write(
+        MessagesCompanion(content: Value(content)),
+      );
 
   /// Deletes the message and everything after it (edit-and-resend).
   Future<int> deleteFrom(String conversationId, DateTime from) =>
-      (delete(messages)
-            ..where((t) =>
+      (delete(messages)..where(
+            (t) =>
                 t.conversationId.equals(conversationId) &
-                t.createdAt.isBiggerOrEqualValue(from)))
+                t.createdAt.isBiggerOrEqualValue(from),
+          ))
           .go();
 
-  Future<int> deleteForConversation(String conversationId) =>
-      (delete(messages)..where((t) => t.conversationId.equals(conversationId)))
-          .go();
+  Future<int> deleteForConversation(String conversationId) => (delete(
+    messages,
+  )..where((t) => t.conversationId.equals(conversationId))).go();
 }
 
 @DriftAccessor(tables: [Personas])
@@ -130,21 +131,23 @@ class McpServersDao extends DatabaseAccessor<AppDatabase>
       into(mcpServers).insertOnConflictUpdate(entry);
 
   Future<void> setStatus(String id, String status) =>
-      (update(mcpServers)..where((t) => t.id.equals(id)))
-          .write(McpServersCompanion(lastStatus: Value(status)));
+      (update(mcpServers)..where((t) => t.id.equals(id))).write(
+        McpServersCompanion(lastStatus: Value(status)),
+      );
 
   Future<void> setEnabled(String id, bool enabled) =>
-      (update(mcpServers)..where((t) => t.id.equals(id)))
-          .write(McpServersCompanion(enabled: Value(enabled)));
+      (update(mcpServers)..where((t) => t.id.equals(id))).write(
+        McpServersCompanion(enabled: Value(enabled)),
+      );
 
   Future<void> setToolConfirmations(String id, String json) =>
-      (update(mcpServers)..where((t) => t.id.equals(id)))
-          .write(McpServersCompanion(toolConfirmations: Value(json)));
+      (update(mcpServers)..where((t) => t.id.equals(id))).write(
+        McpServersCompanion(toolConfirmations: Value(json)),
+      );
 
   Future<int> deleteById(String id) =>
       (delete(mcpServers)..where((t) => t.id.equals(id))).go();
 }
-
 
 @DriftAccessor(tables: [ProviderConfigs])
 class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
@@ -156,9 +159,9 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
   Future<List<ProviderConfig>> getAll() => select(providerConfigs).get();
 
   Future<ProviderConfig?> getDefault() async {
-    final explicit = await (select(providerConfigs)
-          ..where((t) => t.isDefault.equals(true)))
-        .getSingleOrNull();
+    final explicit = await (select(
+      providerConfigs,
+    )..where((t) => t.isDefault.equals(true))).getSingleOrNull();
     if (explicit != null) return explicit;
     final all = await select(providerConfigs).get();
     return all.firstOrNull;
@@ -169,16 +172,19 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
 
   Future<void> setDefault(String id) async {
     await transaction(() async {
-      await update(providerConfigs)
-          .write(const ProviderConfigsCompanion(isDefault: Value(false)));
-      await (update(providerConfigs)..where((t) => t.id.equals(id)))
-          .write(const ProviderConfigsCompanion(isDefault: Value(true)));
+      await update(
+        providerConfigs,
+      ).write(const ProviderConfigsCompanion(isDefault: Value(false)));
+      await (update(providerConfigs)..where((t) => t.id.equals(id))).write(
+        const ProviderConfigsCompanion(isDefault: Value(true)),
+      );
     });
   }
 
   Future<void> setHasKey(String id, bool hasKey) =>
-      (update(providerConfigs)..where((t) => t.id.equals(id)))
-          .write(ProviderConfigsCompanion(hasKey: Value(hasKey)));
+      (update(providerConfigs)..where((t) => t.id.equals(id))).write(
+        ProviderConfigsCompanion(hasKey: Value(hasKey)),
+      );
 
   Future<int> deleteById(String id) =>
       (delete(providerConfigs)..where((t) => t.id.equals(id))).go();

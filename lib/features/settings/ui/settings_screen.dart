@@ -1,381 +1,212 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/app/theme/theme_controller.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/features/settings/ui/personas_sheet.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Main settings menu grouping all app configurations into sleek glass tiles.
-class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+import '../../../app/router.dart';
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../app/theme/theme_controller.dart';
+import '../../../features/local_models/data/local_model_store.dart';
+import '../../../features/providers/application/providers_controller.dart';
+import '../../../features/telegram/telegram_service.dart';
+import '../../../shared/widgets/app_page_header.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_surface.dart';
+import 'personas_sheet.dart';
 
-  Future<void> _openUrl(BuildContext context, String urlString) async {
-    final uri = Uri.parse(urlString);
-    try {
-      final launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
+/// Settings organized by the job a person is trying to complete.
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
+
+  Future<void> _openProject(BuildContext context) async {
+    final uri = Uri.parse('https://github.com/rixabhh/nous-ai');
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The project page could not be opened.')),
       );
-      if (!launched) {
-        final fallbackLaunched = await launchUrl(
-          uri,
-          mode: LaunchMode.platformDefault,
-        );
-        if (!fallbackLaunched && context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not open $urlString')),
-          );
-        }
-      }
-    } catch (e) {
-      try {
-        await launchUrl(uri);
-      } catch (err) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error opening link: $err')),
-          );
-        }
-      }
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final providerConfigs =
+        ref.watch(providerConfigsProvider).valueOrNull ?? const [];
+    final localModels = ref.watch(localModelStoreProvider);
+    final telegram = ref.watch(telegramServiceProvider);
+    final loadedModels = localModels.models.where(
+      (model) => model.isLoadedInRam,
+    );
+    final addedModels = localModels.models.where((model) => model.isDownloaded);
+
+    final providerSummary = providerConfigs.isEmpty
+        ? 'Not connected'
+        : providerConfigs.length == 1
+        ? '${providerConfigs.first.name} is ready'
+        : '${providerConfigs.length} services connected';
+    final localSummary = addedModels.isEmpty
+        ? 'No model files added'
+        : loadedModels.isNotEmpty
+        ? '${loadedModels.first.name} is active'
+        : '${addedModels.length} model${addedModels.length == 1 ? '' : 's'} added';
+    final remoteSummary = switch (telegram.status) {
+      TelegramBridgeStatus.polling =>
+        telegram.botName == null
+            ? 'Connected'
+            : '${telegram.botName} is connected',
+      TelegramBridgeStatus.error => 'Needs attention',
+      TelegramBridgeStatus.disabled => 'Off',
+    };
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Settings',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        children: [
-          const _SectionHeader(title: 'AI & ENGINE'),
-          _SettingsTile(
-            icon: AppIcons.download,
-            title: 'Local & Offline Models',
-            subtitle: 'Import GGUF LLMs, image models & load to RAM',
-            onTap: () => context.push(AppRoutes.settingsLocalModels),
-          ),
-          _SettingsTile(
-            icon: AppIcons.cpu,
-            title: 'AI Providers',
-            subtitle: 'OpenAI, Claude, Gemini, Groq, Ollama keys',
-            onTap: () => context.push(AppRoutes.settingsProviders),
-          ),
-          _SettingsTile(
-            icon: AppIcons.brain,
-            title: 'System Personas',
-            subtitle: 'General, Coding, Research & custom AI personas',
-            onTap: () => PersonasSheet.show(context),
-          ),
-          _SettingsTile(
-            icon: AppIcons.sparkles,
-            title: 'Hermes Self-Evolving Agent',
-            subtitle: 'USER.md, MEMORY.md, SOUL.md & adaptive persona',
-            onTap: () => context.push(AppRoutes.settingsHermes),
-          ),
-          _SettingsTile(
-            icon: AppIcons.sliders,
-            title: 'Model & Parameters',
-            subtitle: 'Temperature, top_p, max tokens, system prompt',
-            onTap: () => context.push(AppRoutes.settingsModels),
-          ),
-          _SettingsTile(
-            icon: AppIcons.plug,
-            title: 'MCP Servers',
-            subtitle: 'Model Context Protocol servers & safety rules',
-            onTap: () => context.push(AppRoutes.settingsMcp),
-          ),
-          _SettingsTile(
-            icon: AppIcons.wrench,
-            title: 'Agent Tools & Capabilities',
-            subtitle: 'Filesystem, web search, calculator, code sandbox',
-            onTap: () => context.push('/settings/tools'),
-          ),
-
-          const SizedBox(height: 12),
-          const _SectionHeader(title: 'INTEGRATIONS & STORAGE'),
-          _SettingsTile(
-            icon: AppIcons.send,
-            title: 'Telegram Bridge',
-            subtitle: 'Bot token & allowed Chat ID relay',
-            onTap: () => context.push('/settings/telegram'),
-          ),
-          _SettingsTile(
-            icon: AppIcons.folder,
-            title: 'Storage & Permissions',
-            subtitle: 'SAF root folders & safety confirmation policy',
-            onTap: () => context.push('/settings/storage'),
-          ),
-          _SettingsTile(
-            icon: AppIcons.brain,
-            title: 'Memory & Context',
-            subtitle: 'Context window turns size & local RAG store',
-            onTap: () => context.push('/settings/memory'),
-          ),
-          _SettingsTile(
-            icon: AppIcons.sparkles,
-            title: 'Scheduled Tasks & Cron Jobs',
-            subtitle: 'Active reminders, recurring cron tasks & background automation',
-            onTap: () => context.push(AppRoutes.settingsTasks),
-          ),
-
-          const SizedBox(height: 12),
-          const _SectionHeader(title: 'PREFERENCES & SYSTEM'),
-          // Single-line 3-button Theme Selector (Dark / Light / System)
-          const _ThemeModeRow(),
-          const SizedBox(height: 2),
-
-          _SettingsTile(
-            icon: AppIcons.phoneInHand,
-            title: 'Data & About',
-            subtitle: 'Built by Mohd Abuzar · Export chat history or wipe data',
-            onTap: () => context.push('/settings/about'),
-          ),
-
-          const SizedBox(height: 12),
-          const _SectionHeader(title: 'COMMUNITY & DEVELOPER'),
-          _SettingsTile(
-            customLeading: const _YouTubeLogo(),
-            title: 'Thevoidkernel youtube',
-            subtitle: 'https://www.youtube.com/@thevoidkernel',
-            onTap: () =>
-                _openUrl(context, 'https://www.youtube.com/@thevoidkernel'),
-          ),
-          _SettingsTile(
-            customLeading: const _GitHubLogo(),
-            title: 'Built by Mohd Abuzar',
-            subtitle: 'https://github.com/AbuZar-Ansarii',
-            onTap: () =>
-                _openUrl(context, 'https://github.com/AbuZar-Ansarii'),
-          ),
-          const SizedBox(height: 16),
-        ],
-      ),
-    );
-  }
-}
-
-/// Single-line 3-button theme selector: Dark / Light / System.
-class _ThemeModeRow extends ConsumerWidget {
-  const _ThemeModeRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
-    final currentMode = ref.watch(themeModeProvider);
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: tokens.glassBorder, width: 0.8),
-      ),
-      child: Row(
-        children: [
-          _buildThemeBtn(
-            context,
-            ref,
-            label: 'Dark',
-            icon: AppIcons.moon,
-            mode: ThemeMode.dark,
-            currentMode: currentMode,
-          ),
-          const SizedBox(width: 4),
-          _buildThemeBtn(
-            context,
-            ref,
-            label: 'Light',
-            icon: AppIcons.sun,
-            mode: ThemeMode.light,
-            currentMode: currentMode,
-          ),
-          const SizedBox(width: 4),
-          _buildThemeBtn(
-            context,
-            ref,
-            label: 'System',
-            icon: AppIcons.smartphone,
-            mode: ThemeMode.system,
-            currentMode: currentMode,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildThemeBtn(
-    BuildContext context,
-    WidgetRef ref, {
-    required String label,
-    required IconData icon,
-    required ThemeMode mode,
-    required ThemeMode currentMode,
-  }) {
-    final tokens = context.glass;
-    final isSelected = currentMode == mode;
-
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          ref.read(themeModeProvider.notifier).setMode(mode);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 36,
-          decoration: BoxDecoration(
-            color: isSelected
-                ? tokens.accent.withValues(alpha: 0.2)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(tokens.radiusSm - 2),
-            border: Border.all(
-              color: isSelected
-                  ? tokens.accent.withValues(alpha: 0.45)
-                  : Colors.transparent,
-              width: 0.8,
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 14,
-                color: isSelected ? tokens.accent : tokens.textSecondary,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                  color: isSelected ? tokens.accent : tokens.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 8, 6, 4),
-      child: Text(
-        title,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.9,
-              fontSize: 10.5,
-              color: context.glass.textSecondary,
-            ),
-      ),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  const _SettingsTile({
-    this.icon,
-    this.customLeading,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  final IconData? icon;
-  final Widget? customLeading;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.glass;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(tokens.radiusSm),
-              border: Border.all(color: tokens.glassBorder, width: 0.8),
-            ),
-            child: Row(
+      appBar: embedded ? null : AppBar(title: const Text('Settings')),
+      body: SafeArea(
+        top: embedded,
+        bottom: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
               children: [
-                if (customLeading != null)
-                  customLeading!
-                else
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: tokens.accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: tokens.accent.withValues(alpha: 0.25),
-                        width: 0.8,
-                      ),
-                    ),
-                    child: Icon(icon, color: tokens.accent, size: 16),
-                  ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                const AppPageHeader(
+                  title: 'Settings',
+                  description:
+                      'Set up the essentials first. Detailed controls stay available when you need them.',
+                ),
+                const SizedBox(height: AstryxTokens.space8),
+                AppSection(
+                  title: 'Get connected',
+                  description: 'Choose where Nous works and how you reach it.',
+                  child: _SettingsGroup(
                     children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w600,
-                            ),
+                      _SettingsRow(
+                        icon: Icons.cloud_outlined,
+                        title: 'Connect an AI service',
+                        subtitle: providerSummary,
+                        onTap: () => context.push(AppRoutes.settingsProviders),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontSize: 11.5,
-                              color: tokens.textSecondary,
-                            ),
+                      _SettingsRow(
+                        icon: Icons.phone_android_outlined,
+                        title: 'Run on this device',
+                        subtitle: localSummary,
+                        onTap: () =>
+                            context.push(AppRoutes.settingsLocalModels),
+                      ),
+                      _SettingsRow(
+                        icon: Icons.send_outlined,
+                        title: 'Remote access',
+                        subtitle: remoteSummary,
+                        onTap: () => context.push(AppRoutes.settingsTelegram),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Icon(
-                  AppIcons.chevronRight,
-                  size: 14,
-                  color: tokens.textSecondary,
+                const SizedBox(height: AstryxTokens.space8),
+                AppSection(
+                  title: 'Make Nous yours',
+                  description:
+                      'Shape how work is handled without changing the common path.',
+                  child: _SettingsGroup(
+                    children: [
+                      _SettingsRow(
+                        icon: Icons.tune_rounded,
+                        title: 'Instructions',
+                        subtitle: 'Choose or create a working style',
+                        onTap: () => PersonasSheet.show(context),
+                      ),
+                      _SettingsRow(
+                        icon: Icons.bookmark_border_rounded,
+                        title: 'What Nous remembers',
+                        subtitle: 'Review the information used across requests',
+                        onTap: () =>
+                            context.push(AppRoutes.settingsMemoryEvolution),
+                      ),
+                      _SettingsRow(
+                        icon: Icons.folder_outlined,
+                        title: 'File access and approvals',
+                        subtitle: 'Control folders and sensitive actions',
+                        onTap: () => context.push(AppRoutes.settingsStorage),
+                      ),
+                      _SettingsRow(
+                        icon: Icons.schedule_outlined,
+                        title: 'Schedules',
+                        subtitle: 'Manage recurring work and reminders',
+                        onTap: () => context.push(AppRoutes.settingsTasks),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AstryxTokens.space8),
+                const _AppearanceSection(),
+                const SizedBox(height: AstryxTokens.space8),
+                AppSection(
+                  title: 'Advanced',
+                  description:
+                      'Optional controls for custom connections and model behavior.',
+                  child: AppSurface(
+                    padding: EdgeInsets.zero,
+                    child: ExpansionTile(
+                      tilePadding: const EdgeInsets.symmetric(
+                        horizontal: AstryxTokens.space4,
+                        vertical: AstryxTokens.space1,
+                      ),
+                      childrenPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.settings_suggest_outlined),
+                      title: const Text('Show advanced controls'),
+                      subtitle: const Text('Connections, context, and tools'),
+                      children: [
+                        Divider(height: 1, color: context.astryx.border),
+                        _SettingsRow(
+                          icon: Icons.hub_outlined,
+                          title: 'Connections',
+                          subtitle: 'Add compatible tool servers',
+                          onTap: () => context.push(AppRoutes.settingsMcp),
+                        ),
+                        _SettingsRow(
+                          icon: Icons.tune_rounded,
+                          title: 'Model controls',
+                          subtitle: 'Response length, creativity, and prompts',
+                          onTap: () => context.push(AppRoutes.settingsModels),
+                        ),
+                        _SettingsRow(
+                          icon: Icons.data_object_rounded,
+                          title: 'Context limits',
+                          subtitle: 'Control how much conversation is retained',
+                          onTap: () => context.push(AppRoutes.settingsMemory),
+                        ),
+                        _SettingsRow(
+                          icon: Icons.handyman_outlined,
+                          title: 'Tools and capabilities',
+                          subtitle: 'Choose what Nous may use',
+                          onTap: () => context.push(AppRoutes.settingsTools),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AstryxTokens.space8),
+                AppSection(
+                  title: 'App',
+                  child: _SettingsGroup(
+                    children: [
+                      _SettingsRow(
+                        icon: Icons.info_outline_rounded,
+                        title: 'Data and about',
+                        subtitle: 'Export data, view version, or reset the app',
+                        onTap: () => context.push(AppRoutes.settingsAbout),
+                      ),
+                      _SettingsRow(
+                        icon: Icons.code_rounded,
+                        title: 'Open-source project',
+                        subtitle: 'View Nous on GitHub',
+                        onTap: () => _openProject(context),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -386,66 +217,96 @@ class _SettingsTile extends StatelessWidget {
   }
 }
 
-class _YouTubeLogo extends StatelessWidget {
-  const _YouTubeLogo();
+class _AppearanceSection extends ConsumerWidget {
+  const _AppearanceSection();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: const Color(0xFFFF0000).withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: const Color(0xFFFF0000).withValues(alpha: 0.35),
-          width: 0.8,
-        ),
-      ),
-      child: Center(
-        child: Container(
-          width: 18,
-          height: 13,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFF0000),
-            borderRadius: BorderRadius.circular(3),
-          ),
-          child: const Center(
-            child: Icon(
-              Icons.play_arrow_rounded,
-              size: 10,
-              color: Colors.white,
-            ),
-          ),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    return AppSection(
+      title: 'Appearance',
+      description: 'Use your device setting or choose a fixed theme.',
+      child: AppSurface(
+        child: SegmentedButton<ThemeMode>(
+          showSelectedIcon: false,
+          expandedInsets: EdgeInsets.zero,
+          segments: const [
+            ButtonSegment(value: ThemeMode.system, label: Text('System')),
+            ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+            ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+          ],
+          selected: {mode},
+          onSelectionChanged: (selection) =>
+              ref.read(themeModeProvider.notifier).setMode(selection.first),
         ),
       ),
     );
   }
 }
 
-class _GitHubLogo extends StatelessWidget {
-  const _GitHubLogo();
+class _SettingsGroup extends StatelessWidget {
+  const _SettingsGroup({required this.children});
+
+  final List<_SettingsRow> children;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: tokens.accent.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: tokens.accent.withValues(alpha: 0.25),
-          width: 0.8,
-        ),
+    return AppSurface(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          for (var index = 0; index < children.length; index++) ...[
+            children[index],
+            if (index != children.length - 1)
+              Divider(height: 1, indent: 68, color: context.astryx.border),
+          ],
+        ],
       ),
-      child: Center(
-        child: Icon(
-          Icons.code_rounded,
-          color: tokens.accent,
-          size: 16,
+    );
+  }
+}
+
+class _SettingsRow extends StatelessWidget {
+  const _SettingsRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: ListTile(
+        minTileHeight: 68,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AstryxTokens.space4,
+          vertical: AstryxTokens.space1,
         ),
+        leading: SizedBox(
+          width: 36,
+          height: 36,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: context.astryx.interactive,
+              borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+            ),
+            child: Icon(icon, size: 20, color: context.astryx.textSecondary),
+          ),
+        ),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          color: context.astryx.textSecondary,
+        ),
+        onTap: onTap,
       ),
     );
   }

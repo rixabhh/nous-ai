@@ -19,11 +19,14 @@ class OpenAiCompatibleProvider implements AIProvider {
     required this.baseUrl,
     this.apiKey,
     Dio? dio,
-  }) : _dio = dio ??
-            Dio(BaseOptions(
-              connectTimeout: const Duration(seconds: 20),
-              receiveTimeout: const Duration(minutes: 5),
-            ));
+  }) : _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               connectTimeout: const Duration(seconds: 20),
+               receiveTimeout: const Duration(minutes: 5),
+             ),
+           );
 
   @override
   final String configId;
@@ -59,10 +62,10 @@ class OpenAiCompatibleProvider implements AIProvider {
   }
 
   Map<String, String> get _headers => {
-        if (apiKey != null && apiKey!.trim().isNotEmpty)
-          'Authorization': 'Bearer ${apiKey!.trim()}',
-        'Content-Type': 'application/json',
-      };
+    if (apiKey != null && apiKey!.trim().isNotEmpty)
+      'Authorization': 'Bearer ${apiKey!.trim()}',
+    'Content-Type': 'application/json',
+  };
 
   /// Converts internal messages into OpenAI wire format.
   static List<Map<String, dynamic>> convertMessages(
@@ -103,9 +106,7 @@ class OpenAiCompatibleProvider implements AIProvider {
   }
 
   /// OpenAI function-calling tool schema.
-  static List<Map<String, dynamic>> convertTools(
-    List<ProviderToolSpec> tools,
-  ) {
+  static List<Map<String, dynamic>> convertTools(List<ProviderToolSpec> tools) {
     return [
       for (final tool in tools)
         {
@@ -146,10 +147,7 @@ class OpenAiCompatibleProvider implements AIProvider {
       response = await _dio.post<ResponseBody>(
         _chatCompletionsUrl,
         data: jsonEncode(body),
-        options: Options(
-          headers: _headers,
-          responseType: ResponseType.stream,
-        ),
+        options: Options(headers: _headers, responseType: ResponseType.stream),
         cancelToken: request.cancelToken,
       );
     } on DioException catch (e) {
@@ -175,10 +173,12 @@ class OpenAiCompatibleProvider implements AIProvider {
     await for (final json in parseSseJsonStream(body1.stream)) {
       final usage = json['usage'];
       if (usage is Map<String, dynamic>) {
-        yield UsageEvent(UsageInfo(
-          promptTokens: (usage['prompt_tokens'] as num?)?.toInt(),
-          completionTokens: (usage['completion_tokens'] as num?)?.toInt(),
-        ));
+        yield UsageEvent(
+          UsageInfo(
+            promptTokens: (usage['prompt_tokens'] as num?)?.toInt(),
+            completionTokens: (usage['completion_tokens'] as num?)?.toInt(),
+          ),
+        );
       }
 
       final choices = json['choices'];
@@ -199,8 +199,10 @@ class OpenAiCompatibleProvider implements AIProvider {
         for (final raw in toolCalls) {
           final call = raw as Map<String, dynamic>;
           final index = (call['index'] as num?)?.toInt() ?? 0;
-          final builder =
-              toolBuilders.putIfAbsent(index, ToolCallFragmentBuilder.new);
+          final builder = toolBuilders.putIfAbsent(
+            index,
+            ToolCallFragmentBuilder.new,
+          );
           builder.absorb(call);
         }
       }
@@ -225,12 +227,13 @@ class OpenAiCompatibleProvider implements AIProvider {
       );
       final data = response.data?['data'];
       if (data is List) {
-        final models = data
-            .whereType<Map<String, dynamic>>()
-            .map((m) => m['id'])
-            .whereType<String>()
-            .toList()
-          ..sort();
+        final models =
+            data
+                .whereType<Map<String, dynamic>>()
+                .map((m) => m['id'])
+                .whereType<String>()
+                .toList()
+              ..sort();
         if (models.isNotEmpty) return models;
       }
       return type.suggestedModels;

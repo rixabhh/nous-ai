@@ -1,225 +1,254 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/agent/data/cron_task_store.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
+import '../../agent/data/cron_task_store.dart';
 
 class CronTasksScreen extends ConsumerWidget {
   const CronTasksScreen({super.key});
 
-  void _showAddTaskSheet(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
+  Future<void> _addSchedule(BuildContext context, WidgetRef ref) async {
     final titleController = TextEditingController();
-    final promptController = TextEditingController();
-    double delayMinutes = 30;
-    bool isRecurring = false;
+    final instructionController = TextEditingController();
+    var delayMinutes = 30.0;
+    var repeatDaily = false;
 
-    showModalBottomSheet(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (context, setSheetState) => Container(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+      useSafeArea: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            20,
+            20,
+            MediaQuery.viewInsetsOf(context).bottom + 20,
           ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(tokens.radiusLg)),
-            border: Border.all(color: tokens.glassBorder),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(AppIcons.sparkles, color: tokens.accent, size: 20),
-                  const SizedBox(width: 8),
-                  Text('New Task / Cron Job',
-                      style: Theme.of(context).textTheme.titleMedium),
-                ],
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: titleController,
-                decoration: InputDecoration(
-                  labelText: 'Task Title (e.g. Drink Water)',
-                  filled: true,
-                  fillColor: tokens.glassColor,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'New schedule',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: promptController,
-                decoration: InputDecoration(
-                  labelText: 'Prompt / Instruction (e.g. Remind me to drink water)',
-                  filled: true,
-                  fillColor: tokens.glassColor,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Text('Delay (${delayMinutes.toInt()} mins): '),
-                  Expanded(
-                    child: Slider(
-                      value: delayMinutes,
-                      min: 5,
-                      max: 240,
-                      divisions: 47,
-                      activeColor: tokens.accent,
-                      onChanged: (val) => setSheetState(() => delayMinutes = val),
-                    ),
+                const SizedBox(height: AstryxTokens.space2),
+                Text(
+                  'Choose when Nous should surface an instruction or reminder.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
                   ),
-                ],
-              ),
-              SwitchListTile(
-                title: const Text('Recurring Daily Cron Job'),
-                value: isRecurring,
-                activeThumbColor: tokens.accent,
-                onChanged: (val) => setSheetState(() => isRecurring = val),
-              ),
-              const SizedBox(height: 16),
-              GlassButton(
-                label: 'Create Scheduled Task',
-                icon: AppIcons.plus,
-                expanded: true,
-                onPressed: () async {
-                  if (titleController.text.trim().isEmpty) return;
-                  final now = DateTime.now();
-                  final newTask = CronTask(
-                    id: 'task_${now.millisecondsSinceEpoch}',
-                    title: titleController.text.trim(),
-                    prompt: promptController.text.trim().isEmpty
-                        ? titleController.text.trim()
-                        : promptController.text.trim(),
-                    type: isRecurring ? CronTaskType.recurring : CronTaskType.oneShot,
-                    nextRunAt: now.add(Duration(minutes: delayMinutes.toInt())),
-                    recurringSchedule: isRecurring ? 'daily_7am' : null,
-                    createdAt: now,
-                  );
-                  await ref.read(cronTaskProvider.notifier).addTask(newTask);
-                  if (context.mounted) Navigator.pop(context);
-                },
-              ),
-            ],
+                ),
+                const SizedBox(height: AstryxTokens.space6),
+                TextField(
+                  controller: titleController,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Name',
+                    hintText: 'Weekly planning reminder',
+                  ),
+                ),
+                const SizedBox(height: AstryxTokens.space4),
+                TextField(
+                  controller: instructionController,
+                  textCapitalization: TextCapitalization.sentences,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'What should happen?',
+                    hintText: 'Remind me to review this week’s priorities',
+                  ),
+                ),
+                const SizedBox(height: AstryxTokens.space6),
+                Text(
+                  'First run in ${delayMinutes.toInt()} minutes',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Slider(
+                  value: delayMinutes,
+                  min: 5,
+                  max: 240,
+                  divisions: 47,
+                  label: '${delayMinutes.toInt()} minutes',
+                  onChanged: (value) =>
+                      setSheetState(() => delayMinutes = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Repeat every day'),
+                  subtitle: const Text('Run again 24 hours after each trigger'),
+                  value: repeatDaily,
+                  onChanged: (value) =>
+                      setSheetState(() => repeatDaily = value),
+                ),
+                const SizedBox(height: AstryxTokens.space5),
+                AppButton(
+                  label: 'Create schedule',
+                  icon: Icons.add_rounded,
+                  expanded: true,
+                  onPressed: () async {
+                    final title = titleController.text.trim();
+                    if (title.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Give the schedule a name.'),
+                        ),
+                      );
+                      return;
+                    }
+                    final now = DateTime.now();
+                    await ref
+                        .read(cronTaskProvider.notifier)
+                        .addTask(
+                          CronTask(
+                            id: 'task_${now.millisecondsSinceEpoch}',
+                            title: title,
+                            prompt: instructionController.text.trim().isEmpty
+                                ? title
+                                : instructionController.text.trim(),
+                            type: repeatDaily
+                                ? CronTaskType.recurring
+                                : CronTaskType.oneShot,
+                            nextRunAt: now.add(
+                              Duration(minutes: delayMinutes.toInt()),
+                            ),
+                            recurringSchedule: repeatDaily ? 'daily' : null,
+                            createdAt: now,
+                          ),
+                        );
+                    if (context.mounted) Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
+    titleController.dispose();
+    instructionController.dispose();
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
     final tasks = ref.watch(cronTaskProvider);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Scheduled Tasks & Cron Jobs',
-          style: Theme.of(context).textTheme.titleMedium,
+    return AppSettingsPage(
+      title: 'Schedules',
+      description:
+          'Create reminders and recurring instructions. Schedules currently run while Nous is open.',
+      actions: [
+        IconButton(
+          tooltip: 'Add schedule',
+          onPressed: () => _addSchedule(context, ref),
+          icon: const Icon(Icons.add_rounded),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddTaskSheet(context, ref),
-        backgroundColor: tokens.accent,
-        icon: Icon(Icons.add, color: tokens.onAccent),
-        label: Text('Add Task', style: TextStyle(color: tokens.onAccent, fontWeight: FontWeight.bold)),
-      ),
-      body: tasks.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.alarm_off, size: 56, color: tokens.textSecondary),
-                  const SizedBox(height: 14),
-                  Text('No Active Tasks or Reminders',
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Say "remind me to drink water in 1 hour"\nor tap + Add Task to create a schedule.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: tokens.textSecondary),
+      ],
+      children: [
+        if (tasks.isEmpty)
+          AppSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.schedule_outlined,
+                  size: 28,
+                  color: context.astryx.textSecondary,
+                ),
+                const SizedBox(height: AstryxTokens.space4),
+                Text(
+                  'Nothing scheduled',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AstryxTokens.space2),
+                Text(
+                  'Schedules can surface a reminder or instruction after a delay.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
                   ),
-                ],
-              ),
-            )
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final task = tasks[index];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: tokens.glassColor,
-                    borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    border: Border.all(color: tokens.glassBorder),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: tokens.accent.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          task.type == CronTaskType.recurring
-                              ? Icons.loop
-                              : Icons.notifications_active,
-                          color: tokens.accent,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              task.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.bold),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              task.prompt,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  fontSize: 12, color: tokens.textSecondary),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Next Run: ${task.nextRunAt.hour.toString().padLeft(2, "0")}:${task.nextRunAt.minute.toString().padLeft(2, "0")} (${task.type == CronTaskType.recurring ? "Recurring" : "One-Shot"})',
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: tokens.accent,
-                                  fontWeight: FontWeight.w600),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
-                        onPressed: () =>
-                            ref.read(cronTaskProvider.notifier).deleteTask(task.id),
-                      ),
-                    ],
-                  ),
-                );
-              },
+                ),
+                const SizedBox(height: AstryxTokens.space6),
+                AppButton(
+                  label: 'Create a schedule',
+                  icon: Icons.add_rounded,
+                  onPressed: () => _addSchedule(context, ref),
+                ),
+              ],
             ),
+          )
+        else
+          AppSurface(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var index = 0; index < tasks.length; index++) ...[
+                  ListTile(
+                    minTileHeight: 80,
+                    contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    leading: Icon(
+                      tasks[index].type == CronTaskType.recurring
+                          ? Icons.repeat_rounded
+                          : Icons.notifications_none_rounded,
+                    ),
+                    title: Text(tasks[index].title),
+                    subtitle: Text(
+                      '${tasks[index].prompt}\n${_when(tasks[index].nextRunAt)}${tasks[index].type == CronTaskType.recurring ? ' · repeats daily' : ''}',
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    isThreeLine: true,
+                    trailing: PopupMenuButton<String>(
+                      tooltip: 'Schedule options',
+                      onSelected: (value) async {
+                        if (value == 'toggle') {
+                          await ref
+                              .read(cronTaskProvider.notifier)
+                              .toggleTaskActive(
+                                tasks[index].id,
+                                !tasks[index].isActive,
+                              );
+                        } else if (value == 'delete') {
+                          await ref
+                              .read(cronTaskProvider.notifier)
+                              .deleteTask(tasks[index].id);
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'toggle',
+                          child: Text(
+                            tasks[index].isActive ? 'Pause' : 'Resume',
+                          ),
+                        ),
+                        const PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Delete'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (index != tasks.length - 1)
+                    Divider(
+                      height: 1,
+                      indent: 56,
+                      color: context.astryx.border,
+                    ),
+                ],
+              ],
+            ),
+          ),
+      ],
     );
+  }
+
+  String _when(DateTime time) {
+    final local = time.toLocal();
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return 'Next: ${local.day}/${local.month} at $hour:$minute';
   }
 }

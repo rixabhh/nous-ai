@@ -14,9 +14,12 @@ import '../domain/agent_tool.dart';
 /// The engine is UI-agnostic: confirmations are requested through the
 /// [requestConfirmation] callback and surfaced by the chat layer.
 class AgentEngine {
-  AgentEngine({this.maxSteps = 50});
+  AgentEngine({int maxSteps = maxAllowedSteps})
+    : maxSteps = maxSteps.clamp(1, maxAllowedSteps).toInt();
 
   static const _uuid = Uuid();
+  static const maxAllowedSteps = 15;
+  static const maxAllowedActions = 15;
 
   /// Safety bound so a runaway model can't loop forever.
   final int maxSteps;
@@ -28,22 +31,19 @@ class AgentEngine {
     required GenerationParams params,
     required List<AgentTool> tools,
     required ConfirmationPolicy policy,
-    required Future<ConfirmResult> Function(
-      AgentTool tool,
-      ToolCallInfo call,
-    ) requestConfirmation,
+    required Future<ConfirmResult> Function(AgentTool tool, ToolCallInfo call)
+    requestConfirmation,
 
-    /// Tool names the user permanently approved ("Always") this session,
-    /// plus per-MCP-tool forced confirmations applied by the caller.
-    Set<String> sessionApproved = const {},
+    /// Per-MCP-tool forced confirmations applied by the caller.
     Set<String> forceConfirm = const {},
     CancelToken? cancelToken,
   }) async* {
     final messages = List<ChatMessage>.from(history);
-    final approved = Set<String>.from(sessionApproved);
     var cancelled = false;
+    var actionCount = 0;
 
     for (var step = 0; step < maxSteps; step++) {
+      if (actionCount >= maxAllowedActions) break;
       if (cancelToken?.isCancelled ?? false) {
         cancelled = true;
         break;
@@ -57,13 +57,15 @@ class AgentEngine {
       final toolCalls = <ToolCallInfo>[];
       String? streamError;
 
-      await for (final event in provider.streamMessage(ChatRequest(
-        messages: messages,
-        model: model,
-        params: params,
-        tools: tools.map((t) => t.toSpec()).toList(),
-        cancelToken: cancelToken,
-      ))) {
+      await for (final event in provider.streamMessage(
+        ChatRequest(
+          messages: messages,
+          model: model,
+          params: params,
+          tools: tools.map((t) => t.toSpec()).toList(),
+          cancelToken: cancelToken,
+        ),
+      )) {
         switch (event) {
           case TextDeltaEvent(:final text):
             textBuffer.write(text);
@@ -71,7 +73,9 @@ class AgentEngine {
           case SpeedMetricsEvent():
             break;
           case ToolCallsEvent(:final calls):
-            toolCalls.addAll(calls);
+            final remaining =
+                maxAllowedActions - actionCount - toolCalls.length;
+            if (remaining > 0) toolCalls.addAll(calls.take(remaining));
           case UsageEvent(:final usage):
             yield AgentUsageEvent(usage);
           case StreamDoneEvent():
@@ -107,8 +111,10 @@ class AgentEngine {
         break;
       }
 
-      yield AgentStatusEvent('Executing ${toolCalls.length} tool '
-          'call${toolCalls.length > 1 ? 's' : ''}…');
+      yield AgentStatusEvent(
+        'Executing ${toolCalls.length} tool '
+        'call${toolCalls.length > 1 ? 's' : ''}…',
+      );
 
       for (final call in toolCalls) {
         if (cancelToken?.isCancelled ?? false) {
@@ -116,12 +122,15 @@ class AgentEngine {
           break;
         }
 
+        actionCount++;
         yield AgentToolCallStartedEvent(call);
         final tool = tools
-            .where((t) =>
-                t.name == call.name ||
-                t.name.endsWith('__${call.name}') ||
-                call.name.endsWith('__${t.name}'))
+            .where(
+              (t) =>
+                  t.name == call.name ||
+                  t.name.endsWith('__${call.name}') ||
+                  call.name.endsWith('__${t.name}'),
+            )
             .firstOrNull;
 
         String observation;
@@ -132,20 +141,17 @@ class AgentEngine {
           isError = true;
         } else {
           // --- Confirmation gate ---
-          final needsConfirm = !approved.contains(tool.name) &&
-              (forceConfirm.contains(tool.name) ||
-                  switch (policy) {
-                    ConfirmationPolicy.alwaysAsk => true,
-                    ConfirmationPolicy.destructiveOnly =>
-                      tool.risk != ToolRisk.safe,
-                    ConfirmationPolicy.autonomous => false,
-                  });
+          final needsConfirm =
+              forceConfirm.contains(tool.name) ||
+              switch (policy) {
+                ConfirmationPolicy.alwaysAsk => true,
+                ConfirmationPolicy.destructiveOnly =>
+                  tool.risk != ToolRisk.safe,
+              };
 
           if (needsConfirm) {
             final decision = await requestConfirmation(tool, call);
             switch (decision) {
-              case ConfirmResult.allowAlways:
-                approved.add(tool.name);
               case ConfirmResult.allow:
                 break;
               case ConfirmResult.deny:
@@ -154,14 +160,16 @@ class AgentEngine {
                     'Do not retry; explain the limitation instead.';
                 isError = true;
                 yield AgentToolCallDeniedEvent(call);
-                messages.add(ChatMessage(
-                  id: _uuid.v4(),
-                  role: MessageRole.tool,
-                  content: observation,
-                  toolCallId: call.id,
-                  toolName: call.name,
-                  createdAt: DateTime.now(),
-                ));
+                messages.add(
+                  ChatMessage(
+                    id: _uuid.v4(),
+                    role: MessageRole.tool,
+                    content: observation,
+                    toolCallId: call.id,
+                    toolName: call.name,
+                    createdAt: DateTime.now(),
+                  ),
+                );
                 continue;
             }
           }
@@ -177,14 +185,16 @@ class AgentEngine {
         }
 
         yield AgentToolCallCompletedEvent(call, observation, isError);
-        messages.add(ChatMessage(
-          id: _uuid.v4(),
-          role: MessageRole.tool,
-          content: observation,
-          toolCallId: call.id,
-          toolName: call.name,
-          createdAt: DateTime.now(),
-        ));
+        messages.add(
+          ChatMessage(
+            id: _uuid.v4(),
+            role: MessageRole.tool,
+            content: observation,
+            toolCallId: call.id,
+            toolName: call.name,
+            createdAt: DateTime.now(),
+          ),
+        );
       }
 
       if (cancelled) break;
@@ -192,17 +202,21 @@ class AgentEngine {
 
     // If loop finished and the last message was a tool result (i.e. model hasn't synthesized a conclusion),
     // request a final synthesis step without tools so the agent never finishes silently!
-    if (!cancelled && messages.isNotEmpty && messages.last.role == MessageRole.tool) {
+    if (!cancelled &&
+        messages.isNotEmpty &&
+        messages.last.role == MessageRole.tool) {
       yield const AgentStatusEvent('Summarizing actions…');
       final finalBuffer = StringBuffer();
       try {
-        await for (final event in provider.streamMessage(ChatRequest(
-          messages: messages,
-          model: model,
-          params: params,
-          tools: const [],
-          cancelToken: cancelToken,
-        ))) {
+        await for (final event in provider.streamMessage(
+          ChatRequest(
+            messages: messages,
+            model: model,
+            params: params,
+            tools: const [],
+            cancelToken: cancelToken,
+          ),
+        )) {
           if (event is TextDeltaEvent) {
             finalBuffer.write(event.text);
             yield AgentTextDeltaEvent(event.text);
@@ -232,4 +246,3 @@ class AgentEngine {
     }
   }
 }
-

@@ -4,14 +4,16 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:pocketstrike/features/gallery/data/gallery_item.dart';
+import 'package:nous/features/gallery/data/gallery_item.dart';
 
-const _galleryChannel = MethodChannel('com.pocketstrike.app/gallery');
+const _galleryChannel = MethodChannel('com.nous.agent/gallery');
 
 final galleryControllerProvider =
-    StateNotifierProvider<GalleryController, AsyncValue<List<GalleryItem>>>((ref) {
-  return GalleryController()..loadImages();
-});
+    StateNotifierProvider<GalleryController, AsyncValue<List<GalleryItem>>>((
+      ref,
+    ) {
+      return GalleryController()..loadImages();
+    });
 
 final galleryImagesProvider = Provider<AsyncValue<List<GalleryItem>>>((ref) {
   return ref.watch(galleryControllerProvider);
@@ -42,15 +44,17 @@ class GalleryController extends StateNotifier<AsyncValue<List<GalleryItem>>> {
                   final stat = f.statSync();
                   final fileName = f.uri.pathSegments.last;
                   final isSavedToPhone = File(
-                          '/storage/emulated/0/Pictures/PocketStrike/$fileName')
-                      .existsSync();
-                  items.add(GalleryItem(
-                    filePath: f.path,
-                    fileName: fileName,
-                    fileSizeBytes: stat.size,
-                    createdAt: stat.modified,
-                    isSavedInPhoneGallery: isSavedToPhone,
-                  ));
+                    '/storage/emulated/0/Pictures/Nous/$fileName',
+                  ).existsSync();
+                  items.add(
+                    GalleryItem(
+                      filePath: f.path,
+                      fileName: fileName,
+                      fileSizeBytes: stat.size,
+                      createdAt: stat.modified,
+                      isSavedInPhoneGallery: isSavedToPhone,
+                    ),
+                  );
                 }
               }
             }
@@ -69,22 +73,20 @@ class GalleryController extends StateNotifier<AsyncValue<List<GalleryItem>>> {
     }
   }
 
-  /// Saves the image file into Android MediaStore (Pictures/PocketStrike)
+  /// Saves the image file into Android MediaStore (Pictures/Nous)
   Future<bool> saveToPhoneGallery(GalleryItem item) async {
     try {
       final file = File(item.filePath);
       if (!file.existsSync()) return false;
 
       final bytes = await file.readAsBytes();
-      final result = await _galleryChannel.invokeMethod<String>(
-        'saveImageToGallery',
-        {
-          'bytes': bytes,
-          'fileName': item.fileName.startsWith('PocketStrike_')
-              ? item.fileName
-              : 'PocketStrike_${DateTime.now().millisecondsSinceEpoch}.jpg',
-        },
-      );
+      final result = await _galleryChannel
+          .invokeMethod<String>('saveImageToGallery', {
+            'bytes': bytes,
+            'fileName': item.fileName.startsWith('Nous_')
+                ? item.fileName
+                : 'Nous_${DateTime.now().millisecondsSinceEpoch}.jpg',
+          });
 
       if (result != null) {
         await loadImages();
@@ -100,13 +102,10 @@ class GalleryController extends StateNotifier<AsyncValue<List<GalleryItem>>> {
   /// Shares the image via system share sheet
   Future<bool> shareImage(GalleryItem item, {String? caption}) async {
     try {
-      final result = await _galleryChannel.invokeMethod<bool>(
-        'shareImage',
-        {
-          'filePath': item.filePath,
-          'text': caption ?? 'Created with PocketStrike AI',
-        },
-      );
+      final result = await _galleryChannel.invokeMethod<bool>('shareImage', {
+        'filePath': item.filePath,
+        'text': caption ?? 'Created with Nous AI',
+      });
       return result ?? false;
     } catch (e) {
       debugPrint('[GalleryController] shareImage error: $e');

@@ -1,17 +1,16 @@
 import 'dart:io';
-import 'dart:ui';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:path_provider/path_provider.dart';
-import 'package:pocketstrike/app/theme/app_theme.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/code_block.dart';
+import 'package:nous/app/theme/app_theme.dart';
+import 'package:nous/app/theme/astryx_tokens.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
+import 'package:nous/shared/widgets/code_block.dart';
 
-/// Renders assistant/user text as markdown with glass code blocks and local image rendering.
+/// Renders assistant/user text as markdown with code blocks and local images.
 class MarkdownMessage extends StatelessWidget {
   const MarkdownMessage({super.key, required this.text});
 
@@ -19,7 +18,7 @@ class MarkdownMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
 
     final parts = _parseMarkdownParts(text);
@@ -41,10 +40,7 @@ class MarkdownMessage extends StatelessWidget {
           if (part is _TextMarkdownPart)
             _buildMarkdownBody(context, part.text, tokens, theme)
           else if (part is _TableMarkdownPart)
-            _ModernMarkdownTable(
-              headers: part.headers,
-              rows: part.rows,
-            ),
+            _ModernMarkdownTable(headers: part.headers, rows: part.rows),
       ],
     );
   }
@@ -52,7 +48,7 @@ class MarkdownMessage extends StatelessWidget {
   static Widget _buildMarkdownBody(
     BuildContext context,
     String markdownData,
-    GlassTokens tokens,
+    AstryxTokens tokens,
     ThemeData theme,
   ) {
     return MarkdownBody(
@@ -85,28 +81,23 @@ class MarkdownMessage extends StatelessWidget {
           fontWeight: FontWeight.w600,
           height: 1.3,
         ),
-        code: AppTheme.mono(
-          fontSize: 12,
-          color: tokens.accent,
-        ),
+        code: AppTheme.mono(fontSize: 12, color: tokens.accent),
         codeblockDecoration: const BoxDecoration(),
         blockquoteDecoration: BoxDecoration(
           color: tokens.accent.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(tokens.radiusSm),
-          border: Border(
-            left: BorderSide(color: tokens.accent, width: 3),
-          ),
+          borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
+          border: Border(left: BorderSide(color: tokens.accent, width: 3)),
         ),
-        blockquotePadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        blockquotePadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 8,
+        ),
         listBullet: theme.textTheme.bodyMedium?.copyWith(
           color: tokens.accent,
           fontWeight: FontWeight.bold,
         ),
       ),
-      builders: {
-        'code': _CodeElementBuilder(),
-      },
+      builders: {'code': _CodeElementBuilder()},
     );
   }
 }
@@ -127,13 +118,14 @@ class _TableMarkdownPart extends _MarkdownPart {
 List<_MarkdownPart> _parseMarkdownParts(String text) {
   final parts = <_MarkdownPart>[];
   final lines = text.split('\n');
-  final delimiterRegex =
-      RegExp(r'^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$');
+  final delimiterRegex = RegExp(r'^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?\s*$');
 
   List<String> parseTableRow(String line) {
     var trimmed = line.trim();
     if (trimmed.startsWith('|')) trimmed = trimmed.substring(1);
-    if (trimmed.endsWith('|')) trimmed = trimmed.substring(0, trimmed.length - 1);
+    if (trimmed.endsWith('|')) {
+      trimmed = trimmed.substring(0, trimmed.length - 1);
+    }
     return trimmed.split('|').map((c) => c.trim()).toList();
   }
 
@@ -196,7 +188,7 @@ List<_MarkdownPart> _parseMarkdownParts(String text) {
   return parts.isEmpty ? [_TextMarkdownPart(text)] : parts;
 }
 
-/// Interactive Glass Image Card for local and remote generated artwork.
+/// Interactive image card for local and remote generated artwork.
 class _InteractiveImageCard extends StatelessWidget {
   const _InteractiveImageCard({required this.uri, this.alt});
 
@@ -215,11 +207,13 @@ class _InteractiveImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final uriStr = uri.toString();
     File? localFile;
 
-    if (uri.scheme == 'file' || uriStr.startsWith('file:') || uriStr.startsWith('/')) {
+    if (uri.scheme == 'file' ||
+        uriStr.startsWith('file:') ||
+        uriStr.startsWith('/')) {
       String cleanPath = uriStr;
       if (cleanPath.startsWith('file://')) {
         cleanPath = cleanPath.substring(7);
@@ -251,12 +245,15 @@ class _InteractiveImageCard extends StatelessWidget {
               return child;
             }
             return Container(
-              color: tokens.glassBorder.withValues(alpha: 0.15),
+              color: tokens.border.withValues(alpha: 0.15),
               child: Center(
                 child: SizedBox(
                   width: 28,
                   height: 28,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: tokens.accent),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: tokens.accent,
+                  ),
                 ),
               ),
             );
@@ -277,12 +274,15 @@ class _InteractiveImageCard extends StatelessWidget {
               return child;
             }
             return Container(
-              color: tokens.glassBorder.withValues(alpha: 0.15),
+              color: tokens.border.withValues(alpha: 0.15),
               child: Center(
                 child: SizedBox(
                   width: 28,
                   height: 28,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: tokens.accent),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: tokens.accent,
+                  ),
                 ),
               ),
             );
@@ -300,19 +300,12 @@ class _InteractiveImageCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
-          color: tokens.glassColor,
+          color: tokens.interactive,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: tokens.accent.withValues(alpha: 0.35),
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -326,64 +319,41 @@ class _InteractiveImageCard extends StatelessWidget {
                 child: imageWidget,
               ),
 
-              // Top Actions: Zoom & Quick Download
+              // Image actions stay visible without covering the image content.
               Positioned(
                 right: 8,
                 top: 8,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Download Button
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () => _downloadImage(context, localFile, uriStr),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.65),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              width: 0.6,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.download_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
+                    IconButton.filled(
+                      tooltip: 'Save image',
+                      onPressed: () =>
+                          _downloadImage(context, localFile, uriStr),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.72),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.25),
                         ),
                       ),
+                      icon: const Icon(Icons.download_rounded, size: 20),
                     ),
                     const SizedBox(width: 6),
-                    // Fullscreen Zoom Button
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          _openFullScreenViewer(context, localFile, uriStr);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.65),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              width: 0.6,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.fullscreen_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
+                    IconButton.filled(
+                      tooltip: 'View full screen',
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        _openFullScreenViewer(context, localFile, uriStr);
+                      },
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.72),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.25),
                         ),
                       ),
+                      icon: const Icon(Icons.fullscreen_rounded, size: 20),
                     ),
                   ],
                 ),
@@ -395,11 +365,11 @@ class _InteractiveImageCard extends StatelessWidget {
     );
   }
 
-  Widget _errorPlaceholder(GlassTokens tokens, String message) {
+  Widget _errorPlaceholder(AstryxTokens tokens, String message) {
     return Container(
       height: 140,
       width: double.infinity,
-      color: tokens.glassBorder.withValues(alpha: 0.2),
+      color: tokens.border.withValues(alpha: 0.2),
       alignment: Alignment.center,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -435,13 +405,13 @@ class _InteractiveImageCard extends StatelessWidget {
         bytes = Uint8List.fromList(response.data!);
       }
 
-      final fileName = 'PocketStrike_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName = 'Nous_${DateTime.now().millisecondsSinceEpoch}.jpg';
       bool savedNative = false;
 
       // 1. Android Native MediaStore save (instantly visible in Gallery / Google Photos)
       if (Platform.isAndroid) {
         try {
-          const channel = MethodChannel('com.pocketstrike.app/gallery');
+          const channel = MethodChannel('com.nous.agent/gallery');
           final res = await channel.invokeMethod<String>('saveImageToGallery', {
             'bytes': bytes,
             'fileName': fileName,
@@ -454,104 +424,49 @@ class _InteractiveImageCard extends StatelessWidget {
         }
       }
 
-      // 2. Physical File backup in standard media directories
-      final candidateDirs = [
-        Directory('/storage/emulated/0/Pictures/PocketStrike'),
-        Directory('/storage/emulated/0/DCIM/PocketStrike'),
-        Directory('/storage/emulated/0/Download'),
-      ];
-
-      File? savedFile;
-      for (final dir in candidateDirs) {
-        try {
-          if (!dir.existsSync()) {
-            dir.createSync(recursive: true);
-          }
-          if (dir.existsSync()) {
-            final target = File('${dir.path}/$fileName');
-            await target.writeAsBytes(bytes, flush: true);
-            savedFile = target;
-
-            // Trigger system MediaScanner on physical file
-            if (Platform.isAndroid) {
-              try {
-                const channel = MethodChannel('com.pocketstrike.app/gallery');
-                await channel.invokeMethod('scanFilePath', {'filePath': target.absolute.path});
-              } catch (_) {}
-            }
-            break;
-          }
-        } catch (_) {}
-      }
-
-      if (savedFile == null && !savedNative) {
+      if (!savedNative) {
         final appDir = await getApplicationDocumentsDirectory();
         final target = File('${appDir.path}/$fileName');
         await target.writeAsBytes(bytes, flush: true);
-        savedFile = target;
       }
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Row(
-              children: [
-                Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Saved to Phone Gallery',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Album: Pictures / PocketStrike',
-                        style: TextStyle(fontSize: 11, color: Colors.white70),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            content: Text(
+              savedNative ? 'Saved to your gallery' : 'Saved in Nous Gallery',
             ),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            duration: const Duration(seconds: 3),
           ),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save image: $e'),
-            backgroundColor: Colors.redAccent,
-          ),
+          const SnackBar(content: Text('Couldn\'t save the image. Try again.')),
         );
       }
     }
   }
 
-  static Future<void> _shareImage(BuildContext context, File? file, String uriStr) async {
+  static Future<void> _shareImage(
+    BuildContext context,
+    File? file,
+    String uriStr,
+  ) async {
     try {
       HapticFeedback.lightImpact();
       if (file != null && file.existsSync()) {
-        const channel = MethodChannel('com.pocketstrike.app/gallery');
+        const channel = MethodChannel('com.nous.agent/gallery');
         await channel.invokeMethod('shareImage', {
           'filePath': file.absolute.path,
-          'text': 'Created with PocketStrike AI',
+          'text': 'Created with Nous AI',
         });
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to share image: $e'),
-            backgroundColor: Colors.redAccent,
+          const SnackBar(
+            content: Text('Couldn\'t share the image. Try again.'),
           ),
         );
       }
@@ -571,18 +486,13 @@ class _InteractiveImageCard extends StatelessWidget {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              // 1. Fullscreen Frosted Glass Blur Backdrop
+              // 1. Fullscreen dismissible scrim.
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => Navigator.of(dialogCtx).pop(),
-                  child: ClipRect(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 24.0, sigmaY: 24.0),
-                      child: Container(
-                        color: Colors.black.withValues(alpha: 0.78),
-                      ),
-                    ),
+                  child: ColoredBox(
+                    color: Colors.black.withValues(alpha: 0.84),
                   ),
                 ),
               ),
@@ -590,7 +500,10 @@ class _InteractiveImageCard extends StatelessWidget {
               // 2. Interactive Centered Image Viewer with pinch/zoom/pan
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 70),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 70,
+                  ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: InteractiveViewer(
@@ -604,7 +517,7 @@ class _InteractiveImageCard extends StatelessWidget {
                 ),
               ),
 
-              // 3. Top Floating Glass Action Bar
+              // 3. Top image actions.
               SafeArea(
                 child: Align(
                   alignment: Alignment.topRight,
@@ -625,9 +538,14 @@ class _InteractiveImageCard extends StatelessWidget {
                               ),
                             ),
                             child: IconButton(
-                              icon: const Icon(Icons.share_rounded, color: Color(0xFF38BDF8), size: 18),
+                              icon: const Icon(
+                                Icons.share_rounded,
+                                color: Color(0xFF38BDF8),
+                                size: 18,
+                              ),
                               tooltip: 'Share Image',
-                              onPressed: () => _shareImage(dialogCtx, file, uriStr),
+                              onPressed: () =>
+                                  _shareImage(dialogCtx, file, uriStr),
                             ),
                           ),
                         if (file != null && file.existsSync())
@@ -644,9 +562,14 @@ class _InteractiveImageCard extends StatelessWidget {
                             ),
                           ),
                           child: IconButton(
-                            icon: const Icon(Icons.download_rounded, color: Colors.white, size: 20),
+                            icon: const Icon(
+                              Icons.download_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                             tooltip: 'Save Image',
-                            onPressed: () => _downloadImage(dialogCtx, file, uriStr),
+                            onPressed: () =>
+                                _downloadImage(dialogCtx, file, uriStr),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -661,7 +584,11 @@ class _InteractiveImageCard extends StatelessWidget {
                             ),
                           ),
                           child: IconButton(
-                            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 20),
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                             tooltip: 'Close',
                             onPressed: () => Navigator.of(dialogCtx).pop(),
                           ),
@@ -682,8 +609,13 @@ class _InteractiveImageCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         ElevatedButton.icon(
-                          onPressed: () => _downloadImage(dialogCtx, file, uriStr),
-                          icon: const Icon(Icons.download_rounded, size: 16, color: Colors.white),
+                          onPressed: () =>
+                              _downloadImage(dialogCtx, file, uriStr),
+                          icon: const Icon(
+                            Icons.download_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
                           label: const Text(
                             'Save to Gallery',
                             style: TextStyle(
@@ -693,18 +625,28 @@ class _InteractiveImageCard extends StatelessWidget {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.9),
+                            backgroundColor: const Color(
+                              0xFF10B981,
+                            ).withValues(alpha: 0.9),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(24),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
                           ),
                         ),
                         if (file != null && file.existsSync()) ...[
                           const SizedBox(width: 10),
                           ElevatedButton.icon(
-                            onPressed: () => _shareImage(dialogCtx, file, uriStr),
-                            icon: const Icon(Icons.share_rounded, size: 16, color: Colors.white),
+                            onPressed: () =>
+                                _shareImage(dialogCtx, file, uriStr),
+                            icon: const Icon(
+                              Icons.share_rounded,
+                              size: 16,
+                              color: Colors.white,
+                            ),
                             label: const Text(
                               'Share',
                               style: TextStyle(
@@ -714,11 +656,16 @@ class _InteractiveImageCard extends StatelessWidget {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0284C7).withValues(alpha: 0.9),
+                              backgroundColor: const Color(
+                                0xFF0284C7,
+                              ).withValues(alpha: 0.9),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(24),
                               ),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
                             ),
                           ),
                         ],
@@ -741,12 +688,14 @@ class _InteractiveImageCard extends StatelessWidget {
   }
 }
 
-/// Routes fenced code blocks to the glass [CodeBlock] widget.
+/// Routes fenced code blocks to the shared [CodeBlock] widget.
 class _CodeElementBuilder extends MarkdownElementBuilder {
   @override
   Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
-    final language =
-        (element.attributes['class'] ?? '').replaceFirst('language-', '');
+    final language = (element.attributes['class'] ?? '').replaceFirst(
+      'language-',
+      '',
+    );
     return CodeBlock(
       code: element.textContent.trimRight(),
       language: language.isEmpty ? null : language,
@@ -754,12 +703,9 @@ class _CodeElementBuilder extends MarkdownElementBuilder {
   }
 }
 
-/// Executive Horizontally Scrollable Markdown Table Card (Hermes / OpenClaw style)
+/// Horizontally scrollable table with accessible actions.
 class _ModernMarkdownTable extends StatefulWidget {
-  const _ModernMarkdownTable({
-    required this.headers,
-    required this.rows,
-  });
+  const _ModernMarkdownTable({required this.headers, required this.rows});
 
   final List<String> headers;
   final List<List<String>> rows;
@@ -777,7 +723,9 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
   void initState() {
     super.initState();
     _scrollController.addListener(_updateScrollIndicators);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updateScrollIndicators());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _updateScrollIndicators(),
+    );
   }
 
   void _updateScrollIndicators() {
@@ -802,7 +750,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -818,97 +766,55 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Container(
         decoration: BoxDecoration(
-          color: tokens.terminalSurface,
+          color: tokens.codeSurface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isScrollable
                 ? tokens.accent.withValues(alpha: 0.35)
-                : tokens.glassBorder,
+                : tokens.border,
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Top action bar with table label, scroll hint & buttons
+            // Table summary and actions
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: tokens.glassColor,
+                color: tokens.interactive,
                 border: Border(
                   bottom: BorderSide(
-                    color: tokens.glassBorder.withValues(alpha: 0.6),
+                    color: tokens.border.withValues(alpha: 0.6),
                     width: 0.8,
                   ),
                 ),
               ),
               child: Row(
                 children: [
-                  // Left: Table Icon & Row Count
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.table_chart_rounded,
-                        size: 13,
-                        color: tokens.accent,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'TABLE (${widget.rows.length} rows · $columnCount cols)',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.4,
-                          color: tokens.accent,
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    Icons.table_chart_rounded,
+                    size: 20,
+                    color: tokens.accent,
                   ),
-                  const Spacer(),
-
-                  // Horizontal Scroll indicator pill
-                  if (isScrollable) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: tokens.accent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.swap_horiz_rounded,
-                              size: 11, color: tokens.accent),
-                          const SizedBox(width: 3),
-                          Text(
-                            'Swipe',
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.accent,
-                            ),
-                          ),
-                        ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${widget.rows.length} rows · $columnCount columns',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: tokens.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                  ],
+                  ),
 
                   // Expand Fullscreen Button
                   _TableActionBtn(
                     icon: Icons.open_in_full_rounded,
-                    tooltip: 'Expand Table',
+                    tooltip: 'View full table',
                     onTap: () {
                       HapticFeedback.selectionClick();
                       _showFullScreenTableDialog(
@@ -923,7 +829,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                   // Copy Table Button
                   _TableActionBtn(
                     icon: AppIcons.copy,
-                    tooltip: 'Copy Table',
+                    tooltip: 'Copy table',
                     onTap: () {
                       HapticFeedback.lightImpact();
                       final tableMd = _generateMarkdownTable(
@@ -933,7 +839,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                       Clipboard.setData(ClipboardData(text: tableMd));
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Table markdown copied to clipboard'),
+                          content: Text('Table copied'),
                           duration: Duration(seconds: 1),
                         ),
                       );
@@ -976,8 +882,9 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                             children: [
                               for (final header in widget.headers)
                                 Container(
-                                  constraints:
-                                      const BoxConstraints(minWidth: 105),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 105,
+                                  ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 10,
@@ -1000,12 +907,11 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                           TableRow(
                             decoration: BoxDecoration(
                               color: r % 2 == 1
-                                  ? tokens.glassColor.withValues(alpha: 0.25)
+                                  ? tokens.interactive.withValues(alpha: 0.25)
                                   : Colors.transparent,
                               border: Border(
                                 bottom: BorderSide(
-                                  color: tokens.glassBorder
-                                      .withValues(alpha: 0.4),
+                                  color: tokens.border.withValues(alpha: 0.4),
                                   width: 0.5,
                                 ),
                               ),
@@ -1013,8 +919,9 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                             children: [
                               for (int c = 0; c < columnCount; c++)
                                 Container(
-                                  constraints:
-                                      const BoxConstraints(minWidth: 95),
+                                  constraints: const BoxConstraints(
+                                    minWidth: 95,
+                                  ),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 9,
@@ -1053,8 +960,8 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                             colors: [
-                              tokens.terminalSurface,
-                              tokens.terminalSurface.withValues(alpha: 0.0),
+                              tokens.codeSurface,
+                              tokens.codeSurface.withValues(alpha: 0.0),
                             ],
                           ),
                         ),
@@ -1082,8 +989,8 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                             begin: Alignment.centerRight,
                             end: Alignment.centerLeft,
                             colors: [
-                              tokens.terminalSurface,
-                              tokens.terminalSurface.withValues(alpha: 0.0),
+                              tokens.codeSurface,
+                              tokens.codeSurface.withValues(alpha: 0.0),
                             ],
                           ),
                         ),
@@ -1105,7 +1012,9 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
   }
 
   static String _generateMarkdownTable(
-      List<String> headers, List<List<String>> rows) {
+    List<String> headers,
+    List<List<String>> rows,
+  ) {
     final buffer = StringBuffer();
     if (headers.isNotEmpty) {
       buffer.writeln('| ${headers.join(' | ')} |');
@@ -1118,10 +1027,14 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
   }
 
   static String _generateCsvTable(
-      List<String> headers, List<List<String>> rows) {
+    List<String> headers,
+    List<List<String>> rows,
+  ) {
     final buffer = StringBuffer();
     if (headers.isNotEmpty) {
-      buffer.writeln(headers.map((h) => '"${h.replaceAll('"', '""')}"').join(','));
+      buffer.writeln(
+        headers.map((h) => '"${h.replaceAll('"', '""')}"').join(','),
+      );
     }
     for (final row in rows) {
       buffer.writeln(row.map((c) => '"${c.replaceAll('"', '""')}"').join(','));
@@ -1143,22 +1056,15 @@ class _TableActionBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Icon(
-          icon,
-          size: 13,
-          color: context.glass.textSecondary,
-        ),
-      ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 20, color: context.astryx.textSecondary),
     );
   }
 }
 
-/// Full-screen Interactive Table Inspector Dialog with Search, 2D Scroll, and CSV Copy
+/// Full-screen table with search and spreadsheet copy.
 void _showFullScreenTableDialog(
   BuildContext context,
   List<String> headers,
@@ -1173,10 +1079,7 @@ void _showFullScreenTableDialog(
 }
 
 class _FullScreenTableSheet extends StatefulWidget {
-  const _FullScreenTableSheet({
-    required this.headers,
-    required this.rows,
-  });
+  const _FullScreenTableSheet({required this.headers, required this.rows});
 
   final List<String> headers;
   final List<List<String>> rows;
@@ -1197,7 +1100,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
+    final tokens = context.astryx;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -1218,10 +1121,8 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
       ),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-        border: Border(top: BorderSide(color: tokens.glassBorder)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: tokens.border)),
       ),
       padding: EdgeInsets.fromLTRB(
         16,
@@ -1258,8 +1159,11 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                     width: 0.8,
                   ),
                 ),
-                child: Icon(Icons.table_chart_rounded,
-                    size: 16, color: tokens.accent),
+                child: Icon(
+                  Icons.table_chart_rounded,
+                  size: 16,
+                  color: tokens.accent,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1267,7 +1171,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Table Viewer',
+                      'Table',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -1275,10 +1179,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                     ),
                     Text(
                       '${filteredRows.length} rows · $columnCount columns',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: tokens.textSecondary,
-                      ),
+                      style: TextStyle(color: tokens.textSecondary),
                     ),
                   ],
                 ),
@@ -1299,11 +1200,13 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                   );
                 },
                 icon: const Icon(AppIcons.copy, size: 13),
-                label: const Text('CSV', style: TextStyle(fontSize: 11)),
+                label: const Text('Copy spreadsheet'),
                 style: OutlinedButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  minimumSize: const Size(0, 32),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  minimumSize: const Size(0, AstryxTokens.minimumTapTarget),
                 ),
               ),
               const SizedBox(width: 6),
@@ -1323,8 +1226,11 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
             decoration: InputDecoration(
               hintText: 'Search within table…',
               hintStyle: TextStyle(fontSize: 13, color: tokens.textSecondary),
-              prefixIcon: Icon(Icons.search_rounded,
-                  size: 16, color: tokens.textSecondary),
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                size: 16,
+                color: tokens.textSecondary,
+              ),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear_rounded, size: 16),
@@ -1337,14 +1243,14 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
               isDense: true,
               filled: true,
-              fillColor: tokens.glassColor,
+              fillColor: tokens.interactive,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderSide: BorderSide(color: tokens.border),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(color: tokens.glassBorder),
+                borderSide: BorderSide(color: tokens.border),
               ),
             ),
           ),
@@ -1354,9 +1260,9 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: tokens.terminalSurface,
+                color: tokens.codeSurface,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: tokens.glassBorder, width: 0.8),
+                border: Border.all(color: tokens.border, width: 0.8),
               ),
               clipBehavior: Clip.antiAlias,
               child: SingleChildScrollView(
@@ -1383,8 +1289,9 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                           children: [
                             for (final header in widget.headers)
                               Container(
-                                constraints:
-                                    const BoxConstraints(minWidth: 100),
+                                constraints: const BoxConstraints(
+                                  minWidth: 100,
+                                ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 11,
@@ -1406,21 +1313,21 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                         TableRow(
                           decoration: BoxDecoration(
                             color: r % 2 == 1
-                                ? tokens.glassColor.withValues(alpha: 0.25)
+                                ? tokens.interactive.withValues(alpha: 0.25)
                                 : Colors.transparent,
                             border: Border(
                               bottom: BorderSide(
-                                color:
-                                    tokens.glassBorder.withValues(alpha: 0.35),
+                                color: tokens.border.withValues(alpha: 0.35),
                                 width: 0.5,
                               ),
                             ),
                           ),
                           children: [
                             for (int c = 0; c < columnCount; c++)
-                               Container(
-                                constraints:
-                                    const BoxConstraints(minWidth: 100),
+                              Container(
+                                constraints: const BoxConstraints(
+                                  minWidth: 100,
+                                ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 10,
@@ -1451,5 +1358,3 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
     );
   }
 }
-
-

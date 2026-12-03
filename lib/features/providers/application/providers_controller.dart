@@ -1,16 +1,20 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../core/db/app_database.dart';
 import '../../../core/db/daos.dart';
 import '../../../core/models/chat_models.dart';
+import '../../../core/storage/prefs_provider.dart';
 import '../../../core/storage/secure_keys.dart';
 import '../../agent/data/built_in_tools.dart';
 import '../../agent/data/cron_task_store.dart';
-import '../../agent/data/hermes_memory_store.dart';
+import '../../agent/data/markdown_memory_store.dart';
 import '../../agent/domain/agent_tool.dart';
 import '../../conversations/application/conversations_controller.dart';
 import '../../mcp/application/mcp_controller.dart';
@@ -26,7 +30,9 @@ final providerConfigsProvider = StreamProvider<List<ProviderConfig>>((ref) {
 });
 
 /// Default active provider config.
-final activeProviderConfigProvider = FutureProvider<ProviderConfig?>((ref) async {
+final activeProviderConfigProvider = FutureProvider<ProviderConfig?>((
+  ref,
+) async {
   return ref.watch(appDatabaseProvider).providerConfigsDao.getDefault();
 });
 
@@ -48,8 +54,9 @@ class ProviderResolver {
     config ??= await dao.getDefault();
     if (config == null) return null;
 
-    final key =
-        await _ref.read(secureKeyStoreProvider).readProviderKey(config.id);
+    final key = await _ref
+        .read(secureKeyStoreProvider)
+        .readProviderKey(config.id);
     return ProviderRegistry.build(config, key);
   }
 
@@ -82,13 +89,29 @@ class ProviderResolver {
       }
     }
 
-    final hermesTools = _ref.read(hermesMemoryProvider.notifier).buildTools();
+    final memoryTools = _ref.read(markdownMemoryProvider.notifier).buildTools();
     final cronTools = _ref.read(cronTaskProvider.notifier).buildTools();
+    final appDocuments = await getApplicationDocumentsDirectory();
+    final workspace = Directory(p.join(appDocuments.path, 'agent_workspace'));
+    await workspace.create(recursive: true);
+    final prefs = _ref.read(sharedPreferencesProvider);
+    final userApprovedRoots =
+        prefs.getStringList('storage_allowed_folders') ?? const <String>[];
+    final storageRoots = BuiltInTools.storageAllowedRoots(
+      workspaceRoot: workspace.path,
+      userApprovedRoots: userApprovedRoots,
+    );
+    final builtInTools = BuiltInTools.enabled(
+      BuiltInTools.all(allowedRoots: storageRoots),
+      filesystem: prefs.getBool('tool_filesystem') ?? true,
+      webSearch: prefs.getBool('tool_websearch') ?? true,
+      calculator: prefs.getBool('tool_calculator') ?? true,
+    );
 
     return [
-      ...hermesTools,
+      ...memoryTools,
       ...cronTools,
-      ...BuiltInTools.all(),
+      ...builtInTools,
       ...manager.toolsForServers(activeIds),
     ];
   }
@@ -106,7 +129,10 @@ class ProviderResolver {
 
   /// The generation params stored on the config row.
   Future<GenerationParams> paramsFor(String configId) async {
-    final all = await _ref.read(appDatabaseProvider).providerConfigsDao.getAll();
+    final all = await _ref
+        .read(appDatabaseProvider)
+        .providerConfigsDao
+        .getAll();
     final config = all.where((c) => c.id == configId).firstOrNull;
     if (config == null) return const GenerationParams();
     try {
@@ -119,8 +145,9 @@ class ProviderResolver {
   }
 }
 
-final providerResolverProvider =
-    Provider<ProviderResolver>((ref) => ProviderResolver(ref));
+final providerResolverProvider = Provider<ProviderResolver>(
+  (ref) => ProviderResolver(ref),
+);
 
 /// CRUD actions for provider configs + their secure keys.
 class ProviderActions {
@@ -145,20 +172,23 @@ class ProviderActions {
     final configId = id ?? _uuid.v4();
     final hasNewKey = apiKey != null && apiKey.isNotEmpty;
 
-    final existing =
-        (await _dao.getAll()).where((c) => c.id == configId).firstOrNull;
+    final existing = (await _dao.getAll())
+        .where((c) => c.id == configId)
+        .firstOrNull;
 
-    await _dao.upsert(ProviderConfigsCompanion.insert(
-      id: configId,
-      type: type.id,
-      name: name,
-      baseUrl: Value(baseUrl),
-      defaultModel: Value(defaultModel),
-      paramsJson: Value(jsonEncode(params.toJson())),
-      hasKey: Value(hasNewKey || (existing?.hasKey ?? false)),
-      createdAt: existing?.createdAt ?? DateTime.now(),
-      isDefault: Value(makeDefault || (existing?.isDefault ?? false)),
-    ));
+    await _dao.upsert(
+      ProviderConfigsCompanion.insert(
+        id: configId,
+        type: type.id,
+        name: name,
+        baseUrl: Value(baseUrl),
+        defaultModel: Value(defaultModel),
+        paramsJson: Value(jsonEncode(params.toJson())),
+        hasKey: Value(hasNewKey || (existing?.hasKey ?? false)),
+        createdAt: existing?.createdAt ?? DateTime.now(),
+        isDefault: Value(makeDefault || (existing?.isDefault ?? false)),
+      ),
+    );
 
     final store = _ref.read(secureKeyStoreProvider);
     if (hasNewKey) {
@@ -193,5 +223,6 @@ class ProviderActions {
       provider.listModels();
 }
 
-final providerActionsProvider =
-    Provider<ProviderActions>((ref) => ProviderActions(ref));
+final providerActionsProvider = Provider<ProviderActions>(
+  (ref) => ProviderActions(ref),
+);

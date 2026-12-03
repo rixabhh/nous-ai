@@ -1,15 +1,20 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/models/chat_models.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/features/providers/application/providers_controller.dart';
-import 'package:pocketstrike/features/providers/data/provider_registry.dart';
-import 'package:pocketstrike/features/providers/domain/provider_types.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../core/db/app_database.dart';
+import '../../../core/models/chat_models.dart';
+import '../../../core/storage/secure_keys.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
+import '../../../shared/widgets/status_pill.dart';
+import '../../providers/application/providers_controller.dart';
+import '../../providers/data/provider_registry.dart';
+import '../../providers/domain/ai_provider.dart';
+import '../../providers/domain/provider_types.dart';
 
 class ProviderEditScreen extends ConsumerStatefulWidget {
   const ProviderEditScreen({super.key, this.configId});
@@ -21,43 +26,44 @@ class ProviderEditScreen extends ConsumerStatefulWidget {
 }
 
 class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
-  late ProviderType _selectedType = ProviderType.openai;
+  ProviderType _type = ProviderType.openai;
   final _nameController = TextEditingController();
   final _urlController = TextEditingController();
   final _keyController = TextEditingController();
   final _modelController = TextEditingController();
   bool _makeDefault = false;
-  bool _testing = false;
-  bool _fetchingModels = false;
-  String? _testResult;
-  bool _testSuccess = false;
+  bool _busy = false;
+  bool? _connectionWorks;
+
+  bool get _editing => widget.configId != null;
 
   @override
   void initState() {
     super.initState();
+    _setTypeDefaults(_type);
     _loadExisting();
   }
 
+  void _setTypeDefaults(ProviderType type) {
+    _nameController.text = type.displayName;
+    _urlController.text = type.defaultBaseUrl;
+    _modelController.text = type.suggestedModels.firstOrNull ?? '';
+  }
+
   Future<void> _loadExisting() async {
-    if (widget.configId == null) {
-      _nameController.text = _selectedType.displayName;
-      _urlController.text = _selectedType.defaultBaseUrl;
-      if (_selectedType.suggestedModels.isNotEmpty) {
-        _modelController.text = _selectedType.suggestedModels.first;
-      }
-      return;
-    }
+    if (!_editing) return;
     final configs = await ref.read(providerConfigsProvider.future);
-    final config = configs.where((c) => c.id == widget.configId).firstOrNull;
-    if (config != null) {
-      setState(() {
-        _selectedType = ProviderTypeX.fromId(config.type);
-        _nameController.text = config.name;
-        _urlController.text = config.baseUrl;
-        _modelController.text = config.defaultModel;
-        _makeDefault = config.isDefault;
-      });
-    }
+    final config = configs
+        .where((item) => item.id == widget.configId)
+        .firstOrNull;
+    if (config == null || !mounted) return;
+    setState(() {
+      _type = ProviderTypeX.fromId(config.type);
+      _nameController.text = config.name;
+      _urlController.text = config.baseUrl;
+      _modelController.text = config.defaultModel;
+      _makeDefault = config.isDefault;
+    });
   }
 
   @override
@@ -69,458 +75,297 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
     super.dispose();
   }
 
-  Future<void> _fetchModels() async {
-    setState(() => _fetchingModels = true);
-    final baseUrl = _urlController.text.trim().isNotEmpty
-        ? _urlController.text.trim()
-        : _selectedType.defaultBaseUrl;
-    final apiKey = _keyController.text.trim();
-
-    try {
-      final dio = Dio(BaseOptions(
-        connectTimeout: const Duration(seconds: 8),
-        receiveTimeout: const Duration(seconds: 8),
-      ));
-
-      List<String> models = [];
-
-      if (_selectedType == ProviderType.gemini) {
-        final url = '$baseUrl/v1beta/models?key=$apiKey';
-        final resp = await dio.get(url);
-        if (resp.data is Map<String, dynamic> && resp.data['models'] is List) {
-          final list = resp.data['models'] as List;
-          models = list
-              .map((m) =>
-                  m['name']?.toString().replaceFirst('models/', '') ?? '')
-              .where((s) => s.isNotEmpty)
-              .toList();
-        }
-      } else if (_selectedType == ProviderType.anthropic) {
-        final url =
-            baseUrl.endsWith('/v1') ? '$baseUrl/models' : '$baseUrl/v1/models';
-        final resp = await dio.get(
-          url,
-          options: Options(headers: {
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01',
-          }),
-        );
-        if (resp.data is Map<String, dynamic> && resp.data['data'] is List) {
-          final list = resp.data['data'] as List;
-          models = list
-              .map((m) => m['id']?.toString() ?? '')
-              .where((s) => s.isNotEmpty)
-              .toList();
-        }
-      } else {
-        // OpenAI, Groq, OpenRouter, Ollama, OpenCode Zen, NVIDIA NIM, Custom
-        final url = baseUrl.endsWith('/models') ? baseUrl : '$baseUrl/models';
-        final headers = <String, String>{};
-        if (apiKey.isNotEmpty) {
-          headers['Authorization'] = 'Bearer $apiKey';
-        }
-        final resp = await dio.get(url, options: Options(headers: headers));
-        if (resp.data is Map<String, dynamic>) {
-          final dataArr = resp.data['data'] ?? resp.data['models'];
-          if (dataArr is List) {
-            models = dataArr
-                .map((m) {
-                  if (m is Map) {
-                    return m['id']?.toString() ?? m['name']?.toString() ?? '';
-                  }
-                  return m.toString();
-                })
-                .where((s) => s.isNotEmpty)
-                .toList();
-          }
-        }
-      }
-
-      if (models.isEmpty) {
-        models = _selectedType.suggestedModels;
-      }
-
-      if (mounted) {
-        _showModelsSheet(models);
-      }
-    } catch (e) {
-      final fallback = _selectedType.suggestedModels;
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                'Could not fetch remote models: ${e.toString().split("\n").first}'),
-            backgroundColor: Colors.orangeAccent,
-          ),
-        );
-        _showModelsSheet(fallback.isNotEmpty ? fallback : ['gpt-4o']);
-      }
-    } finally {
-      if (mounted) setState(() => _fetchingModels = false);
+  String? _validationError() {
+    if (_nameController.text.trim().isEmpty) return 'Add a service name.';
+    final uri = Uri.tryParse(_urlController.text.trim());
+    if (uri == null || !uri.hasScheme || !uri.hasAuthority) {
+      return 'Enter a complete service URL.';
     }
+    if (!_type.keyOptional && !_editing && _keyController.text.trim().isEmpty) {
+      return 'Enter the API key for this service.';
+    }
+    if (_modelController.text.trim().isEmpty) return 'Choose a model.';
+    return null;
   }
 
-  void _showModelsSheet(List<String> models) {
-    final tokens = context.glass;
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.7,
-          ),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface,
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(16)),
-            border: Border(top: BorderSide(color: tokens.glassBorder)),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(AppIcons.sparkles, color: tokens.accent, size: 20),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Available Models (${models.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Tap any model to select it, or type your custom model name directly.',
-                style: TextStyle(fontSize: 12, color: tokens.textSecondary),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: models.length,
-                  itemBuilder: (context, index) {
-                    final model = models[index];
-                    final isSelected =
-                        _modelController.text.trim() == model;
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 6),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? tokens.accent.withValues(alpha: 0.15)
-                            : tokens.glassColor,
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
-                        border: Border.all(
-                          color: isSelected
-                              ? tokens.accent
-                              : tokens.glassBorder,
-                        ),
-                      ),
-                      child: ListTile(
-                        title: Text(
-                          model,
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                            color: isSelected ? tokens.accent : null,
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? Icon(AppIcons.checkCircle2,
-                                color: tokens.accent, size: 18)
-                            : const Icon(AppIcons.chevronRight, size: 16),
-                        onTap: () {
-                          setState(() {
-                            _modelController.text = model;
-                          });
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+  Future<AIProvider?> _temporaryProvider() async {
+    final error = _validationError();
+    if (error != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+      return null;
+    }
+    var key = _keyController.text.trim();
+    if (key.isEmpty && widget.configId != null) {
+      key =
+          await ref
+              .read(secureKeyStoreProvider)
+              .readProviderKey(widget.configId!) ??
+          '';
+    }
+    final config = ProviderConfig(
+      id: widget.configId ?? 'preview',
+      type: _type.id,
+      name: _nameController.text.trim(),
+      baseUrl: _urlController.text.trim(),
+      defaultModel: _modelController.text.trim(),
+      isDefault: false,
+      hasKey: key.isNotEmpty,
+      priorityOrder: 0,
+      supportsVision: false,
+      supportsJsonSchema: true,
+      maxContextTokens: 32768,
+      cooldownUntilEpoch: 0,
+      isEnabled: true,
+      paramsJson: '{}',
+      createdAt: DateTime.now(),
     );
+    return ProviderRegistry.build(config, key.isEmpty ? null : key);
   }
 
   Future<void> _test() async {
+    final provider = await _temporaryProvider();
+    if (provider == null || !mounted) return;
     setState(() {
-      _testing = true;
-      _testResult = null;
+      _busy = true;
+      _connectionWorks = null;
     });
+    final error = await ref
+        .read(providerActionsProvider)
+        .testConnection(provider);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _connectionWorks = error == null;
+    });
+  }
 
+  Future<void> _chooseModel() async {
+    final provider = await _temporaryProvider();
+    if (provider == null || !mounted) return;
+    setState(() => _busy = true);
+    List<String> models;
     try {
-      final baseUrl = _urlController.text.trim();
-      final apiKey = _keyController.text.trim();
-
-      final tempConfig = ProviderConfig(
-        id: widget.configId ?? 'temp',
-        type: _selectedType.id,
-        name: _nameController.text.trim(),
-        baseUrl: baseUrl.isNotEmpty ? baseUrl : _selectedType.defaultBaseUrl,
-        defaultModel: _modelController.text.trim(),
-        isDefault: false,
-        hasKey: apiKey.isNotEmpty,
-        paramsJson: '{}',
-        createdAt: DateTime.now(),
-      );
-
-      final provider = ProviderRegistry.build(
-          tempConfig, apiKey.isNotEmpty ? apiKey : null);
-      final error =
-          await ref.read(providerActionsProvider).testConnection(provider);
-
-      setState(() {
-        _testSuccess = error == null;
-        _testResult =
-            error ?? 'Connection successful! Provider is ready to chat.';
-      });
-    } catch (e) {
-      setState(() {
-        _testSuccess = false;
-        _testResult = e.toString().replaceFirst('Exception: ', '');
-      });
-    } finally {
-      setState(() => _testing = false);
+      models = await ref.read(providerActionsProvider).fetchModels(provider);
+    } catch (_) {
+      models = _type.suggestedModels;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Live models could not be loaded. Showing known options instead.',
+            ),
+          ),
+        );
+      }
     }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (models.isEmpty) return;
+    final selected = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) => FractionallySizedBox(
+        heightFactor: 0.72,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 12, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Choose a model',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: models.length,
+                itemBuilder: (context, index) => ListTile(
+                  minTileHeight: 56,
+                  title: Text(models[index]),
+                  trailing: models[index] == _modelController.text.trim()
+                      ? const Icon(Icons.check_rounded)
+                      : null,
+                  onTap: () => Navigator.pop(context, models[index]),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (selected != null) setState(() => _modelController.text = selected);
   }
 
   Future<void> _save() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) return;
-
-    await ref.read(providerActionsProvider).saveProvider(
+    final error = _validationError();
+    if (error != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+      return;
+    }
+    setState(() => _busy = true);
+    await ref
+        .read(providerActionsProvider)
+        .saveProvider(
           id: widget.configId,
-          type: _selectedType,
-          name: name,
+          type: _type,
+          name: _nameController.text.trim(),
           baseUrl: _urlController.text.trim(),
           defaultModel: _modelController.text.trim(),
           params: const GenerationParams(),
           apiKey: _keyController.text.trim(),
           makeDefault: _makeDefault,
         );
-
     if (mounted) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
-    final isEditing = widget.configId != null;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          isEditing ? 'Edit Provider' : 'Add AI Provider',
-          style: Theme.of(context).textTheme.titleMedium,
+    return AppSettingsPage(
+      title: _editing ? 'Edit AI service' : 'Connect an AI service',
+      description:
+          'Nous uses this service for requests. Keys are stored in secure device storage.',
+      children: [
+        AppSection(
+          title: 'Service',
+          child: AppSurface(
+            child: Column(
+              children: [
+                DropdownButtonFormField<ProviderType>(
+                  initialValue: _type,
+                  decoration: const InputDecoration(labelText: 'Service type'),
+                  items: ProviderType.values
+                      .where((type) => type != ProviderType.mock)
+                      .map(
+                        (type) => DropdownMenuItem(
+                          value: type,
+                          child: Text(type.displayName),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (type) {
+                    if (type == null) return;
+                    setState(() {
+                      _type = type;
+                      _setTypeDefaults(type);
+                      _connectionWorks = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: AstryxTokens.space4),
+                TextField(
+                  controller: _nameController,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(labelText: 'Name in Nous'),
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Provider Type Selection Dropdown
-          DropdownButtonFormField<ProviderType>(
-            initialValue: _selectedType,
-            decoration: InputDecoration(
-              labelText: 'Provider Type',
-              filled: true,
-              fillColor: tokens.glassColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
-              ),
-            ),
-            items: ProviderType.values
-                .where((t) => t != ProviderType.mock)
-                .map((t) => DropdownMenuItem(
-                      value: t,
-                      child: Text(t.displayName),
-                    ))
-                .toList(),
-            onChanged: (val) {
-              if (val != null) {
-                setState(() {
-                  _selectedType = val;
-                  _nameController.text = val.displayName;
-                  _urlController.text = val.defaultBaseUrl;
-                  if (val.suggestedModels.isNotEmpty) {
-                    _modelController.text = val.suggestedModels.first;
-                  }
-                });
-              }
-            },
-          ),
-          const SizedBox(height: 14),
-
-          // Provider Name
-          TextField(
-            controller: _nameController,
-            decoration: InputDecoration(
-              labelText: 'Display Name',
-              filled: true,
-              fillColor: tokens.glassColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // API Key
-          TextField(
-            controller: _keyController,
-            obscureText: true,
-            decoration: InputDecoration(
-              labelText: _selectedType.keyOptional
-                  ? 'API Key (optional for ${_selectedType.displayName})'
-                  : 'API Key (stored securely)',
-              hintText: isEditing ? '••••••••••••••••' : 'Enter API Key',
-              filled: true,
-              fillColor: tokens.glassColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Custom Base URL
-          TextField(
-            controller: _urlController,
-            decoration: InputDecoration(
-              labelText: 'Base URL',
-              hintText: _selectedType.defaultBaseUrl,
-              filled: true,
-              fillColor: tokens.glassColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                borderSide: BorderSide(color: tokens.glassBorder),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Default Model TextField + Fetch Models Button
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _modelController,
+        const SizedBox(height: AstryxTokens.space8),
+        AppSection(
+          title: 'Access',
+          child: AppSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: _keyController,
+                  obscureText: true,
+                  autocorrect: false,
                   decoration: InputDecoration(
-                    labelText: 'Model Name / ID',
-                    hintText: 'e.g. gpt-4o, opencode-zen',
-                    filled: true,
-                    fillColor: tokens.glassColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                      borderSide: BorderSide(color: tokens.glassBorder),
-                    ),
+                    labelText: _type.keyOptional
+                        ? 'API key (optional)'
+                        : 'API key',
+                    hintText: _editing
+                        ? 'Leave blank to keep the saved key'
+                        : 'Paste the key from your service',
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              SizedBox(
-                height: 56,
-                child: OutlinedButton.icon(
-                  icon: _fetchingModels
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(AppIcons.sparkles, size: 16, color: tokens.accent),
-                  label: Text(_fetchingModels ? 'Fetching...' : 'Fetch'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: tokens.accent,
-                    side: BorderSide(
-                        color: tokens.accent.withValues(alpha: 0.4)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    ),
-                  ),
-                  onPressed: _fetchingModels ? null : _fetchModels,
+                const SizedBox(height: AstryxTokens.space4),
+                TextField(
+                  controller: _modelController,
+                  autocorrect: false,
+                  decoration: const InputDecoration(labelText: 'Model'),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          SwitchListTile(
-            title: const Text('Make Default Provider'),
-            value: _makeDefault,
-            onChanged: (val) => setState(() => _makeDefault = val),
-          ),
-          const SizedBox(height: 14),
-
-          if (_testResult != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: _testSuccess
-                    ? tokens.accent.withValues(alpha: 0.15)
-                    : Colors.redAccent.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(tokens.radiusSm),
-                border: Border.all(
-                    color: _testSuccess ? tokens.accent : Colors.redAccent),
-              ),
-              child: SelectableText(
-                _testResult!,
-                style: TextStyle(
-                  color: _testSuccess ? tokens.accent : Colors.redAccent,
-                  fontSize: 12.5,
+                const SizedBox(height: AstryxTokens.space3),
+                AppButton(
+                  label: _busy ? 'Checking…' : 'Choose from service',
+                  variant: AppButtonVariant.outlined,
+                  onPressed: _busy ? null : _chooseModel,
                 ),
-              ),
+              ],
             ),
-            const SizedBox(height: 14),
-          ],
-
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: _testing
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(AppIcons.zap, size: 16, color: tokens.accent),
-                  label: Text(_testing ? 'Testing...' : 'Test Connection'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: tokens.accent,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    side: BorderSide(
-                        color: tokens.accent.withValues(alpha: 0.4)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(tokens.radiusSm),
-                    ),
-                  ),
-                  onPressed: _testing ? null : _test,
+          ),
+        ),
+        const SizedBox(height: AstryxTokens.space8),
+        AppSection(
+          title: 'Advanced',
+          child: AppSurface(
+            padding: EdgeInsets.zero,
+            child: ExpansionTile(
+              title: const Text('Connection address'),
+              subtitle: const Text('Change only for a custom endpoint'),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              children: [
+                TextField(
+                  controller: _urlController,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  decoration: const InputDecoration(labelText: 'Service URL'),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: GlassButton(
-                  label: 'Save Provider',
-                  icon: AppIcons.save,
-                  onPressed: _save,
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Use for new requests by default'),
+                  value: _makeDefault,
+                  onChanged: (value) => setState(() => _makeDefault = value),
                 ),
-              ),
-            ],
+              ],
+            ),
+          ),
+        ),
+        if (_connectionWorks != null) ...[
+          const SizedBox(height: AstryxTokens.space4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: StatusPill(
+              label: _connectionWorks!
+                  ? 'Connection works'
+                  : 'Connection needs attention',
+              status: _connectionWorks! ? AppStatus.success : AppStatus.error,
+            ),
           ),
         ],
-      ),
+        const SizedBox(height: AstryxTokens.space6),
+        AppButton(
+          label: _editing ? 'Save service' : 'Connect service',
+          icon: Icons.check_rounded,
+          expanded: true,
+          onPressed: _busy ? null : _save,
+        ),
+        const SizedBox(height: AstryxTokens.space3),
+        AppButton(
+          label: _busy ? 'Testing…' : 'Test connection',
+          variant: AppButtonVariant.text,
+          expanded: true,
+          onPressed: _busy ? null : _test,
+        ),
+      ],
     );
   }
 }

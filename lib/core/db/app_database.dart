@@ -15,6 +15,10 @@ part 'app_database.g.dart';
     McpServers,
     ProviderConfigs,
     AgentRuns,
+    CompiledSkills,
+    ExecutionTraces,
+    SkillDedupCache,
+    CommunityPackSync,
   ],
   daos: [
     ConversationsDao,
@@ -26,21 +30,54 @@ part 'app_database.g.dart';
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(driftDatabase(name: 'pocketstrike'));
+  AppDatabase() : super(driftDatabase(name: 'nous'));
 
   /// In-memory constructor for tests.
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (migrator) async {
-          await migrator.createAll();
-          await _seedPersonas();
-        },
-      );
+    onCreate: (migrator) async {
+      await migrator.createAll();
+      await _seedPersonas();
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(compiledSkills);
+        await migrator.createTable(executionTraces);
+        await migrator.createTable(skillDedupCache);
+        await migrator.createTable(communityPackSync);
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.priorityOrder,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.supportsVision,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.supportsJsonSchema,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.maxContextTokens,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.cooldownUntilEpoch,
+        );
+        await migrator.addColumn(providerConfigs, providerConfigs.isEnabled);
+      }
+    },
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement('PRAGMA journal_mode = WAL');
+    },
+  );
 
   Future<void> _seedPersonas() async {
     final now = DateTime.now();
@@ -50,7 +87,7 @@ class AppDatabase extends _$AppDatabase {
           id: 'persona_general',
           name: 'General Assistant',
           systemPrompt: const Value(
-            'You are PocketStrike, a precise, friendly AI assistant. '
+            'You are Nous, a precise, friendly AI assistant. '
             'Answer concisely and use markdown when it helps.',
           ),
           icon: const Value('sparkle'),
@@ -60,7 +97,7 @@ class AppDatabase extends _$AppDatabase {
           id: 'persona_coding',
           name: 'Coding Agent',
           systemPrompt: const Value(
-            'You are PocketStrike, an expert software engineer. '
+            'You are Nous, an expert software engineer. '
             'Write correct, idiomatic code with brief explanations. '
             'Prefer complete, runnable snippets.',
           ),
@@ -71,7 +108,7 @@ class AppDatabase extends _$AppDatabase {
           id: 'persona_research',
           name: 'Research Agent',
           systemPrompt: const Value(
-            'You are PocketStrike, a thorough research assistant. '
+            'You are Nous, a thorough research assistant. '
             'Cite reasoning steps, compare options, and flag uncertainty.',
           ),
           icon: const Value('magnifyingGlass'),

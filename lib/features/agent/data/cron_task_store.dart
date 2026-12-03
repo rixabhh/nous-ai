@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/core/services/notification_service.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/features/agent/domain/agent_tool.dart';
-import 'package:pocketstrike/features/chat/application/chat_controller.dart';
-import 'package:pocketstrike/features/telegram/telegram_service.dart';
+import 'package:nous/core/services/notification_service.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/agent/domain/agent_tool.dart';
+import 'package:nous/features/chat/application/chat_controller.dart';
+import 'package:nous/features/telegram/telegram_service.dart';
 
 enum CronTaskType { oneShot, recurring }
 
@@ -57,40 +57,41 @@ class CronTask {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'prompt': prompt,
-        'type': type.name,
-        'nextRunAt': nextRunAt.toIso8601String(),
-        'recurringSchedule': recurringSchedule,
-        'isActive': isActive,
-        'createdAt': createdAt.toIso8601String(),
-        'lastRunAt': lastRunAt?.toIso8601String(),
-      };
+    'id': id,
+    'title': title,
+    'prompt': prompt,
+    'type': type.name,
+    'nextRunAt': nextRunAt.toIso8601String(),
+    'recurringSchedule': recurringSchedule,
+    'isActive': isActive,
+    'createdAt': createdAt.toIso8601String(),
+    'lastRunAt': lastRunAt?.toIso8601String(),
+  };
 
   factory CronTask.fromJson(Map<String, dynamic> json) => CronTask(
-        id: json['id'] as String,
-        title: json['title'] as String,
-        prompt: json['prompt'] as String,
-        type: CronTaskType.values.firstWhere(
-          (e) => e.name == json['type'],
-          orElse: () => CronTaskType.oneShot,
-        ),
-        nextRunAt: DateTime.parse(json['nextRunAt'] as String),
-        recurringSchedule: json['recurringSchedule'] as String?,
-        isActive: json['isActive'] as bool? ?? true,
-        createdAt: DateTime.parse(json['createdAt'] as String),
-        lastRunAt: json['lastRunAt'] != null
-            ? DateTime.parse(json['lastRunAt'] as String)
-            : null,
-      );
+    id: json['id'] as String,
+    title: json['title'] as String,
+    prompt: json['prompt'] as String,
+    type: CronTaskType.values.firstWhere(
+      (e) => e.name == json['type'],
+      orElse: () => CronTaskType.oneShot,
+    ),
+    nextRunAt: DateTime.parse(json['nextRunAt'] as String),
+    recurringSchedule: json['recurringSchedule'] as String?,
+    isActive: json['isActive'] as bool? ?? true,
+    createdAt: DateTime.parse(json['createdAt'] as String),
+    lastRunAt: json['lastRunAt'] != null
+        ? DateTime.parse(json['lastRunAt'] as String)
+        : null,
+  );
 }
 
-final cronTaskProvider =
-    NotifierProvider<CronTaskNotifier, List<CronTask>>(CronTaskNotifier.new);
+final cronTaskProvider = NotifierProvider<CronTaskNotifier, List<CronTask>>(
+  CronTaskNotifier.new,
+);
 
 class CronTaskNotifier extends Notifier<List<CronTask>> {
-  static const _kStorageKey = 'pocketstrike_cron_tasks';
+  static const _kStorageKey = 'nous_cron_tasks';
   Timer? _ticker;
 
   @override
@@ -101,7 +102,9 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
     if (raw != null && raw.isNotEmpty) {
       try {
         final list = jsonDecode(raw) as List;
-        loaded = list.map((e) => CronTask.fromJson(e as Map<String, dynamic>)).toList();
+        loaded = list
+            .map((e) => CronTask.fromJson(e as Map<String, dynamic>))
+            .toList();
       } catch (_) {}
     }
 
@@ -116,7 +119,10 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
 
   void _startBackgroundTicker() {
     _ticker?.cancel();
-    _ticker = Timer.periodic(const Duration(seconds: 3), (_) => _checkPendingTasks());
+    _ticker = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _checkPendingTasks(),
+    );
   }
 
   Future<void> _save(List<CronTask> tasks) async {
@@ -139,7 +145,8 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
   Future<void> cancelTaskByKeyword(String keyword) async {
     final lower = keyword.toLowerCase();
     final updated = state.where((t) {
-      final match = t.title.toLowerCase().contains(lower) ||
+      final match =
+          t.title.toLowerCase().contains(lower) ||
           t.prompt.toLowerCase().contains(lower);
       return !match;
     }).toList();
@@ -182,7 +189,10 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
     }
 
     if (updated.length != state.length ||
-        state.any((t) => t.lastRunAt != updated.firstWhere((u) => u.id == t.id).lastRunAt)) {
+        state.any(
+          (t) =>
+              t.lastRunAt != updated.firstWhere((u) => u.id == t.id).lastRunAt,
+        )) {
       await _save(updated);
     }
   }
@@ -228,24 +238,28 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
           'properties': {
             'title': {
               'type': 'string',
-              'description': 'Short title of the task or reminder (e.g. "Drink Water").',
+              'description':
+                  'Short title of the task or reminder (e.g. "Drink Water").',
             },
             'prompt': {
               'type': 'string',
-              'description': 'What the agent should remind or do when triggered.',
+              'description':
+                  'What the agent should remind or do when triggered.',
             },
             'delayMinutes': {
               'type': 'number',
-              'description': 'Minutes from now until task fires (for one-shot reminders).',
+              'description':
+                  'Minutes from now until task fires (for one-shot reminders).',
             },
             'recurringSchedule': {
               'type': 'string',
-              'description': 'Optional recurring schedule ("daily_7am", "hourly", "every_30m").',
+              'description':
+                  'Optional recurring schedule ("daily_7am", "hourly", "every_30m").',
             },
           },
           'required': ['title', 'prompt'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final title = args['title'] as String? ?? 'Scheduled Reminder';
           final promptText = args['prompt'] as String? ?? '';
@@ -253,33 +267,41 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
           final delayMinutes = delayVal <= 0 ? 1.0 : delayVal;
           final recurring = args['recurringSchedule'] as String?;
           final now = DateTime.now();
-          final fireTime = now.add(Duration(seconds: (delayMinutes * 60).round()));
+          final fireTime = now.add(
+            Duration(seconds: (delayMinutes * 60).round()),
+          );
 
           final newTask = CronTask(
             id: 'task_${now.millisecondsSinceEpoch}',
             title: title,
             prompt: promptText,
-            type: recurring != null ? CronTaskType.recurring : CronTaskType.oneShot,
+            type: recurring != null
+                ? CronTaskType.recurring
+                : CronTaskType.oneShot,
             nextRunAt: fireTime,
             recurringSchedule: recurring,
             createdAt: now,
           );
 
           await addTask(newTask);
-          final timeStr = '${fireTime.hour.toString().padLeft(2, "0")}:${fireTime.minute.toString().padLeft(2, "0")}';
+          final timeStr =
+              '${fireTime.hour.toString().padLeft(2, "0")}:${fireTime.minute.toString().padLeft(2, "0")}';
           return 'Successfully scheduled task "$title" to fire at $timeStr (${delayMinutes.toInt()} minutes from now).';
         },
       ),
       AgentTool(
         name: 'list_scheduled_tasks',
-        description: 'Lists all currently active scheduled tasks, reminders, and recurring cron jobs.',
+        description:
+            'Lists all currently active scheduled tasks, reminders, and recurring cron jobs.',
         inputSchema: const {
           'type': 'object',
           'properties': <String, dynamic>{},
         },
         risk: ToolRisk.safe,
         run: (args) async {
-          if (state.isEmpty) return 'No scheduled tasks or active cron jobs currently set.';
+          if (state.isEmpty) {
+            return 'No scheduled tasks or active cron jobs currently set.';
+          }
           final buffer = StringBuffer('Active Scheduled Tasks & Cron Jobs:\n');
           for (final t in state) {
             final activeStr = t.isActive ? '🟢 Active' : '⚪ Paused';
@@ -292,18 +314,20 @@ class CronTaskNotifier extends Notifier<List<CronTask>> {
       ),
       AgentTool(
         name: 'cancel_scheduled_task',
-        description: 'Cancels/deletes a scheduled task or reminder by keyword or description (e.g. "water", "news").',
+        description:
+            'Cancels/deletes a scheduled task or reminder by keyword or description (e.g. "water", "news").',
         inputSchema: const {
           'type': 'object',
           'properties': {
             'keyword': {
               'type': 'string',
-              'description': 'Keyword or title of the task to cancel (e.g. "water", "drink", "news").',
+              'description':
+                  'Keyword or title of the task to cancel (e.g. "water", "drink", "news").',
             },
           },
           'required': ['keyword'],
         },
-        risk: ToolRisk.safe,
+        risk: ToolRisk.destructive,
         run: (args) async {
           final kw = args['keyword'] as String? ?? '';
           if (kw.trim().isEmpty) return 'Error: Keyword is empty.';

@@ -12,8 +12,7 @@ final conversationsProvider = StreamProvider<List<Conversation>>((ref) {
 });
 
 /// The conversation currently open in the chat screen (null = fresh draft).
-final currentConversationIdProvider =
-    StateProvider<String?>((ref) => null);
+final currentConversationIdProvider = StateProvider<String?>((ref) => null);
 
 final currentConversationProvider = StreamProvider<Conversation?>((ref) {
   final id = ref.watch(currentConversationIdProvider);
@@ -55,10 +54,8 @@ class ConversationActions {
   final Ref _ref;
   static const _uuid = Uuid();
 
-  ConversationsDao get _dao =>
-      _ref.read(appDatabaseProvider).conversationsDao;
-  MessagesDao get _messagesDao =>
-      _ref.read(appDatabaseProvider).messagesDao;
+  ConversationsDao get _dao => _ref.read(appDatabaseProvider).conversationsDao;
+  MessagesDao get _messagesDao => _ref.read(appDatabaseProvider).messagesDao;
 
   Future<String> ensureActiveConversation() async {
     var id = _ref.read(currentConversationIdProvider);
@@ -78,16 +75,18 @@ class ConversationActions {
   }) async {
     final id = _uuid.v4();
     final now = DateTime.now();
-    await _dao.upsert(ConversationsCompanion.insert(
-      id: id,
-      personaId: Value(personaId),
-      providerId: Value(providerId),
-      model: Value(model),
-      source: Value(source),
-      branchedFromId: Value(branchedFromId),
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await _dao.upsert(
+      ConversationsCompanion.insert(
+        id: id,
+        personaId: Value(personaId),
+        providerId: Value(providerId),
+        model: Value(model),
+        source: Value(source),
+        branchedFromId: Value(branchedFromId),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
     return id;
   }
 
@@ -106,23 +105,24 @@ class ConversationActions {
 
     final messages = await _messagesDao.getForConversation(conversationId);
     for (final m in messages) {
-      await _messagesDao.insertMessage(MessagesCompanion.insert(
-        id: _uuid.v4(),
-        conversationId: newId,
-        role: m.role,
-        content: Value(m.content),
-        toolCallsJson: Value(m.toolCallsJson),
-        toolCallId: Value(m.toolCallId),
-        toolName: Value(m.toolName),
-        attachmentsJson: Value(m.attachmentsJson),
-        createdAt: m.createdAt,
-      ));
+      await _messagesDao.insertMessage(
+        MessagesCompanion.insert(
+          id: _uuid.v4(),
+          conversationId: newId,
+          role: m.role,
+          content: Value(m.content),
+          toolCallsJson: Value(m.toolCallsJson),
+          toolCallId: Value(m.toolCallId),
+          toolName: Value(m.toolName),
+          attachmentsJson: Value(m.attachmentsJson),
+          createdAt: m.createdAt,
+        ),
+      );
     }
     return newId;
   }
 
-  Future<void> updateEnabledMcpServers(
-      String id, Set<String> serverIds) async {
+  Future<void> updateEnabledMcpServers(String id, Set<String> serverIds) async {
     await _dao.setMcpServerIds(id, jsonEncode(serverIds.toList()));
   }
 
@@ -140,8 +140,9 @@ class ConversationActions {
   }
 }
 
-final conversationActionsProvider =
-    Provider<ConversationActions>((ref) => ConversationActions(ref));
+final conversationActionsProvider = Provider<ConversationActions>(
+  (ref) => ConversationActions(ref),
+);
 
 /// Personas (agent system prompts).
 final personasProvider = StreamProvider<List<Persona>>((ref) {
@@ -163,26 +164,29 @@ class PersonaActions {
     String icon = '🤖',
   }) async {
     final personaId = id ?? _uuid.v4();
-    await _dao.upsert(PersonasCompanion.insert(
-      id: personaId,
-      name: name,
-      systemPrompt: Value(systemPrompt),
-      icon: Value(icon),
-    ));
+    await _dao.upsert(
+      PersonasCompanion.insert(
+        id: personaId,
+        name: name,
+        systemPrompt: Value(systemPrompt),
+        icon: Value(icon),
+      ),
+    );
     return personaId;
   }
 
   Future<void> savePersona(Persona persona) => save(
-        id: persona.id,
-        name: persona.name,
-        systemPrompt: persona.systemPrompt,
-        icon: persona.icon,
-      );
+    id: persona.id,
+    name: persona.name,
+    systemPrompt: persona.systemPrompt,
+    icon: persona.icon,
+  );
 
   Future<void> deletePersona(String id) => _dao.deleteById(id);
 
   Future<void> delete(String id) => _dao.deleteById(id);
 }
 
-final personaActionsProvider =
-    Provider<PersonaActions>((ref) => PersonaActions(ref));
+final personaActionsProvider = Provider<PersonaActions>(
+  (ref) => PersonaActions(ref),
+);

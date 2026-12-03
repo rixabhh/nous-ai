@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../core/storage/prefs_provider.dart';
+import '../../../shared/widgets/app_section.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
 
 class AgentToolsScreen extends ConsumerStatefulWidget {
   const AgentToolsScreen({super.key});
@@ -12,86 +15,79 @@ class AgentToolsScreen extends ConsumerStatefulWidget {
 }
 
 class _AgentToolsScreenState extends ConsumerState<AgentToolsScreen> {
-  bool _enableFilesystem = true;
-  bool _enableWebSearch = true;
-  bool _enableCalculator = true;
-  bool _enableCodeSandbox = true;
+  bool _files = true;
+  bool _web = true;
+  bool _calculator = true;
 
   @override
   void initState() {
     super.initState();
     final prefs = ref.read(sharedPreferencesProvider);
-    _enableFilesystem = prefs.getBool('tool_filesystem') ?? true;
-    _enableWebSearch = prefs.getBool('tool_websearch') ?? true;
-    _enableCalculator = prefs.getBool('tool_calculator') ?? true;
-    _enableCodeSandbox = prefs.getBool('tool_codesandbox') ?? true;
+    _files = prefs.getBool('tool_filesystem') ?? true;
+    _web = prefs.getBool('tool_websearch') ?? true;
+    _calculator = prefs.getBool('tool_calculator') ?? true;
   }
 
-  Future<void> _update(String key, bool value) async {
-    final prefs = ref.read(sharedPreferencesProvider);
-    await prefs.setBool(key, value);
-  }
+  Future<void> _set(String key, bool value) =>
+      ref.read(sharedPreferencesProvider).setBool(key, value);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Agent Tools & Capabilities',
-          style: Theme.of(context).textTheme.titleMedium,
+    return AppSettingsPage(
+      title: 'Tools and capabilities',
+      description:
+          'Choose which built-in tools Nous may use. File access still follows the folders and approval rules you set.',
+      children: [
+        AppSection(
+          title: 'Available tools',
+          child: AppSurface(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _ToolSwitch(
+                  icon: Icons.folder_outlined,
+                  title: 'Work with files',
+                  subtitle: 'Read, create, move, and organize approved files',
+                  value: _files,
+                  onChanged: (value) {
+                    setState(() => _files = value);
+                    _set('tool_filesystem', value);
+                  },
+                ),
+                Divider(height: 1, indent: 56, color: context.astryx.border),
+                _ToolSwitch(
+                  icon: Icons.public_rounded,
+                  title: 'Search the web',
+                  subtitle:
+                      'Look up current information when a request needs it',
+                  value: _web,
+                  onChanged: (value) {
+                    setState(() => _web = value);
+                    _set('tool_websearch', value);
+                  },
+                ),
+                Divider(height: 1, indent: 56, color: context.astryx.border),
+                _ToolSwitch(
+                  icon: Icons.calculate_outlined,
+                  title: 'Calculate',
+                  subtitle: 'Evaluate basic mathematical expressions',
+                  value: _calculator,
+                  onChanged: (value) {
+                    setState(() => _calculator = value);
+                    _set('tool_calculator', value);
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _ToolSwitchTile(
-            icon: AppIcons.folder,
-            title: 'File System Agent Tools',
-            subtitle: 'list_files, read_file, write_file, create_folder, delete_file, search_files',
-            value: _enableFilesystem,
-            onChanged: (v) {
-              setState(() => _enableFilesystem = v);
-              _update('tool_filesystem', v);
-            },
-          ),
-          _ToolSwitchTile(
-            icon: AppIcons.globe,
-            title: 'Web Search Tool',
-            subtitle: 'Queries web search endpoint for live information',
-            value: _enableWebSearch,
-            onChanged: (v) {
-              setState(() => _enableWebSearch = v);
-              _update('tool_websearch', v);
-            },
-          ),
-          _ToolSwitchTile(
-            icon: AppIcons.calculator,
-            title: 'Arithmetic Calculator',
-            subtitle: 'Evaluates basic mathematical expressions',
-            value: _enableCalculator,
-            onChanged: (v) {
-              setState(() => _enableCalculator = v);
-              _update('tool_calculator', v);
-            },
-          ),
-          _ToolSwitchTile(
-            icon: AppIcons.code,
-            title: 'Code Execution Sandbox',
-            subtitle: 'Validates and evaluates safe code snippets',
-            value: _enableCodeSandbox,
-            onChanged: (v) {
-              setState(() => _enableCodeSandbox = v);
-              _update('tool_codesandbox', v);
-            },
-          ),
-        ],
-      ),
+      ],
     );
   }
 }
 
-class _ToolSwitchTile extends StatelessWidget {
-  const _ToolSwitchTile({
+class _ToolSwitch extends StatelessWidget {
+  const _ToolSwitch({
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -107,22 +103,17 @@ class _ToolSwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.glass;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: tokens.glassColor,
-        borderRadius: BorderRadius.circular(tokens.radiusSm),
-        border: Border.all(color: tokens.glassBorder),
+    return SwitchListTile(
+      minTileHeight: 76,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: AstryxTokens.space4,
+        vertical: AstryxTokens.space1,
       ),
-      child: SwitchListTile(
-        secondary: Icon(icon, color: tokens.accent),
-        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        subtitle: Text(subtitle, style: TextStyle(color: tokens.textSecondary)),
-        value: value,
-        activeThumbColor: tokens.accent,
-        onChanged: onChanged,
-      ),
+      secondary: Icon(icon, color: context.astryx.textSecondary),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      value: value,
+      onChanged: onChanged,
     );
   }
 }

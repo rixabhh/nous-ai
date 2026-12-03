@@ -1,382 +1,221 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:pocketstrike/app/theme/glass_tokens.dart';
-import 'package:pocketstrike/shared/widgets/app_icons.dart';
-import 'package:pocketstrike/shared/widgets/glass_button.dart';
-import 'package:pocketstrike/shared/widgets/status_dot.dart';
-import 'package:pocketstrike/features/agent/domain/agent_tool.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
-import 'package:pocketstrike/features/mcp/ui/connect_mcp_sheet.dart';
-import 'package:pocketstrike/features/mcp/ui/mcp_marketplace_sheet.dart';
+
+import '../../../app/theme/astryx_tokens.dart';
+import '../../../shared/widgets/app_button.dart';
+import '../../../shared/widgets/app_settings_page.dart';
+import '../../../shared/widgets/app_surface.dart';
+import '../../../shared/widgets/status_pill.dart';
+import '../../agent/domain/agent_tool.dart';
+import '../../mcp/application/mcp_controller.dart';
+import '../../mcp/data/mcp_connection_manager.dart';
+import '../../mcp/ui/connect_mcp_sheet.dart';
 
 class McpSettingsScreen extends ConsumerWidget {
   const McpSettingsScreen({super.key});
 
+  Future<void> _deleteServer(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+    String name,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove this connection?'),
+        content: Text(
+          '$name and its stored connection headers will be removed from this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Keep connection'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(mcpActionsProvider).deleteServer(id);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.glass;
     final servers = ref.watch(mcpServersProvider).valueOrNull ?? const [];
     final connections = ref.watch(mcpConnectionsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'MCP Servers',
-          style: Theme.of(context).textTheme.titleMedium,
+    return AppSettingsPage(
+      title: 'Connections',
+      description:
+          'Advanced: connect compatible tool servers that let Nous work with external systems.',
+      actions: [
+        IconButton(
+          tooltip: 'Add connection',
+          onPressed: () => ConnectMcpSheet.show(context),
+          icon: const Icon(Icons.add_rounded),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(AppIcons.sparkles, size: 20),
-            tooltip: 'MCP Marketplace',
-            onPressed: () => McpMarketplaceSheet.show(context),
-          ),
-          // Top right corner "+ Connect MCP" action button
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: FilledButton.icon(
-              icon: const Icon(AppIcons.plus, size: 16),
-              label: const Text('Connect', style: TextStyle(fontSize: 12)),
-              style: FilledButton.styleFrom(
-                backgroundColor: tokens.accent,
-                foregroundColor: tokens.onAccent,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: () => ConnectMcpSheet.show(context),
-            ),
-          ),
-          if (servers.isNotEmpty)
-            IconButton(
-              icon: const Icon(AppIcons.rotateCcw, size: 18),
-              tooltip: 'Reconnect all',
-              onPressed: () {
-                ref
-                    .read(mcpConnectionsProvider.notifier)
-                    .connectEnabled();
-              },
-            ),
-        ],
-      ),
-      body: servers.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(AppIcons.plug,
-                        size: 48, color: tokens.textSecondary),
-                    const SizedBox(height: 16),
-                    Text(
-                      'No MCP Servers Connected',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Add Model Context Protocol (MCP) servers to supply live '
-                      'external tools, APIs, and data sources to your AI agent.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: tokens.textSecondary),
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GlassButton(
-                          label: 'Explore Marketplace',
-                          icon: AppIcons.sparkles,
-                          onPressed: () => McpMarketplaceSheet.show(context),
-                        ),
-                        const SizedBox(width: 12),
-                        GlassButton(
-                          label: 'Custom Server',
-                          icon: AppIcons.plus,
-                          onPressed: () => ConnectMcpSheet.show(context),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            )
-          : ListView(
-              padding: const EdgeInsets.all(16),
+      ],
+      children: [
+        if (servers.isEmpty)
+          AppSurface(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final server in servers) ...[
-                  Builder(builder: (context) {
-                    final conn = connections[server.id];
-                    final tools = conn?.tools ?? const [];
-                    final statusState = switch (conn?.status.name) {
-                      'connected' => StatusDotState.connected,
-                      'connecting' || 'reconnecting' =>
-                        StatusDotState.reconnecting,
-                      'error' => StatusDotState.error,
-                      _ => StatusDotState.idle,
-                    };
-                    final statusText = switch (conn?.status.name) {
-                      'connected' => 'Connected',
-                      'connecting' => 'Connecting…',
-                      'reconnecting' => 'Reconnecting…',
-                      'error' => 'Connection error',
-                      _ => 'Offline',
-                    };
-
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: tokens.glassColor,
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
-                        border: Border.all(color: tokens.glassBorder),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(tokens.radiusSm),
-                        child: Theme(
-                          data: Theme.of(context).copyWith(
-                            dividerColor: Colors.transparent,
-                          ),
-                          child: ExpansionTile(
-                            key: PageStorageKey(server.id),
-                            leading: StatusDot(state: statusState),
-                            title: Text(
-                              server.name,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 2),
-                              child: Text(
-                                '$statusText • ${tools.length} tool${tools.length == 1 ? "" : "s"}\n${server.url}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: tokens.textSecondary,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            trailing: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  icon: const Icon(AppIcons.rotateCcw, size: 18),
-                                  tooltip: 'Reconnect',
-                                  onPressed: () => ref
-                                      .read(mcpConnectionsProvider.notifier)
-                                      .reconnect(server),
-                                ),
-                                IconButton(
-                                  icon: const Icon(AppIcons.trash2,
-                                      color: Colors.redAccent, size: 18),
-                                  tooltip: 'Delete',
-                                  onPressed: () => ref
-                                      .read(mcpActionsProvider)
-                                      .deleteServer(server.id),
-                                ),
-                                const Icon(AppIcons.chevronDown, size: 18),
-                              ],
-                            ),
-                            children: [
-                              if (tools.isEmpty)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                                  child: Row(
-                                    children: [
-                                      Icon(AppIcons.alertCircle,
-                                          size: 14,
-                                          color: tokens.textSecondary),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        conn?.status.name == 'error'
-                                            ? 'Error: ${conn?.errorMessage ?? "Failed to connect"}'
-                                            : 'No tools discovered yet.',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: tokens.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              else
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const Divider(height: 1),
-                                      const SizedBox(height: 10),
-                                      Text(
-                                        'DISCOVERED TOOLS (${tools.length}):',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                              letterSpacing: 0.8,
-                                              color: tokens.textSecondary,
-                                            ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      for (final tool in tools) ...[
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 4),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 2),
-                                                child: Icon(
-                                                  tool.risk == ToolRisk.safe
-                                                      ? AppIcons.checkCircle2
-                                                      : tool.risk ==
-                                                              ToolRisk
-                                                                  .destructive
-                                                          ? AppIcons.alertCircle
-                                                          : AppIcons.wrench,
-                                                  size: 15,
-                                                  color: tool.risk ==
-                                                          ToolRisk.safe
-                                                      ? Colors.greenAccent
-                                                      : tool.risk ==
-                                                              ToolRisk
-                                                                  .destructive
-                                                          ? Colors.redAccent
-                                                          : tokens.accent,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      tool.name.replaceFirst(
-                                                          'mcp__${server.id}__',
-                                                          ''),
-                                                      style: Theme.of(context)
-                                                          .textTheme
-                                                          .bodyMedium
-                                                          ?.copyWith(
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                    ),
-                                                    if (tool.description
-                                                        .isNotEmpty)
-                                                      Text(
-                                                        tool.description,
-                                                        style: TextStyle(
-                                                          fontSize: 11.5,
-                                                          color: tokens
-                                                              .textSecondary,
-                                                        ),
-                                                        maxLines: 2,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 6,
-                                                        vertical: 2),
-                                                decoration: BoxDecoration(
-                                                  color: (tool.risk ==
-                                                              ToolRisk.safe
-                                                          ? Colors.green
-                                                          : tool.risk ==
-                                                                  ToolRisk
-                                                                      .destructive
-                                                              ? Colors.red
-                                                              : Colors.orange)
-                                                      .withValues(alpha: 0.15),
-                                                  borderRadius:
-                                                      BorderRadius.circular(4),
-                                                ),
-                                                child: Text(
-                                                  tool.risk == ToolRisk.safe
-                                                      ? 'AUTO'
-                                                      : tool.risk ==
-                                                              ToolRisk
-                                                                  .destructive
-                                                          ? 'DESTRUCTIVE'
-                                                          : 'EXTERNAL',
-                                                  style: TextStyle(
-                                                    fontSize: 9.5,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: tool.risk ==
-                                                            ToolRisk.safe
-                                                        ? Colors.greenAccent
-                                                        : tool.risk ==
-                                                                ToolRisk
-                                                                    .destructive
-                                                            ? Colors.redAccent
-                                                            : Colors.orangeAccent,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        if (tool != tools.last)
-                                          const Divider(
-                                            height: 8,
-                                            indent: 25,
-                                            thickness: 0.4,
-                                          ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: GlassButton(
-                        label: 'Marketplace',
-                        icon: AppIcons.sparkles,
-                        onPressed: () => McpMarketplaceSheet.show(context),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: GlassButton(
-                        label: 'Connect Custom',
-                        icon: AppIcons.plus,
-                        onPressed: () => ConnectMcpSheet.show(context),
-                      ),
-                    ),
-                  ],
+                Icon(
+                  Icons.hub_outlined,
+                  size: 28,
+                  color: context.astryx.textSecondary,
+                ),
+                const SizedBox(height: AstryxTokens.space4),
+                Text(
+                  'No external connections',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AstryxTokens.space2),
+                Text(
+                  'Add one only when a service specifically provides a compatible connection URL.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AstryxTokens.space6),
+                AppButton(
+                  label: 'Add a connection',
+                  icon: Icons.add_rounded,
+                  onPressed: () => ConnectMcpSheet.show(context),
                 ),
               ],
             ),
+          )
+        else ...[
+          for (final server in servers) ...[
+            Builder(
+              builder: (context) {
+                final connection = connections[server.id];
+                final tools = connection?.tools ?? const <AgentTool>[];
+                final (status, label) = switch (connection?.status) {
+                  McpStatus.connected => (AppStatus.success, 'Connected'),
+                  McpStatus.connecting ||
+                  McpStatus.reconnecting => (AppStatus.info, 'Connecting'),
+                  McpStatus.error => (AppStatus.error, 'Needs attention'),
+                  _ => (AppStatus.neutral, 'Offline'),
+                };
+                final forced = McpActions.forcedConfirmations(server);
+
+                return AppSurface(
+                  padding: EdgeInsets.zero,
+                  child: ExpansionTile(
+                    key: PageStorageKey(server.id),
+                    tilePadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    title: Text(server.name),
+                    subtitle: Text(
+                      '${tools.length} available tool${tools.length == 1 ? '' : 's'}',
+                    ),
+                    leading: const Icon(Icons.hub_outlined),
+                    trailing: StatusPill(label: label, status: status),
+                    children: [
+                      Divider(height: 1, color: context.astryx.border),
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Use this connection'),
+                        subtitle: Text(server.url),
+                        value: server.enabled,
+                        onChanged: (value) => ref
+                            .read(mcpActionsProvider)
+                            .setEnabled(server, value),
+                      ),
+                      Row(
+                        children: [
+                          AppButton(
+                            label: 'Reconnect',
+                            variant: AppButtonVariant.outlined,
+                            onPressed: () => ref
+                                .read(mcpConnectionsProvider.notifier)
+                                .reconnect(server),
+                          ),
+                          const SizedBox(width: AstryxTokens.space2),
+                          AppButton(
+                            label: 'Remove',
+                            variant: AppButtonVariant.text,
+                            onPressed: () => _deleteServer(
+                              context,
+                              ref,
+                              server.id,
+                              server.name,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (connection?.status == McpStatus.error) ...[
+                        const SizedBox(height: AstryxTokens.space4),
+                        Text(
+                          'Connection failed. Check the URL, authentication, and network.',
+                          style: TextStyle(color: context.astryx.textError),
+                        ),
+                      ],
+                      if (tools.isNotEmpty) ...[
+                        const SizedBox(height: AstryxTokens.space6),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Available tools',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ),
+                        const SizedBox(height: AstryxTokens.space2),
+                        for (final tool in tools)
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              tool.name.replaceFirst('mcp__${server.id}__', ''),
+                            ),
+                            subtitle: Text(
+                              tool.risk == ToolRisk.safe
+                                  ? tool.description
+                                  : '${tool.description}\n${tool.risk == ToolRisk.destructive ? 'Sensitive action' : 'External action'}',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            value: forced.contains(tool.name),
+                            onChanged: (value) => ref
+                                .read(mcpActionsProvider)
+                                .setToolConfirmation(
+                                  server,
+                                  tool.name.replaceFirst(
+                                    'mcp__${server.id}__',
+                                    '',
+                                  ),
+                                  value,
+                                ),
+                            secondary: Icon(
+                              tool.risk == ToolRisk.safe
+                                  ? Icons.check_circle_outline_rounded
+                                  : Icons.approval_outlined,
+                              color: context.astryx.textSecondary,
+                            ),
+                          ),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: AstryxTokens.space4),
+          ],
+          AppButton(
+            label: 'Add another connection',
+            icon: Icons.add_rounded,
+            expanded: true,
+            onPressed: () => ConnectMcpSheet.show(context),
+          ),
+        ],
+      ],
     );
   }
 }

@@ -4,8 +4,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseKeystorePath = providers.environmentVariable("NOUS_KEYSTORE_PATH").orNull
+val releaseKeystorePassword = providers.environmentVariable("NOUS_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("NOUS_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("NOUS_KEY_PASSWORD").orNull
+val releaseSigningValues = listOf(
+    releaseKeystorePath,
+    releaseKeystorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword,
+)
+
+check(releaseSigningValues.all { it.isNullOrBlank() } || releaseSigningValues.all { !it.isNullOrBlank() }) {
+    "Set all NOUS_KEYSTORE_PATH, NOUS_KEYSTORE_PASSWORD, NOUS_KEY_ALIAS, and NOUS_KEY_PASSWORD values, or none of them."
+}
+
 android {
-    namespace = "com.pocketstrike.pocketstrike"
+    namespace = "com.nous.agent"
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
@@ -16,18 +31,29 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pocketstrike.pocketstrike"
+        applicationId = "com.nous.agent"
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseKeystorePath != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
-            isMinifyEnabled = false
-            isShrinkResources = false
+            signingConfig = signingConfigs.findByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

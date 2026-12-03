@@ -2,13 +2,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:pocketstrike/app/app.dart';
-import 'package:pocketstrike/core/db/app_database.dart';
-import 'package:pocketstrike/core/storage/prefs_provider.dart';
-import 'package:pocketstrike/features/agent/data/cron_task_store.dart';
-import 'package:pocketstrike/features/mcp/application/mcp_controller.dart';
-import 'package:pocketstrike/features/mcp/data/mcp_connection_manager.dart';
-import 'package:pocketstrike/features/telegram/telegram_service.dart';
+import 'package:nous/app/app.dart';
+import 'package:nous/core/db/app_database.dart';
+import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/agent/data/cron_task_store.dart';
+import 'package:nous/features/mcp/application/mcp_controller.dart';
+import 'package:nous/features/mcp/data/mcp_connection_manager.dart';
+import 'package:nous/features/telegram/telegram_service.dart';
 
 class MockTelegramNotifier extends TelegramServiceNotifier {
   @override
@@ -39,7 +39,7 @@ class MockCronTaskNotifier extends CronTaskNotifier {
 }
 
 void main() {
-  testWidgets('PocketStrike app renders successfully', (WidgetTester tester) async {
+  testWidgets('Nous app renders successfully', (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({
       'onboarding_done': true,
       'telegram_bridge_enabled': false,
@@ -62,13 +62,10 @@ void main() {
     });
 
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const PocketStrikeApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const NousApp()),
     );
 
     await tester.pump();
-    expect(find.byType(PocketStrikeApp), findsOneWidget);
+    expect(find.byType(NousApp), findsOneWidget);
   });
 }

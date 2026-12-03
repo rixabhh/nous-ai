@@ -18,22 +18,22 @@ class ProviderRegistry {
 
     return switch (type) {
       ProviderType.anthropic => AnthropicProvider(
-          configId: config.id,
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-        ),
+        configId: config.id,
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+      ),
       ProviderType.gemini => GeminiProvider(
-          configId: config.id,
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-        ),
+        configId: config.id,
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+      ),
       ProviderType.mock => const MockProvider(),
       _ => OpenAiCompatibleProvider(
-          configId: config.id,
-          type: type,
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-        ),
+        configId: config.id,
+        type: type,
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+      ),
     };
   }
 }

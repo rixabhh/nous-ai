@@ -6,9 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:llama_flutter_android/llama_flutter_android.dart' as llama;
 import 'package:path_provider/path_provider.dart';
-import 'package:pocketstrike/core/models/chat_models.dart';
-import 'package:pocketstrike/features/local_models/data/local_model_info.dart';
-import 'package:pocketstrike/features/providers/domain/ai_provider.dart';
+import 'package:nous/core/models/chat_models.dart';
+import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/providers/domain/ai_provider.dart';
 
 /// Formatter for prompt formatting across popular local LLM architectures.
 class LocalPromptFormatter {
@@ -36,8 +36,9 @@ class LocalPromptFormatter {
     }
 
     if (systemPrompt.isEmpty) {
-      systemPrompt = fallbackSystemPrompt ??
-          'You are PocketStrike AI, a helpful, intelligent, and direct assistant.';
+      systemPrompt =
+          fallbackSystemPrompt ??
+          'You are Nous AI, a helpful, intelligent, and direct assistant.';
     }
 
     // 2. Llama 3 / 3.1 / 3.2 / 3.3
@@ -45,7 +46,9 @@ class LocalPromptFormatter {
         lower.contains('llama3') ||
         lower.contains('llama_3')) {
       final sb = StringBuffer();
-      sb.write('<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n');
+      sb.write(
+        '<|begin_of_text|><|start_header_id|>system<|end_header_id|>\n\n',
+      );
       sb.write(systemPrompt);
       sb.write('<|eot_id|>');
 
@@ -75,7 +78,9 @@ class LocalPromptFormatter {
           }
           sb.write('${turn.content.trim()}<end_of_turn>\n');
         } else {
-          sb.write('<start_of_turn>model\n${turn.content.trim()}<end_of_turn>\n');
+          sb.write(
+            '<start_of_turn>model\n${turn.content.trim()}<end_of_turn>\n',
+          );
         }
       }
 
@@ -261,7 +266,8 @@ class LocalLlamaNativeService {
       } catch (loadErr) {
         if (kDebugMode) {
           print(
-              '[LocalLlama] First attempt failed ($loadErr), retrying with minimal config');
+            '[LocalLlama] First attempt failed ($loadErr), retrying with minimal config',
+          );
         }
         await newController.loadModel(
           modelPath: effectivePath,
@@ -276,8 +282,7 @@ class LocalLlamaNativeService {
       await clearContext();
 
       if (kDebugMode) {
-        print(
-            '[LocalLlama] Successfully loaded GGUF model: $effectivePath');
+        print('[LocalLlama] Successfully loaded GGUF model: $effectivePath');
       }
       return true;
     } catch (e) {
@@ -372,16 +377,18 @@ class LocalAIProvider implements AIProvider {
   @override
   Stream<ChatStreamEvent> streamMessage(ChatRequest request) async* {
     final model = activeModel;
-    final lastUserMsg = request.messages
-        .where((m) => m.role == MessageRole.user)
-        .lastOrNull
-        ?.content
-        .trim() ??
+    final lastUserMsg =
+        request.messages
+            .where((m) => m.role == MessageRole.user)
+            .lastOrNull
+            ?.content
+            .trim() ??
         '';
 
     // 1. Image Model or Image Generation Prompt
     final lower = lastUserMsg.toLowerCase();
-    final isImagePrompt = model?.type == LocalModelType.imageModel ||
+    final isImagePrompt =
+        model?.type == LocalModelType.imageModel ||
         lower.startsWith('/image') ||
         lower.startsWith('/img') ||
         lower.startsWith('image') ||
@@ -450,7 +457,8 @@ class LocalAIProvider implements AIProvider {
     }
 
     // Ensure model is loaded in memory
-    final isLoaded = LocalLlamaNativeService.instance.loadedModelPath == effectivePath;
+    final isLoaded =
+        LocalLlamaNativeService.instance.loadedModelPath == effectivePath;
     if (!isLoaded) {
       final success = await LocalLlamaNativeService.instance.loadModel(
         model.copyWith(filePath: effectivePath),
@@ -470,7 +478,8 @@ class LocalAIProvider implements AIProvider {
     final formattedPrompt = LocalPromptFormatter.format(
       messages: request.messages,
       modelNameOrPath: '${model.name} ${model.filePath}',
-      fallbackSystemPrompt: 'You are PocketStrike AI, a helpful, intelligent, and concise assistant.',
+      fallbackSystemPrompt:
+          'You are Nous AI, a helpful, intelligent, and concise assistant.',
     );
 
     // Bind cancellation token
@@ -512,7 +521,7 @@ class LocalAIProvider implements AIProvider {
             // Strip any accidental leading role prefix echo or model identifiers
             cleanToken = cleanToken.replaceFirst(
               RegExp(
-                r'^(<\|im_start\|>assistant\s*|<\|start_header_id\|>assistant<\|end_header_id\|>\s*|Assistant:\s*|PocketStrike:\s*|AI:\s*|<start_of_turn>model\s*|model\s*\n*)',
+                r'^(<\|im_start\|>assistant\s*|<\|start_header_id\|>assistant<\|end_header_id\|>\s*|Assistant:\s*|Nous:\s*|AI:\s*|<start_of_turn>model\s*|model\s*\n*)',
                 caseSensitive: false,
               ),
               '',
@@ -558,10 +567,15 @@ class LocalAIProvider implements AIProvider {
       );
     }
 
-    yield UsageEvent(UsageInfo(
-      promptTokens: request.messages.fold<int>(0, (acc, m) => acc + (m.content.length ~/ 4)),
-      completionTokens: tokenCount,
-    ));
+    yield UsageEvent(
+      UsageInfo(
+        promptTokens: request.messages.fold<int>(
+          0,
+          (acc, m) => acc + (m.content.length ~/ 4),
+        ),
+        completionTokens: tokenCount,
+      ),
+    );
     yield const StreamDoneEvent();
   }
 
@@ -573,17 +587,32 @@ class LocalAIProvider implements AIProvider {
     var cleanPrompt = userPrompt
         .replaceFirst(RegExp(r'^/image\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^/img\s*', caseSensitive: false), '')
-        .replaceFirst(RegExp(r'^generate an image of\s*', caseSensitive: false), '')
-        .replaceFirst(RegExp(r'^generate image of\s*', caseSensitive: false), '')
-        .replaceFirst(RegExp(r'^generate an image\s*', caseSensitive: false), '')
+        .replaceFirst(
+          RegExp(r'^generate an image of\s*', caseSensitive: false),
+          '',
+        )
+        .replaceFirst(
+          RegExp(r'^generate image of\s*', caseSensitive: false),
+          '',
+        )
+        .replaceFirst(
+          RegExp(r'^generate an image\s*', caseSensitive: false),
+          '',
+        )
         .replaceFirst(RegExp(r'^generate image\s*', caseSensitive: false), '')
-        .replaceFirst(RegExp(r'^create an image of\s*', caseSensitive: false), '')
+        .replaceFirst(
+          RegExp(r'^create an image of\s*', caseSensitive: false),
+          '',
+        )
         .replaceFirst(RegExp(r'^create image of\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^create image\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^draw an image of\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^draw a\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^draw\s*', caseSensitive: false), '')
-        .replaceFirst(RegExp(r'^paint an image of\s*', caseSensitive: false), '')
+        .replaceFirst(
+          RegExp(r'^paint an image of\s*', caseSensitive: false),
+          '',
+        )
         .replaceFirst(RegExp(r'^paint\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^imagine\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^make an image of\s*', caseSensitive: false), '')
@@ -605,8 +634,12 @@ class LocalAIProvider implements AIProvider {
       );
       stopwatch.stop();
 
-      yield TextDeltaEvent('Here is your image:\n\n![Generated Image](file://${imageFile.path})');
-      yield const UsageEvent(UsageInfo(promptTokens: 24, completionTokens: 120));
+      yield TextDeltaEvent(
+        'Here is your image:\n\n![Generated Image](file://${imageFile.path})',
+      );
+      yield const UsageEvent(
+        UsageInfo(promptTokens: 24, completionTokens: 120),
+      );
       yield const StreamDoneEvent();
     } catch (e) {
       stopwatch.stop();
@@ -648,7 +681,8 @@ class LocalAIProvider implements AIProvider {
     // Enhance prompt with high-fidelity detail & sharp focus tokens
     String enhancedPrompt = prompt.trim();
     final lowerPrompt = enhancedPrompt.toLowerCase();
-    final hasQualityKeywords = lowerPrompt.contains('detailed') ||
+    final hasQualityKeywords =
+        lowerPrompt.contains('detailed') ||
         lowerPrompt.contains('photorealistic') ||
         lowerPrompt.contains('hyperrealistic') ||
         lowerPrompt.contains('masterpiece') ||
@@ -661,7 +695,9 @@ class LocalAIProvider implements AIProvider {
           '$enhancedPrompt, highly detailed, sharp focus, 8k uhd, photorealistic, intricate textures, clear detailed eyes, masterpiece';
     }
 
-    final seed = (prompt.hashCode.abs() + DateTime.now().millisecondsSinceEpoch) % 10000000;
+    final seed =
+        (prompt.hashCode.abs() + DateTime.now().millisecondsSinceEpoch) %
+        10000000;
     final cleanPrompt = Uri.encodeComponent(enhancedPrompt);
 
     // Multi-tier State-of-the-Art FLUX.1 endpoints with high-res fallbacks
@@ -695,7 +731,9 @@ class LocalAIProvider implements AIProvider {
           final timestamp = DateTime.now().millisecondsSinceEpoch;
           final file = File('${dir.path}/local_gen_$timestamp.jpg');
           await file.writeAsBytes(response.data!, flush: true);
-          debugPrint('[NeuralImageGen] Successfully synthesized FLUX image: ${file.path}');
+          debugPrint(
+            '[NeuralImageGen] Successfully synthesized FLUX image: ${file.path}',
+          );
           return file;
         }
       } catch (e) {
@@ -704,11 +742,16 @@ class LocalAIProvider implements AIProvider {
     }
 
     // Offline / fallback procedural generator (smooth fallback if device has no network)
-    debugPrint('[NeuralImageGen] Device is offline. Falling back to offline artwork engine');
+    debugPrint(
+      '[NeuralImageGen] Device is offline. Falling back to offline artwork engine',
+    );
     return _createLocalArtwork(prompt, aspectRatio);
   }
 
-  static Future<File> _createLocalArtwork(String prompt, String aspectRatio) async {
+  static Future<File> _createLocalArtwork(
+    String prompt,
+    String aspectRatio,
+  ) async {
     final int width;
     final int height;
     switch (aspectRatio) {
@@ -741,7 +784,8 @@ class LocalAIProvider implements AIProvider {
     final lower = prompt.toLowerCase();
 
     // 1. Classify prompt scene archetype
-    final isCity = lower.contains('city') ||
+    final isCity =
+        lower.contains('city') ||
         lower.contains('skyline') ||
         lower.contains('building') ||
         lower.contains('street') ||
@@ -750,7 +794,8 @@ class LocalAIProvider implements AIProvider {
         lower.contains('tokyo') ||
         lower.contains('architecture');
 
-    final isCharacter = lower.contains('cat') ||
+    final isCharacter =
+        lower.contains('cat') ||
         lower.contains('dog') ||
         lower.contains('animal') ||
         lower.contains('robot') ||
@@ -765,7 +810,8 @@ class LocalAIProvider implements AIProvider {
         lower.contains('face') ||
         lower.contains('person');
 
-    final isVehicle = lower.contains('car') ||
+    final isVehicle =
+        lower.contains('car') ||
         lower.contains('ship') ||
         lower.contains('spaceship') ||
         lower.contains('plane') ||
@@ -774,7 +820,8 @@ class LocalAIProvider implements AIProvider {
         lower.contains('train') ||
         lower.contains('bike');
 
-    final isNature = lower.contains('forest') ||
+    final isNature =
+        lower.contains('forest') ||
         lower.contains('tree') ||
         lower.contains('garden') ||
         lower.contains('flower') ||
@@ -783,7 +830,8 @@ class LocalAIProvider implements AIProvider {
         lower.contains('jungle') ||
         lower.contains('mountain');
 
-    final isOcean = lower.contains('ocean') ||
+    final isOcean =
+        lower.contains('ocean') ||
         lower.contains('sea') ||
         lower.contains('water') ||
         lower.contains('beach') ||
@@ -791,7 +839,8 @@ class LocalAIProvider implements AIProvider {
         lower.contains('underwater') ||
         lower.contains('island');
 
-    final isCosmic = lower.contains('space') ||
+    final isCosmic =
+        lower.contains('space') ||
         lower.contains('galaxy') ||
         lower.contains('planet') ||
         lower.contains('nebula') ||
@@ -799,7 +848,8 @@ class LocalAIProvider implements AIProvider {
         lower.contains('cosmic') ||
         lower.contains('astronomy');
 
-    final isCozy = lower.contains('coffee') ||
+    final isCozy =
+        lower.contains('coffee') ||
         lower.contains('tea') ||
         lower.contains('cup') ||
         lower.contains('food') ||
@@ -843,7 +893,11 @@ class LocalAIProvider implements AIProvider {
       for (int y = horizonY; y < height; y++) {
         if (y % 12 == 0) {
           for (int x = 0; x < width; x++) {
-            image.setPixel(x, y, img.ColorRgb8(cGlow.r.toInt(), cGlow.g.toInt(), cGlow.b.toInt()));
+            image.setPixel(
+              x,
+              y,
+              img.ColorRgb8(cGlow.r.toInt(), cGlow.g.toInt(), cGlow.b.toInt()),
+            );
           }
         }
       }
@@ -852,7 +906,15 @@ class LocalAIProvider implements AIProvider {
         for (int y = horizonY; y < height; y++) {
           final x = (width / 2 + (y - horizonY) * angle * 2.5).toInt();
           if (x >= 0 && x < width) {
-            image.setPixel(x, y, img.ColorRgb8(cAccent.r.toInt(), cAccent.g.toInt(), cAccent.b.toInt()));
+            image.setPixel(
+              x,
+              y,
+              img.ColorRgb8(
+                cAccent.r.toInt(),
+                cAccent.g.toInt(),
+                cAccent.b.toInt(),
+              ),
+            );
           }
         }
       }
@@ -870,7 +932,15 @@ class LocalAIProvider implements AIProvider {
             if ((bx - curX) % 7 == 2 && (by - topY) % 9 == 4) {
               if (random.nextDouble() > 0.35) {
                 final winColor = (random.nextBool()) ? cGlow : cAccent;
-                image.setPixel(bx, by, img.ColorRgb8(winColor.r.toInt(), winColor.g.toInt(), winColor.b.toInt()));
+                image.setPixel(
+                  bx,
+                  by,
+                  img.ColorRgb8(
+                    winColor.r.toInt(),
+                    winColor.g.toInt(),
+                    winColor.b.toInt(),
+                  ),
+                );
               }
             }
           }
@@ -878,7 +948,9 @@ class LocalAIProvider implements AIProvider {
         // Rooftop antenna / beacon
         final antX = curX + bWidth ~/ 2;
         for (int ay = max(0, topY - 20); ay < topY; ay++) {
-          if (antX < width) image.setPixel(antX, ay, img.ColorRgb8(200, 200, 220));
+          if (antX < width) {
+            image.setPixel(antX, ay, img.ColorRgb8(200, 200, 220));
+          }
         }
         if (antX < width && topY - 20 >= 0) {
           image.setPixel(antX, topY - 20, img.ColorRgb8(255, 30, 80));
@@ -899,7 +971,15 @@ class LocalAIProvider implements AIProvider {
             final px = cx + dx;
             final py = cy + dy;
             if (px >= 0 && px < width && py >= 0 && py < height) {
-              image.setPixel(px, py, img.ColorRgb8(cGlow.r.toInt(), cGlow.g.toInt(), cGlow.b.toInt()));
+              image.setPixel(
+                px,
+                py,
+                img.ColorRgb8(
+                  cGlow.r.toInt(),
+                  cGlow.g.toInt(),
+                  cGlow.b.toInt(),
+                ),
+              );
             }
           }
         }
@@ -928,7 +1008,15 @@ class LocalAIProvider implements AIProvider {
             final px = cx + ex + d;
             final py = eyeY + dy;
             if (px >= 0 && px < width && py >= 0 && py < height) {
-              image.setPixel(px, py, img.ColorRgb8(cAccent.r.toInt(), cAccent.g.toInt(), cAccent.b.toInt()));
+              image.setPixel(
+                px,
+                py,
+                img.ColorRgb8(
+                  cAccent.r.toInt(),
+                  cAccent.g.toInt(),
+                  cAccent.b.toInt(),
+                ),
+              );
             }
           }
         }
@@ -945,7 +1033,11 @@ class LocalAIProvider implements AIProvider {
         final sx = random.nextInt(width - 80);
         final len = 30 + random.nextInt(70);
         for (int x = sx; x < min(width, sx + len); x++) {
-          image.setPixel(x, sy, img.ColorRgb8(cGlow.r.toInt(), cGlow.g.toInt(), cGlow.b.toInt()));
+          image.setPixel(
+            x,
+            sy,
+            img.ColorRgb8(cGlow.r.toInt(), cGlow.g.toInt(), cGlow.b.toInt()),
+          );
         }
       }
 
@@ -963,8 +1055,12 @@ class LocalAIProvider implements AIProvider {
       }
       // Headlights & Taillights
       for (int d = -4; d <= 4; d++) {
-        if (vx + 75 < width) image.setPixel(vx + 75, vy + d, img.ColorRgb8(255, 255, 180));
-        if (vx - 75 >= 0) image.setPixel(vx - 75, vy + d, img.ColorRgb8(255, 30, 50));
+        if (vx + 75 < width) {
+          image.setPixel(vx + 75, vy + d, img.ColorRgb8(255, 255, 180));
+        }
+        if (vx - 75 >= 0) {
+          image.setPixel(vx - 75, vy + d, img.ColorRgb8(255, 30, 50));
+        }
       }
     } else if (isNature) {
       // --- Forest, Garden & Sunbeams ---
@@ -977,7 +1073,15 @@ class LocalAIProvider implements AIProvider {
           final rx = (sunX + cos(angle) * r).toInt();
           final ry = (sunY + sin(angle) * r).toInt();
           if (rx >= 0 && rx < width && ry >= 0 && ry < height) {
-            image.setPixel(rx, ry, img.ColorRgb8(cAccent.r.toInt(), cAccent.g.toInt(), cAccent.b.toInt()));
+            image.setPixel(
+              rx,
+              ry,
+              img.ColorRgb8(
+                cAccent.r.toInt(),
+                cAccent.g.toInt(),
+                cAccent.b.toInt(),
+              ),
+            );
           }
         }
       }
@@ -1003,7 +1107,15 @@ class LocalAIProvider implements AIProvider {
         for (int x = 0; x < width; x++) {
           final wy = yOffset + (sin((x + seed + wave * 40) / 35) * 14).toInt();
           for (int y = max(0, wy); y < height; y++) {
-            image.setPixel(x, y, img.ColorRgb8(waveColor.r.toInt() ~/ (wave + 1), waveColor.g.toInt() ~/ (wave + 1), waveColor.b.toInt() ~/ (wave + 1)));
+            image.setPixel(
+              x,
+              y,
+              img.ColorRgb8(
+                waveColor.r.toInt() ~/ (wave + 1),
+                waveColor.g.toInt() ~/ (wave + 1),
+                waveColor.b.toInt() ~/ (wave + 1),
+              ),
+            );
           }
         }
       }
@@ -1012,9 +1124,14 @@ class LocalAIProvider implements AIProvider {
       // Swirling Nebula Cloud (plasma math)
       for (int y = 0; y < height; y += 2) {
         for (int x = 0; x < width; x += 2) {
-          final v = sin(x / 30.0 + seed) + cos(y / 30.0 + seed) + sin((x + y) / 45.0);
+          final v =
+              sin(x / 30.0 + seed) + cos(y / 30.0 + seed) + sin((x + y) / 45.0);
           if (v > 0.8) {
-            final neb = img.ColorRgb8(cGlow.r.toInt() ~/ 2, cGlow.g.toInt() ~/ 3, cAccent.b.toInt() ~/ 2);
+            final neb = img.ColorRgb8(
+              cGlow.r.toInt() ~/ 2,
+              cGlow.g.toInt() ~/ 3,
+              cAccent.b.toInt() ~/ 2,
+            );
             image.setPixel(x, y, neb);
             if (x + 1 < width) image.setPixel(x + 1, y, neb);
             if (y + 1 < height) image.setPixel(x, y + 1, neb);
@@ -1028,14 +1145,26 @@ class LocalAIProvider implements AIProvider {
       for (int dy = -pr; dy <= pr; dy++) {
         for (int dx = -pr; dx <= pr; dx++) {
           if (dx * dx + dy * dy <= pr * pr) {
-            image.setPixel(px + dx, py + dy, img.ColorRgb8(cAccent.r.toInt(), cAccent.g.toInt(), cGlow.b.toInt()));
+            image.setPixel(
+              px + dx,
+              py + dy,
+              img.ColorRgb8(
+                cAccent.r.toInt(),
+                cAccent.g.toInt(),
+                cGlow.b.toInt(),
+              ),
+            );
           }
         }
       }
       // Planet Rings
       for (int rx = -pr * 2; rx <= pr * 2; rx++) {
         final ry = (rx * 0.35).toInt();
-        if ((rx.abs() > pr * 0.8) && px + rx >= 0 && px + rx < width && py + ry >= 0 && py + ry < height) {
+        if ((rx.abs() > pr * 0.8) &&
+            px + rx >= 0 &&
+            px + rx < width &&
+            py + ry >= 0 &&
+            py + ry < height) {
           image.setPixel(px + rx, py + ry, img.ColorRgb8(240, 240, 255));
         }
       }
@@ -1077,7 +1206,21 @@ class LocalAIProvider implements AIProvider {
           final px = (cx + cos(angle) * r).toInt();
           final py = (cy + sin(angle) * r).toInt();
           if (px >= 0 && px < width && py >= 0 && py < height) {
-            image.setPixel(px, py, (ring % 2 == 0) ? img.ColorRgb8(cGlow.r.toInt(), cGlow.g.toInt(), cGlow.b.toInt()) : img.ColorRgb8(cAccent.r.toInt(), cAccent.g.toInt(), cAccent.b.toInt()));
+            image.setPixel(
+              px,
+              py,
+              (ring % 2 == 0)
+                  ? img.ColorRgb8(
+                      cGlow.r.toInt(),
+                      cGlow.g.toInt(),
+                      cGlow.b.toInt(),
+                    )
+                  : img.ColorRgb8(
+                      cAccent.r.toInt(),
+                      cAccent.g.toInt(),
+                      cAccent.b.toInt(),
+                    ),
+            );
           }
         }
       }
@@ -1087,7 +1230,17 @@ class LocalAIProvider implements AIProvider {
     for (int i = 0; i < 60; i++) {
       final sx = random.nextInt(width);
       final sy = random.nextInt(height);
-      image.setPixel(sx, sy, (i % 2 == 0) ? img.ColorRgb8(255, 255, 255) : img.ColorRgb8(cAccent.r.toInt(), cAccent.g.toInt(), cAccent.b.toInt()));
+      image.setPixel(
+        sx,
+        sy,
+        (i % 2 == 0)
+            ? img.ColorRgb8(255, 255, 255)
+            : img.ColorRgb8(
+                cAccent.r.toInt(),
+                cAccent.g.toInt(),
+                cAccent.b.toInt(),
+              ),
+      );
     }
 
     // Encode to PNG bytes
@@ -1097,7 +1250,9 @@ class LocalAIProvider implements AIProvider {
     if (!dir.existsSync()) {
       await dir.create(recursive: true);
     }
-    final file = File('${dir.path}/local_gen_${DateTime.now().millisecondsSinceEpoch}.png');
+    final file = File(
+      '${dir.path}/local_gen_${DateTime.now().millisecondsSinceEpoch}.png',
+    );
     await file.writeAsBytes(pngBytes, flush: true);
     return file;
   }
