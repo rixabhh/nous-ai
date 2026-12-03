@@ -1,6 +1,4 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -400,7 +398,7 @@ class _ScrollToBottomFloatingButton extends StatelessWidget {
   }
 }
 
-/// Active Local Model Status Bar with Glowing Green Dot
+/// Active local model status and model picker entry point.
 class _LocalModelStatusBanner extends StatelessWidget {
   const _LocalModelStatusBanner({required this.model, required this.onTap});
 
@@ -495,53 +493,16 @@ class _StreamingBubble extends StatelessWidget {
   }
 }
 
-/// Live dedicated image generation card with fill bar and live elapsed time.
-class _ImageGenerationLoadingCard extends StatefulWidget {
+/// Truthful in-progress state for on-device image generation.
+class _ImageGenerationLoadingCard extends StatelessWidget {
   const _ImageGenerationLoadingCard({required this.prompt});
 
   final String prompt;
 
   @override
-  State<_ImageGenerationLoadingCard> createState() =>
-      _ImageGenerationLoadingCardState();
-}
-
-class _ImageGenerationLoadingCardState
-    extends State<_ImageGenerationLoadingCard>
-    with SingleTickerProviderStateMixin {
-  late Stopwatch _stopwatch;
-  late Timer _timer;
-  late AnimationController _pulseController;
-
-  @override
-  void initState() {
-    super.initState();
-    _stopwatch = Stopwatch()..start();
-    _timer = Timer.periodic(const Duration(milliseconds: 100), (t) {
-      if (mounted) setState(() {});
-    });
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    _stopwatch.stop();
-    _pulseController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final tokens = context.astryx;
-    final elapsedSec = (_stopwatch.elapsedMilliseconds / 1000.0);
-    // Smooth progress calculation asymptotic towards ~95%
-    final progress = (1.0 - exp(-elapsedSec / 4.0)).clamp(0.06, 0.96);
-
-    final cleanPrompt = widget.prompt
+    final cleanPrompt = prompt
         .replaceFirst(RegExp(r'^/image\s*', caseSensitive: false), '')
         .replaceFirst(RegExp(r'^/img\s*', caseSensitive: false), '')
         .trim();
@@ -551,186 +512,71 @@ class _ImageGenerationLoadingCardState
       child: Align(
         alignment: Alignment.centerLeft,
         child: Container(
-          width: MediaQuery.of(context).size.width * 0.86,
+          width: 760,
           decoration: BoxDecoration(
-            color: tokens.interactive,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: tokens.accent.withValues(
-                alpha: 0.35 + _pulseController.value * 0.35,
-              ),
-              width: 0.9,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: tokens.accent.withValues(
-                  alpha: 0.12 * _pulseController.value,
-                ),
-                blurRadius: 16,
-                spreadRadius: 1,
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: tokens.surface,
+            borderRadius: BorderRadius.circular(AstryxTokens.radiusContainer),
+            border: Border.all(color: tokens.border),
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AstryxTokens.radiusContainer),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Top Header Row
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: tokens.accent.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          AppIcons.image,
-                          size: 14,
-                          color: tokens.accent,
-                        ),
-                      ),
+                      Icon(AppIcons.image, size: 20, color: tokens.accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Generating Image…',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ),
-                      // Live Time Indicator
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.4),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: tokens.border.withValues(alpha: 0.3),
-                            width: 0.5,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.timer_outlined,
-                              size: 12,
-                              color: tokens.accent,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '${elapsedSec.toStringAsFixed(1)}s',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
+                          'Creating image',
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                // Center Art Placeholder Skeleton
                 Container(
-                  height: 130,
                   width: double.infinity,
                   margin: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: const EdgeInsets.all(AstryxTokens.space4),
                   decoration: BoxDecoration(
-                    color: tokens.border.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: tokens.border.withValues(alpha: 0.25),
-                      width: 0.6,
+                    color: tokens.interactive,
+                    borderRadius: BorderRadius.circular(
+                      AstryxTokens.radiusElement,
                     ),
                   ),
-                  child: Stack(
-                    alignment: Alignment.center,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Pulsing Glow Center Orb
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: tokens.accent.withValues(
-                                alpha: 0.2 + _pulseController.value * 0.25,
-                              ),
-                              blurRadius: 30,
-                              spreadRadius: 8,
-                            ),
-                          ],
+                      Icon(Icons.image_outlined, color: tokens.textSecondary),
+                      const SizedBox(width: AstryxTokens.space3),
+                      Expanded(
+                        child: Text(
+                          cleanPrompt.isEmpty
+                              ? 'Preparing your image'
+                              : cleanPrompt,
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
-                      ),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.auto_awesome_rounded,
-                            size: 26,
-                            color: tokens.accent.withValues(
-                              alpha: 0.8 + _pulseController.value * 0.2,
-                            ),
-                          ),
-                          if (cleanPrompt.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Text(
-                                '"$cleanPrompt"',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: tokens.textSecondary,
-                                  fontSize: 11.5,
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
                       ),
                     ],
                   ),
                 ),
 
-                // Bottom Progress Section
                 Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Smooth Filling Progress Bar
                       ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
-                          value: progress,
                           minHeight: 5,
                           backgroundColor: tokens.border.withValues(
                             alpha: 0.25,
@@ -741,25 +587,11 @@ class _ImageGenerationLoadingCardState
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Synthesizing diffusion steps…',
-                            style: TextStyle(
-                              color: tokens.textSecondary,
-                              fontSize: 11,
-                            ),
-                          ),
-                          Text(
-                            '${(progress * 100).toInt()}%',
-                            style: TextStyle(
-                              color: tokens.accent,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'This can take a few minutes on this device.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: tokens.textSecondary,
+                        ),
                       ),
                     ],
                   ),

@@ -146,7 +146,7 @@ class SettingsScreen extends ConsumerWidget {
                 AppSection(
                   title: 'Advanced',
                   description:
-                      'Technical controls for custom connections and model behavior.',
+                      'Optional controls for custom connections and model behavior.',
                   child: AppSurface(
                     padding: EdgeInsets.zero,
                     child: ExpansionTile(

@@ -1,7 +1,7 @@
 import '../../../core/models/chat_models.dart';
 
-/// One step in an agent run, shown in the terminal-styled timeline and
-/// persisted to the AgentRuns table as JSON.
+/// One step in an agent run, shown in the action timeline and persisted to the
+/// AgentRuns table as JSON.
 class AgentStep {
   const AgentStep({
     required this.type,
@@ -23,26 +23,25 @@ class AgentStep {
   final bool isError;
 
   Map<String, dynamic> toJson() => {
-        'type': type,
-        'timestamp': timestamp.toIso8601String(),
-        if (text != null) 'text': text,
-        if (toolName != null) 'toolName': toolName,
-        if (argumentsJson != null) 'argumentsJson': argumentsJson,
-        if (result != null) 'result': result,
-        'isError': isError,
-      };
+    'type': type,
+    'timestamp': timestamp.toIso8601String(),
+    if (text != null) 'text': text,
+    if (toolName != null) 'toolName': toolName,
+    if (argumentsJson != null) 'argumentsJson': argumentsJson,
+    if (result != null) 'result': result,
+    'isError': isError,
+  };
 
   factory AgentStep.fromJson(Map<String, dynamic> json) => AgentStep(
-        type: json['type'] as String,
-        timestamp:
-            DateTime.tryParse(json['timestamp'] as String? ?? '') ??
-                DateTime.now(),
-        text: json['text'] as String?,
-        toolName: json['toolName'] as String?,
-        argumentsJson: json['argumentsJson'] as String?,
-        result: json['result'] as String?,
-        isError: json['isError'] as bool? ?? false,
-      );
+    type: json['type'] as String,
+    timestamp:
+        DateTime.tryParse(json['timestamp'] as String? ?? '') ?? DateTime.now(),
+    text: json['text'] as String?,
+    toolName: json['toolName'] as String?,
+    argumentsJson: json['argumentsJson'] as String?,
+    result: json['result'] as String?,
+    isError: json['isError'] as bool? ?? false,
+  );
 }
 
 /// Live events emitted by the agent engine while running.

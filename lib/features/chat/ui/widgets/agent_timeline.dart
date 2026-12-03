@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:nous/app/theme/app_theme.dart';
 import 'package:nous/app/theme/astryx_tokens.dart';
-import 'package:nous/shared/widgets/app_icons.dart';
 import 'package:nous/features/agent/domain/agent_event.dart';
+import 'package:nous/shared/widgets/app_icons.dart';
 
-/// Modern executive live animated tool-call timeline shown during agent execution (compact agent-console style).
+/// A compact, human-readable summary of actions used for a response.
 class AgentTimeline extends StatefulWidget {
   const AgentTimeline({super.key, required this.steps, this.running = false});
 
@@ -20,177 +19,117 @@ class _AgentTimelineState extends State<AgentTimeline> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.astryx;
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     if (widget.steps.isEmpty && !widget.running) {
       return const SizedBox.shrink();
     }
 
-    final maxWidth = MediaQuery.of(context).size.width * 0.86;
-    final lastStep = widget.steps.isNotEmpty ? widget.steps.last : null;
-
-    String currentActionText;
-    if (widget.running) {
-      if (lastStep != null && lastStep.type == 'toolCall') {
-        currentActionText = 'Running ${lastStep.toolName}…';
-      } else if (lastStep != null && lastStep.type == 'observation') {
-        currentActionText = 'Analyzing results & planning next step…';
-      } else {
-        currentActionText = 'Agent planning actions…';
-      }
-    } else {
-      final toolCount = widget.steps.where((s) => s.type == 'toolCall').length;
-      currentActionText =
-          'Agent completed $toolCount action${toolCount == 1 ? '' : 's'}';
-    }
+    final tokens = context.astryx;
+    final theme = Theme.of(context);
+    final lastStep = widget.steps.lastOrNull;
+    final actionCount = widget.steps
+        .where((step) => step.type == 'toolCall')
+        .length;
+    final status = widget.running
+        ? switch (lastStep?.type) {
+            'toolCall' => 'Using ${_toolLabel(lastStep?.toolName)}…',
+            'observation' => 'Reviewing the result…',
+            _ => 'Preparing the next step…',
+          }
+        : '$actionCount action${actionCount == 1 ? '' : 's'} completed';
 
     return Align(
       alignment: Alignment.centerLeft,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        constraints: BoxConstraints(maxWidth: maxWidth),
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        constraints: const BoxConstraints(maxWidth: 760),
         decoration: BoxDecoration(
-          color: tokens.codeSurface,
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(16),
-            topRight: Radius.circular(16),
-            bottomLeft: Radius.circular(4),
-            bottomRight: Radius.circular(16),
-          ),
-          border: Border.all(
-            color: widget.running
-                ? tokens.accent.withValues(alpha: 0.45)
-                : tokens.border,
-            width: widget.running ? 1.0 : 0.8,
-          ),
-          boxShadow: widget.running
-              ? [
-                  BoxShadow(
-                    color: tokens.accent.withValues(alpha: 0.16),
-                    blurRadius: 12,
-                    spreadRadius: 1,
-                  ),
-                ]
-              : null,
+          color: tokens.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: tokens.border),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            InkWell(
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => setState(() => _expanded = !_expanded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                child: Row(
-                  children: [
-                    // Icon Badge
-                    Container(
-                      padding: const EdgeInsets.all(4.5),
-                      decoration: BoxDecoration(
-                        color: tokens.accent.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
-                          color: tokens.accent.withValues(alpha: 0.3),
-                          width: 0.6,
-                        ),
-                      ),
-                      child: Icon(
-                        widget.running ? AppIcons.zap : AppIcons.checkCircle2,
-                        size: 13,
-                        color: tokens.accent,
-                      ),
+            Semantics(
+              button: !widget.running,
+              expanded: _expanded,
+              liveRegion: widget.running,
+              label: 'Actions. $status',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: widget.running
+                    ? null
+                    : () => setState(() => _expanded = !_expanded),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 10,
                     ),
-                    const SizedBox(width: 8),
-
-                    // Status and action description
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
+                    child: Row(
+                      children: [
+                        Icon(
+                          widget.running ? AppIcons.zap : AppIcons.checkCircle2,
+                          size: 20,
+                          color: widget.running
+                              ? tokens.accent
+                              : tokens.success,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Agent Execution',
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.3,
-                                  color: tokens.accent,
+                                'Actions',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: tokens.textPrimary,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              if (widget.steps.isNotEmpty) ...[
-                                const SizedBox(width: 6),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 5,
-                                    vertical: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: tokens.accent.withValues(
-                                      alpha: 0.12,
-                                    ),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    '${widget.steps.length} step${widget.steps.length == 1 ? '' : 's'}',
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: tokens.accent,
-                                    ),
-                                  ),
+                              const SizedBox(height: 2),
+                              Text(
+                                status,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: tokens.textSecondary,
                                 ),
-                              ],
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 1.5),
-                          Text(
-                            currentActionText,
-                            style: AppTheme.mono(
-                              fontSize: 11,
-                              color: isDark
-                                  ? Colors.white70
-                                  : theme.colorScheme.onSurface,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-
-                    if (widget.running)
-                      SizedBox(
-                        width: 13,
-                        height: 13,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 1.8,
-                          color: tokens.accent,
                         ),
-                      )
-                    else
-                      Icon(
-                        _expanded ? AppIcons.chevronUp : AppIcons.chevronDown,
-                        size: 14,
-                        color: tokens.textSecondary,
-                      ),
-                  ],
+                        const SizedBox(width: 8),
+                        if (widget.running)
+                          SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: tokens.accent,
+                            ),
+                          )
+                        else
+                          Icon(
+                            _expanded
+                                ? AppIcons.chevronUp
+                                : AppIcons.chevronDown,
+                            size: 20,
+                            color: tokens.textSecondary,
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
             if (_expanded && widget.steps.isNotEmpty) ...[
               Divider(height: 1, color: tokens.border),
               Padding(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -215,43 +154,44 @@ class _StepRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.astryx;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final (marker, color) = switch (step.type) {
-      'toolCall' => ('⚡', tokens.accent),
-      'observation' when step.isError => ('✗', Colors.redAccent),
-      'observation' => ('✓', isDark ? Colors.tealAccent : Colors.teal),
-      'denied' => ('⛔', Colors.orangeAccent),
-      'error' => ('✗', Colors.redAccent),
-      _ => ('•', tokens.textSecondary),
+    final theme = Theme.of(context);
+    final (icon, color) = switch (step.type) {
+      'toolCall' => (AppIcons.zap, tokens.accent),
+      'observation' when step.isError => (AppIcons.alertCircle, tokens.error),
+      'observation' => (AppIcons.checkCircle2, tokens.success),
+      'denied' => (Icons.block_rounded, tokens.warning),
+      'error' => (AppIcons.alertCircle, tokens.error),
+      _ => (Icons.circle_outlined, tokens.textSecondary),
     };
-
     final detail = switch (step.type) {
-      'toolCall' => '${step.toolName}  ${_prettyArgs(step.argumentsJson)}',
-      'observation' when step.toolName == 'generate_image' =>
-        'Image generated and displayed.',
-      'observation' => step.result ?? '',
-      'denied' => 'Denied by user: ${step.toolName ?? ''}',
+      'toolCall' => 'Used ${_toolLabel(step.toolName)}',
+      'observation' when step.toolName == 'generate_image' => 'Image created',
+      'observation' when step.isError => step.result ?? 'Action failed',
+      'observation' => 'Action completed',
+      'denied' => 'Permission not granted for ${_toolLabel(step.toolName)}',
+      'error' => step.text ?? step.result ?? 'Action failed',
       _ => step.text ?? '',
     };
 
+    if (detail.isEmpty) return const SizedBox.shrink();
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(marker, style: AppTheme.mono(fontSize: 11, color: color)),
-          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Icon(icon, size: 18, color: color),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               detail,
-              maxLines: 4,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: AppTheme.mono(
-                fontSize: 11,
-                color: step.isError
-                    ? Colors.redAccent
-                    : Theme.of(context).colorScheme.onSurface,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: step.isError ? tokens.error : tokens.textPrimary,
               ),
             ),
           ),
@@ -259,9 +199,9 @@ class _StepRow extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _prettyArgs(String? json) {
-    if (json == null || json == '{}') return '';
-    return json.length > 120 ? '${json.substring(0, 120)}…' : json;
-  }
+String _toolLabel(String? toolName) {
+  final label = (toolName ?? 'an action').replaceAll('_', ' ').trim();
+  return label.isEmpty ? 'an action' : label;
 }

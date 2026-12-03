@@ -18,7 +18,8 @@ final mcpServersProvider = StreamProvider<List<McpServer>>((ref) {
 /// Live connection states keyed by server id.
 final mcpConnectionsProvider =
     NotifierProvider<McpConnectionsNotifier, Map<String, McpConnection>>(
-        McpConnectionsNotifier.new);
+      McpConnectionsNotifier.new,
+    );
 
 class McpConnectionsNotifier extends Notifier<Map<String, McpConnection>> {
   late final McpConnectionManager manager;
@@ -51,7 +52,10 @@ class McpConnectionsNotifier extends Notifier<Map<String, McpConnection>> {
   }
 
   Future<void> connectEnabled() async {
-    final enabled = await ref.read(appDatabaseProvider).mcpServersDao.getEnabled();
+    final enabled = await ref
+        .read(appDatabaseProvider)
+        .mcpServersDao
+        .getEnabled();
     for (final server in enabled) {
       await manager.connect(server);
     }
@@ -79,11 +83,10 @@ class McpActions {
     String transport, {
     Map<String, String> headers = const {},
   }) {
-    return _ref.read(mcpConnectionsProvider.notifier).manager.probe(
-          url,
-          transport,
-          headers: headers,
-        );
+    return _ref
+        .read(mcpConnectionsProvider.notifier)
+        .manager
+        .probe(url, transport, headers: headers);
   }
 
   Future<String> saveServer({
@@ -102,13 +105,15 @@ class McpActions {
     } else {
       await _ref.read(secureKeyStoreProvider).deleteMcpHeaders(serverId);
     }
-    await _dao.upsert(McpServersCompanion.insert(
-      id: serverId,
-      name: name,
-      transport: Value(transport),
-      url: url,
-      createdAt: DateTime.now(),
-    ));
+    await _dao.upsert(
+      McpServersCompanion.insert(
+        id: serverId,
+        name: name,
+        transport: Value(transport),
+        url: url,
+        createdAt: DateTime.now(),
+      ),
+    );
     if (connectNow) {
       final conn = _ref.read(mcpConnectionsProvider)[serverId];
       final server = McpServer(

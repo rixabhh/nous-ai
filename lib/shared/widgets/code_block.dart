@@ -7,7 +7,7 @@ import 'package:flutter_highlight/themes/atom-one-light.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/astryx_tokens.dart';
 
-/// Terminal-styled code block with language label and copy button.
+/// Code block with a language label and accessible copy action.
 class CodeBlock extends StatelessWidget {
   const CodeBlock({super.key, required this.code, this.language});
 
@@ -38,18 +38,20 @@ class CodeBlock extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    (language == null || language!.isEmpty) ? 'code' : language!,
+                    (language == null || language!.isEmpty)
+                        ? 'code'
+                        : language!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTheme.mono(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: tokens.textSecondary,
                     ),
                   ),
                 ),
-                InkWell(
-                  borderRadius: BorderRadius.circular(6),
-                  onTap: () {
+                IconButton(
+                  tooltip: 'Copy code',
+                  onPressed: () {
                     HapticFeedback.selectionClick();
                     Clipboard.setData(ClipboardData(text: code));
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -59,13 +61,10 @@ class CodeBlock extends StatelessWidget {
                       ),
                     );
                   },
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      Icons.copy_rounded,
-                      size: 14,
-                      color: tokens.textSecondary,
-                    ),
+                  icon: Icon(
+                    Icons.copy_rounded,
+                    size: 20,
+                    color: tokens.textSecondary,
                   ),
                 ),
               ],

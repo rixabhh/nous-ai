@@ -19,9 +19,7 @@ class LocalNotificationService {
     _isInitializing = true;
 
     try {
-      const androidSettings = AndroidInitializationSettings(
-        'ic_notification',
-      );
+      const androidSettings = AndroidInitializationSettings('ic_notification');
       const initSettings = InitializationSettings(android: androidSettings);
 
       await _plugin.initialize(initSettings);

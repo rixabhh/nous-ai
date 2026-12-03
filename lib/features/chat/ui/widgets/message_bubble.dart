@@ -8,7 +8,6 @@ import 'package:nous/app/theme/astryx_tokens.dart';
 import 'package:nous/core/db/app_database.dart' show Message;
 import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/shared/widgets/app_icons.dart';
-import 'package:nous/shared/widgets/app_logo.dart';
 import 'package:nous/features/chat/application/chat_controller.dart';
 import 'package:nous/features/chat/ui/widgets/markdown_message.dart';
 
@@ -51,39 +50,23 @@ class MessageBubble extends ConsumerWidget {
     final toolCalls = !isUser ? _getToolCalls() : const <ToolCallInfo>[];
     final maxWidth = isUser ? 560.0 : 760.0;
 
-    final liveTps = isStreaming
-        ? ref.watch(chatControllerProvider.select((s) => s.tokensPerSecond))
-        : null;
-    final cachedTps = ref.watch(
-      chatControllerProvider.select((s) => s.messageSpeeds[message.id]),
-    );
-    final speed = liveTps ?? cachedTps;
-
     return Align(
       alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         constraints: BoxConstraints(maxWidth: maxWidth),
-        decoration: BoxDecoration(
-          color: isUser
-              ? tokens.accent.withValues(alpha: 0.15)
-              : tokens.surface,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(isUser ? 16 : 4),
-            bottomRight: Radius.circular(isUser ? 4 : 16),
-          ),
-          border: Border.all(
-            color: isUser
-                ? tokens.accent.withValues(alpha: 0.35)
-                : tokens.border,
-            width: 0.8,
-          ),
-        ),
+        decoration: isUser
+            ? BoxDecoration(
+                color: tokens.accentMuted,
+                borderRadius: BorderRadius.circular(
+                  AstryxTokens.radiusContainer,
+                ),
+                border: Border.all(color: tokens.accent.withValues(alpha: .4)),
+              )
+            : null,
         padding: EdgeInsets.symmetric(
-          horizontal: isUser ? 12 : 14,
-          vertical: isUser ? 8 : 10,
+          horizontal: isUser ? 14 : 4,
+          vertical: isUser ? 10 : 8,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -91,96 +74,21 @@ class MessageBubble extends ConsumerWidget {
               ? CrossAxisAlignment.end
               : CrossAxisAlignment.start,
           children: [
-            // Top Header for Assistant Message
-            if (!isUser) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Left: Avatar + Title + Tools Badge
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const AppLogo(size: 20),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Nous',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: tokens.textPrimary,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                      if (toolCalls.isNotEmpty) ...[
-                        const SizedBox(width: 8),
-                        Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              _showToolInspectorSheet(context, toolCalls);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 7,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: tokens.accent.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: tokens.accent.withValues(alpha: 0.35),
-                                  width: 0.6,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    AppIcons.wrench,
-                                    size: 10,
-                                    color: tokens.accent,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${toolCalls.length} tool${toolCalls.length == 1 ? '' : 's'}',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      color: tokens.accent,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Icon(
-                                    Icons.keyboard_arrow_right_rounded,
-                                    size: 12,
-                                    color: tokens.accent,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (isStreaming) ...[
-                        const SizedBox(width: 8),
-                        _PulsingDot(color: tokens.accent),
-                      ],
-                    ],
+            if (!isUser && toolCalls.isNotEmpty) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () {
+                    HapticFeedback.selectionClick();
+                    _showToolInspectorSheet(context, toolCalls);
+                  },
+                  icon: const Icon(AppIcons.wrench, size: 18),
+                  label: Text(
+                    'Review ${toolCalls.length} action${toolCalls.length == 1 ? '' : 's'}',
                   ),
-
-                  // Right: 3-Dot More Action Menu
-                  _MessageTopMenu(
-                    message: message,
-                    toolCalls: toolCalls,
-                    isLastAssistant: isLastAssistant,
-                    isStreaming: isStreaming,
-                  ),
-                ],
+                ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AstryxTokens.space1),
             ],
 
             if (message.attachmentsJson != null) ...[
@@ -207,7 +115,7 @@ class MessageBubble extends ConsumerWidget {
 
             const SizedBox(height: 4),
 
-            // Actions & Speed row
+            // Message actions
             if (isUser)
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -229,41 +137,23 @@ class MessageBubble extends ConsumerWidget {
               )
             else
               Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Left: Action icons
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ActionIcon(
-                        icon: AppIcons.copy,
-                        tooltip: 'Copy',
-                        onTap: () {
-                          Clipboard.setData(
-                            ClipboardData(text: message.content),
-                          );
-                        },
-                      ),
-                      if (isLastAssistant && !isStreaming)
-                        _ActionIcon(
-                          icon: AppIcons.rotateCcw,
-                          tooltip: 'Regenerate',
-                          onTap: () => ref
-                              .read(chatControllerProvider.notifier)
-                              .regenerate(),
-                        ),
-                    ],
+                  _ActionIcon(
+                    icon: AppIcons.copy,
+                    tooltip: 'Copy response',
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: message.content));
+                    },
                   ),
-
-                  // Right Bottom: Speed Token Generation Indicator
-                  _SpeedBadge(
-                    speed: speed,
-                    isStreaming: isStreaming,
-                    completionTokens: message.completionTokens,
-                    tokens: tokens,
-                  ),
+                  if (isLastAssistant && !isStreaming)
+                    _ActionIcon(
+                      icon: AppIcons.rotateCcw,
+                      tooltip: 'Generate another response',
+                      onTap: () => ref
+                          .read(chatControllerProvider.notifier)
+                          .regenerate(),
+                    ),
                 ],
               ),
           ],
@@ -304,113 +194,7 @@ class MessageBubble extends ConsumerWidget {
   }
 }
 
-/// 3-Dot Action Button at the top right of the message bubble
-class _MessageTopMenu extends ConsumerWidget {
-  const _MessageTopMenu({
-    required this.message,
-    required this.toolCalls,
-    required this.isLastAssistant,
-    required this.isStreaming,
-  });
-
-  final Message message;
-  final List<ToolCallInfo> toolCalls;
-  final bool isLastAssistant;
-  final bool isStreaming;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.astryx;
-
-    return Theme(
-      data: Theme.of(context).copyWith(
-        popupMenuTheme: PopupMenuThemeData(
-          color: Theme.of(context).colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: tokens.border, width: 0.8),
-          ),
-        ),
-      ),
-      child: PopupMenuButton<String>(
-        padding: EdgeInsets.zero,
-        iconSize: 15,
-        constraints: const BoxConstraints(minWidth: 160),
-        icon: Icon(
-          Icons.more_horiz_rounded,
-          size: 16,
-          color: tokens.textSecondary.withValues(alpha: 0.6),
-        ),
-        onSelected: (action) {
-          HapticFeedback.selectionClick();
-          switch (action) {
-            case 'tools':
-              _showToolInspectorSheet(context, toolCalls);
-              break;
-            case 'copy':
-              Clipboard.setData(ClipboardData(text: message.content));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Message copied to clipboard'),
-                  duration: Duration(seconds: 1),
-                ),
-              );
-              break;
-            case 'regenerate':
-              ref.read(chatControllerProvider.notifier).regenerate();
-              break;
-          }
-        },
-        itemBuilder: (context) => [
-          if (toolCalls.isNotEmpty)
-            PopupMenuItem<String>(
-              value: 'tools',
-              height: 36,
-              child: Row(
-                children: [
-                  Icon(AppIcons.wrench, size: 14, color: tokens.accent),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Inspect Tools (${toolCalls.length})',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: tokens.accent,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          const PopupMenuItem<String>(
-            value: 'copy',
-            height: 36,
-            child: Row(
-              children: [
-                Icon(AppIcons.copy, size: 14),
-                SizedBox(width: 8),
-                Text('Copy Response', style: TextStyle(fontSize: 12)),
-              ],
-            ),
-          ),
-          if (isLastAssistant && !isStreaming)
-            const PopupMenuItem<String>(
-              value: 'regenerate',
-              height: 36,
-              child: Row(
-                children: [
-                  Icon(AppIcons.rotateCcw, size: 14),
-                  SizedBox(width: 8),
-                  Text('Regenerate', style: TextStyle(fontSize: 12)),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Opens the Executive Tool Inspector Modal Sheet
+/// Opens the detailed action sheet for this response.
 void _showToolInspectorSheet(
   BuildContext context,
   List<ToolCallInfo> toolCalls,
@@ -433,7 +217,6 @@ class _ToolInspectorSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.astryx;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       constraints: BoxConstraints(
@@ -487,17 +270,10 @@ class _ToolInspectorSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('Actions used', style: theme.textTheme.titleMedium),
                     Text(
-                      'Tool Execution Details',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    Text(
-                      '${toolCalls.length} tool${toolCalls.length == 1 ? '' : 's'} executed during this turn',
-                      style: TextStyle(
-                        fontSize: 11.5,
+                      '${toolCalls.length} action${toolCalls.length == 1 ? '' : 's'} completed for this response',
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: tokens.textSecondary,
                       ),
                     ),
@@ -505,6 +281,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
+                tooltip: 'Close action details',
                 icon: const Icon(Icons.close_rounded, size: 20),
                 onPressed: () => Navigator.of(context).pop(),
               ),
@@ -531,7 +308,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                     ),
                     border: Border.all(
                       color: isError
-                          ? Colors.redAccent.withValues(alpha: 0.4)
+                          ? tokens.error.withValues(alpha: 0.4)
                           : tokens.border,
                       width: 0.8,
                     ),
@@ -547,9 +324,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                                 ? AppIcons.alertCircle
                                 : AppIcons.checkCircle2,
                             size: 14,
-                            color: isError
-                                ? Colors.redAccent
-                                : (isDark ? Colors.tealAccent : Colors.teal),
+                            color: isError ? tokens.error : tokens.success,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -558,9 +333,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                               style: AppTheme.mono(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
-                                color: isDark
-                                    ? Colors.white
-                                    : theme.colorScheme.onSurface,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),
@@ -570,19 +343,16 @@ class _ToolInspectorSheet extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color:
-                                  (isError ? Colors.redAccent : tokens.accent)
-                                      .withValues(alpha: 0.12),
+                              color: (isError ? tokens.error : tokens.success)
+                                  .withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
-                              isError ? 'Error' : 'Executed',
+                              isError ? 'Failed' : 'Complete',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: isError
-                                    ? Colors.redAccent
-                                    : tokens.accent,
+                                color: isError ? tokens.error : tokens.success,
                               ),
                             ),
                           ),
@@ -597,38 +367,25 @@ class _ToolInspectorSheet extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'PARAMETERS',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.6,
+                              'Inputs',
+                              style: theme.textTheme.labelMedium?.copyWith(
                                 color: tokens.textSecondary,
                               ),
                             ),
-                            InkWell(
-                              onTap: () {
+                            TextButton(
+                              onPressed: () {
                                 HapticFeedback.lightImpact();
                                 Clipboard.setData(
                                   ClipboardData(text: tool.argumentsJson),
                                 );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Parameters copied'),
+                                    content: Text('Inputs copied'),
                                     duration: Duration(seconds: 1),
                                   ),
                                 );
                               },
-                              child: Padding(
-                                padding: const EdgeInsets.all(2),
-                                child: Text(
-                                  'Copy',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: tokens.accent,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
+                              child: const Text('Copy inputs'),
                             ),
                           ],
                         ),
@@ -647,7 +404,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                           child: SelectableText(
                             tool.argumentsJson,
                             style: AppTheme.mono(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: tokens.textSecondary,
                             ),
                           ),
@@ -661,38 +418,25 @@ class _ToolInspectorSheet extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'OUTPUT',
-                              style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.6,
+                              'Result',
+                              style: theme.textTheme.labelMedium?.copyWith(
                                 color: tokens.textSecondary,
                               ),
                             ),
-                            InkWell(
-                              onTap: () {
+                            TextButton(
+                              onPressed: () {
                                 HapticFeedback.lightImpact();
                                 Clipboard.setData(
                                   ClipboardData(text: tool.result!),
                                 );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Output copied'),
+                                    content: Text('Result copied'),
                                     duration: Duration(seconds: 1),
                                   ),
                                 );
                               },
-                              child: Padding(
-                                padding: const EdgeInsets.all(2),
-                                child: Text(
-                                  'Copy',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: tokens.accent,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
+                              child: const Text('Copy result'),
                             ),
                           ],
                         ),
@@ -706,7 +450,7 @@ class _ToolInspectorSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: isError
-                                  ? Colors.redAccent.withValues(alpha: 0.3)
+                                  ? tokens.error.withValues(alpha: 0.3)
                                   : tokens.border,
                               width: 0.6,
                             ),
@@ -715,9 +459,9 @@ class _ToolInspectorSheet extends StatelessWidget {
                             child: SelectableText(
                               tool.result!,
                               style: AppTheme.mono(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: isError
-                                    ? Colors.redAccent
+                                    ? tokens.error
                                     : Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
@@ -749,16 +493,15 @@ class _ActionIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: () {
+    return IconButton(
+      tooltip: tooltip,
+      iconSize: 18,
+      color: context.astryx.textSecondary,
+      onPressed: () {
         HapticFeedback.selectionClick();
         onTap();
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Icon(icon, size: 13, color: context.astryx.textSecondary),
-      ),
+      icon: Icon(icon),
     );
   }
 }
@@ -818,128 +561,14 @@ class _ThinkingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _PulsingDot(color: color),
-          const SizedBox(width: 6),
-          Text(
-            'Working…',
-            style: TextStyle(
-              fontSize: 12,
-              fontStyle: FontStyle.italic,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PulsingDot extends StatefulWidget {
-  const _PulsingDot({required this.color});
-
-  final Color color;
-
-  @override
-  State<_PulsingDot> createState() => _PulsingDotState();
-}
-
-class _PulsingDotState extends State<_PulsingDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-      child: Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
-      ),
-    );
-  }
-}
-
-/// Minimalist token speed indicator in right bottom corner of assistant message container.
-class _SpeedBadge extends StatelessWidget {
-  const _SpeedBadge({
-    required this.speed,
-    required this.isStreaming,
-    this.completionTokens,
-    required this.tokens,
-  });
-
-  final double? speed;
-  final bool isStreaming;
-  final int? completionTokens;
-  final AstryxTokens tokens;
-
-  @override
-  Widget build(BuildContext context) {
-    if (speed == null && !isStreaming && completionTokens == null) {
-      return const SizedBox.shrink();
-    }
-
-    String label;
-    if (speed != null && speed! > 0) {
-      label = '${speed!.toStringAsFixed(1)} tok/s';
-    } else if (isStreaming) {
-      label = 'streaming…';
-    } else if (completionTokens != null && completionTokens! > 0) {
-      label = '$completionTokens tok';
-    } else {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(left: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: isStreaming
-            ? tokens.accent.withValues(alpha: 0.12)
-            : tokens.textSecondary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AstryxTokens.radiusElement),
-        border: Border.all(
-          color: isStreaming
-              ? tokens.accent.withValues(alpha: 0.3)
-              : tokens.border.withValues(alpha: 0.4),
-          width: 0.6,
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Text(
+          'Working…',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color),
         ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            AppIcons.zap,
-            size: 10,
-            color: isStreaming ? tokens.accent : tokens.textSecondary,
-          ),
-          const SizedBox(width: 3),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'monospace',
-              color: isStreaming ? tokens.accent : tokens.textSecondary,
-              letterSpacing: -0.2,
-            ),
-          ),
-        ],
       ),
     );
   }

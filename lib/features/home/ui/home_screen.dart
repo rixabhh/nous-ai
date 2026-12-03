@@ -15,7 +15,6 @@ import '../../chat/ui/widgets/execution_mode_menu.dart';
 import '../../conversations/application/conversations_controller.dart';
 import '../../local_models/data/local_model_store.dart';
 import '../../providers/application/providers_controller.dart';
-import '../../telegram/telegram_service.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, required this.onOpenActivity});
@@ -68,7 +67,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final providerState = ref.watch(providerConfigsProvider);
     final providers = providerState.valueOrNull ?? const [];
     final chatState = ref.watch(chatControllerProvider);
-    final telegram = ref.watch(telegramServiceProvider);
     final localModel = ref.watch(localModelStoreProvider).activeModel;
     final localReady = localModel?.isLoadedInRam ?? false;
     final ready = providers.isNotEmpty || chatState.demoMode || localReady;
@@ -77,36 +75,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ready &&
         !chatState.isGenerating &&
         _commandController.text.trim().isNotEmpty;
-
-    final inference = providerState.isLoading
-        ? const _Readiness(
-            label: 'Checking',
-            status: AppStatus.neutral,
-            detail: 'Checking your AI connection.',
-          )
-        : localReady
-        ? _Readiness(
-            label: 'On device',
-            status: AppStatus.success,
-            detail: '${localModel!.name} is ready on this device.',
-          )
-        : providers.isNotEmpty
-        ? _Readiness(
-            label: 'Connected',
-            status: AppStatus.success,
-            detail: '${providers.first.name} can handle new requests.',
-          )
-        : chatState.demoMode
-        ? const _Readiness(
-            label: 'Demo',
-            status: AppStatus.info,
-            detail: 'Demo answers are available without an account.',
-          )
-        : const _Readiness(
-            label: 'Set up',
-            status: AppStatus.warning,
-            detail: 'Connect an AI service before starting your first request.',
-          );
 
     return SafeArea(
       bottom: false,
@@ -183,10 +151,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                       const SizedBox(height: AstryxTokens.space10),
-                      _HomeDetails(
-                        wide: constraints.maxWidth >= 760,
-                        inference: inference,
-                        telegram: telegram,
+                      _RecentWork(
                         conversations:
                             ref.watch(conversationsProvider).valueOrNull ??
                             const [],
@@ -396,191 +361,6 @@ class _RunningBanner extends StatelessWidget {
   }
 }
 
-class _HomeDetails extends StatelessWidget {
-  const _HomeDetails({
-    required this.wide,
-    required this.inference,
-    required this.telegram,
-    required this.conversations,
-    required this.onOpenConversation,
-  });
-
-  final bool wide;
-  final _Readiness inference;
-  final TelegramServiceState telegram;
-  final List<Conversation> conversations;
-  final ValueChanged<String> onOpenConversation;
-
-  @override
-  Widget build(BuildContext context) {
-    final connections = _Connections(inference: inference, telegram: telegram);
-    final recent = _RecentWork(
-      conversations: conversations,
-      onOpenConversation: onOpenConversation,
-    );
-
-    if (!wide) {
-      return Column(
-        children: [
-          connections,
-          const SizedBox(height: AstryxTokens.space8),
-          recent,
-        ],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(flex: 6, child: connections),
-        const SizedBox(width: AstryxTokens.space6),
-        Expanded(flex: 4, child: recent),
-      ],
-    );
-  }
-}
-
-class _Connections extends StatelessWidget {
-  const _Connections({required this.inference, required this.telegram});
-
-  final _Readiness inference;
-  final TelegramServiceState telegram;
-
-  @override
-  Widget build(BuildContext context) {
-    final telegramReadiness = switch (telegram.status) {
-      TelegramBridgeStatus.polling => _Readiness(
-        label: 'Connected',
-        status: AppStatus.success,
-        detail: telegram.botName == null
-            ? 'Remote requests are available.'
-            : '${telegram.botName} can receive remote requests.',
-      ),
-      TelegramBridgeStatus.error => _Readiness(
-        label: 'Needs attention',
-        status: AppStatus.error,
-        detail: telegram.lastError ?? 'Telegram could not connect.',
-      ),
-      TelegramBridgeStatus.disabled => const _Readiness(
-        label: 'Optional',
-        status: AppStatus.neutral,
-        detail: 'Connect Telegram if you want to send requests remotely.',
-      ),
-    };
-
-    return AppSection(
-      title: 'Connections',
-      description:
-          'Only an AI service is needed to begin. Device and remote controls are optional.',
-      child: AppSurface(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            _ReadinessRow(
-              icon: Icons.cloud_outlined,
-              title: 'AI service',
-              readiness: inference,
-              onTap: () => context.push(AppRoutes.settingsProviders),
-            ),
-            const Divider(height: 1),
-            _ReadinessRow(
-              icon: Icons.send_outlined,
-              title: 'Remote access',
-              readiness: telegramReadiness,
-              onTap: () => context.push(AppRoutes.settingsTelegram),
-            ),
-            const Divider(height: 1),
-            const _ReadinessRow(
-              icon: Icons.touch_app_outlined,
-              title: 'Control apps',
-              readiness: _Readiness(
-                label: 'Coming later',
-                status: AppStatus.neutral,
-                detail: 'Android app control is not available in this build.',
-              ),
-            ),
-            const Divider(height: 1),
-            const _ReadinessRow(
-              icon: Icons.admin_panel_settings_outlined,
-              title: 'Power mode',
-              readiness: _Readiness(
-                label: 'Coming later',
-                status: AppStatus.neutral,
-                detail:
-                    'Advanced device control is not available in this build.',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ReadinessRow extends StatelessWidget {
-  const _ReadinessRow({
-    required this.icon,
-    required this.title,
-    required this.readiness,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final _Readiness readiness;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: onTap != null,
-      label: '$title, ${readiness.label}. ${readiness.detail}',
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AstryxTokens.space4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 22, color: context.astryx.textSecondary),
-              const SizedBox(width: AstryxTokens.space3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: AstryxTokens.space1),
-                    Text(
-                      readiness.detail,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.astryx.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AstryxTokens.space2),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: StatusPill(
-                        label: readiness.label,
-                        status: readiness.status,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onTap != null) ...[
-                const SizedBox(width: AstryxTokens.space2),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: context.astryx.textSecondary,
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _RecentWork extends StatelessWidget {
   const _RecentWork({
     required this.conversations,
@@ -694,16 +474,4 @@ class _RecentWorkRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Readiness {
-  const _Readiness({
-    required this.label,
-    required this.status,
-    required this.detail,
-  });
-
-  final String label;
-  final AppStatus status;
-  final String detail;
 }

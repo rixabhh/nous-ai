@@ -46,7 +46,7 @@ class _SplashScreenState extends State<SplashScreen> {
             Text('Nous', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 6),
             Text(
-              'Your pocket AI agent',
+              'Your work, under your control',
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(color: tokens.textSecondary),

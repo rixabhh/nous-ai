@@ -1,12 +1,12 @@
 # Development state
 
-Updated: 2026-12-02
+Updated: 2026-12-03
 Repository: `rixabhh/nous-ai`  
 Branch: `phase/01-foundation-ui`  
 Base: `main` at `8457a7d`  
 Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.9 — Onboarding, Settings, and secondary-screen overhaul
-Previous subphase commit: `adb6951`
+Subphase: 1.11 — Phase 1 verification and cleanup
+Previous subphase commit: `154ab44`
 
 ## Completed through this subphase
 
@@ -155,6 +155,22 @@ Previous subphase commit: `adb6951`
 - Fixed Home's no-provider path to select the ready on-device model before
   sending, so Start carries the original request directly into Activity rather
   than asking the user to type it again.
+- Removed Home's repeated Connections block and unavailable capability rows;
+  first run now has one setup action while preserving the user's draft.
+- Replaced the animated image-generation percentage and synthetic stage copy
+  with a truthful indeterminate state and device-aware duration guidance.
+- Made assistant responses content-first by removing repeated branding,
+  duplicate menus, and raw token-speed chrome; response and tool actions now
+  appear once with accessible 48 dp targets.
+- Rebuilt the action timeline around readable outcomes, semantic Astryx icons,
+  and explicit disclosure instead of tiny console text, Unicode markers, raw
+  arguments, glow, and infrastructure-first labels.
+- Simplified generated-image and table actions, removed decorative surface
+  shadows, replaced technical snackbars with recovery language, and restored
+  48 dp copy, save, expand, and spreadsheet actions.
+- Captured the implemented visual system in `DESIGN.md` and
+  `.impeccable/design.json`, including the Deterministic Path direction,
+  normative tokens, component rules, and anti-slop guardrails.
 
 ## Checks
 
@@ -270,13 +286,34 @@ Previous subphase commit: `adb6951`
   rather than reusing the debug key.
 - Impeccable project setup records the code-first build path and its doctor
   reports no remaining setup findings.
+- The final Impeccable native audit scored 17/20 (Good): no P0/P1 UI issue is
+  open; current-build TalkBack/device refresh, advanced window states, and
+  representative release performance remain explicit verification gaps. The
+  persisted report is under `.impeccable/audit/` and remains gitignored.
+- Final formatting and Flutter analysis report no issues; all 56 tests pass,
+  including the action-timeline privacy/readability and 48 dp table-action
+  regressions added during cleanup.
+- The final debug APK built at 215,688,154 bytes with SHA-256
+  `4448B4ECAB8C701E164A955820AA92C533495F4892E65FAAA68D3813DA7CDBE1`.
+- The final R8/resource-shrunk ARM64 release APK built at 30,852,678 bytes with
+  SHA-256
+  `85ECE0224454F457B5A26AF2AE703D4CF94999E37597210004E1317BE18BB6A3`.
+  It is 16 KB zip-aligned, unsigned by design, and contains only ARM64 native
+  libraries including `libomp.so`.
+- Final `aapt2` inspection reports package `com.nous.agent`, label `Nous`,
+  launch activity `com.nous.agent.MainActivity`, minimum API 26, target API 36,
+  compile API 37, and native code `arm64-v8a`.
+- Final UI source checks find no application `BackdropFilter`, raw
+  red/teal/orange status colors, explicit sub-48 dp action size, tiny
+  user-facing type below 12 px, synthetic speed label, or legacy agent-console
+  copy in the audited path.
 
 ## Current limitations and risks
 
 - The release artifact is intentionally unsigned until production keystore
   values are supplied through the documented environment-only contract.
-- Android app control and Power mode are deliberately labeled unavailable on
-  Home until Phase 3 supplies real capability probes and setup flows.
+- Android app control and Power mode remain unimplemented until Phase 3; the
+  Home common path no longer advertises unavailable controls.
 - Skills intentionally shows truthful pre-compiler/community guidance until
   later phases implement real compiled and signed community routines.
 - Engineering similarity screening is not a substitute for formal trademark
@@ -304,9 +341,12 @@ Previous subphase commit: `adb6951`
   hidden until the next subphase supplies a verified catalog and profiler.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
+- ADB did not expose the Galaxy Tab during the final cleanup build, so the
+  exact Phase 1 artifact still needs a refreshed TalkBack, landscape,
+  split-screen, keyboard-inset, and screenshot pass on hardware.
 
 ## Next action
 
-Complete Subphase 1.11: run the final cross-screen legacy-UX, accessibility,
-identity, and artifact audit, then open the Phase 1 pull request. Capability-
-aware model discovery begins on the fresh Phase 2 hardware/inference branch.
+Open the Phase 1 pull request from `phase/01-foundation-ui`. Capability-aware
+model discovery begins only after Phase 1 review, on the fresh
+`phase/02-hardware-inference` branch.

@@ -54,8 +54,7 @@ Future<String> readDioErrorMessage(DioException e) async {
   final res = e.response;
   if (res == null) {
     return switch (e.type) {
-      DioExceptionType.connectionTimeout ||
-      DioExceptionType.receiveTimeout =>
+      DioExceptionType.connectionTimeout || DioExceptionType.receiveTimeout =>
         'Connection timed out. Check the base URL and network.',
       DioExceptionType.connectionError =>
         'Could not connect to host. Check base URL or network.',
@@ -112,8 +111,7 @@ String dioErrorMessage(DioException e) {
   }
   if (data is String && data.isNotEmpty && data.length < 300) return data;
   return switch (e.type) {
-    DioExceptionType.connectionTimeout ||
-    DioExceptionType.receiveTimeout =>
+    DioExceptionType.connectionTimeout || DioExceptionType.receiveTimeout =>
       'Connection timed out. Check the base URL and network.',
     DioExceptionType.connectionError =>
       'Could not connect. Check the base URL and network.',

@@ -104,7 +104,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.textContaining('Line 1: Hello from AI'), findsOneWidget);
-    expect(find.text('Nous'), findsOneWidget);
+    expect(find.byTooltip('Copy response'), findsOneWidget);
+    expect(
+      tester.getSize(find.byTooltip('Copy response')).height,
+      greaterThanOrEqualTo(48),
+    );
+    expect(find.text('Nous'), findsNothing);
     expect(find.text('Strike'), findsNothing);
   });
 }

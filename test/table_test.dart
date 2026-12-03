@@ -44,9 +44,15 @@ Let me know if you need anything else!
 
       await tester.pumpAndSettle();
 
-      // Check that TABLE badge / header is found
-      expect(find.textContaining('TABLE (3 rows · 4 cols)'), findsOneWidget);
-      expect(find.text('Swipe'), findsOneWidget);
+      expect(find.text('3 rows · 4 columns'), findsOneWidget);
+      expect(find.byTooltip('View full table'), findsOneWidget);
+      expect(find.byTooltip('Copy table'), findsOneWidget);
+      for (final button in find.byType(IconButton).evaluate()) {
+        expect(
+          tester.getSize(find.byWidget(button.widget)).height,
+          greaterThanOrEqualTo(48),
+        );
+      }
 
       // Check that repository names are rendered cleanly
       expect(find.text('Nous Core'), findsOneWidget);

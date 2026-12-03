@@ -306,13 +306,6 @@ class _InteractiveImageCard extends StatelessWidget {
             color: tokens.accent.withValues(alpha: 0.35),
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.25),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
@@ -326,64 +319,41 @@ class _InteractiveImageCard extends StatelessWidget {
                 child: imageWidget,
               ),
 
-              // Top Actions: Zoom & Quick Download
+              // Image actions stay visible without covering the image content.
               Positioned(
                 right: 8,
                 top: 8,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Download Button
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () => _downloadImage(context, localFile, uriStr),
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.65),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              width: 0.6,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.download_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
+                    IconButton.filled(
+                      tooltip: 'Save image',
+                      onPressed: () =>
+                          _downloadImage(context, localFile, uriStr),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.72),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.25),
                         ),
                       ),
+                      icon: const Icon(Icons.download_rounded, size: 20),
                     ),
                     const SizedBox(width: 6),
-                    // Fullscreen Zoom Button
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(20),
-                        onTap: () {
-                          HapticFeedback.lightImpact();
-                          _openFullScreenViewer(context, localFile, uriStr);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(6),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.65),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                              width: 0.6,
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.fullscreen_rounded,
-                            color: Colors.white,
-                            size: 16,
-                          ),
+                    IconButton.filled(
+                      tooltip: 'View full screen',
+                      onPressed: () {
+                        HapticFeedback.lightImpact();
+                        _openFullScreenViewer(context, localFile, uriStr);
+                      },
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.black.withValues(alpha: 0.72),
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.25),
                         ),
                       ),
+                      icon: const Icon(Icons.fullscreen_rounded, size: 20),
                     ),
                   ],
                 ),
@@ -463,60 +433,16 @@ class _InteractiveImageCard extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Row(
-              children: [
-                const Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.white,
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        savedNative
-                            ? 'Saved to Phone Gallery'
-                            : 'Saved in Nous',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 13,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        savedNative
-                            ? 'Album: Pictures / Nous'
-                            : 'Available in the Gallery tab',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Colors.white70,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            content: Text(
+              savedNative ? 'Saved to your gallery' : 'Saved in Nous Gallery',
             ),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            duration: const Duration(seconds: 3),
           ),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save image: $e'),
-            backgroundColor: Colors.redAccent,
-          ),
+          const SnackBar(content: Text('Couldn\'t save the image. Try again.')),
         );
       }
     }
@@ -539,9 +465,8 @@ class _InteractiveImageCard extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to share image: $e'),
-            backgroundColor: Colors.redAccent,
+          const SnackBar(
+            content: Text('Couldn\'t share the image. Try again.'),
           ),
         );
       }
@@ -778,7 +703,7 @@ class _CodeElementBuilder extends MarkdownElementBuilder {
   }
 }
 
-/// Executive Horizontally Scrollable Markdown Table Card (compact agent-console style)
+/// Horizontally scrollable table with accessible actions.
 class _ModernMarkdownTable extends StatefulWidget {
   const _ModernMarkdownTable({required this.headers, required this.rows});
 
@@ -849,20 +774,13 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                 : tokens.border,
             width: 0.8,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Top action bar with table label, scroll hint & buttons
+            // Table summary and actions
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
@@ -876,67 +794,27 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
               ),
               child: Row(
                 children: [
-                  // Left: Table Icon & Row Count
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.table_chart_rounded,
-                        size: 13,
-                        color: tokens.accent,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'TABLE (${widget.rows.length} rows · $columnCount cols)',
-                        style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.4,
-                          color: tokens.accent,
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    Icons.table_chart_rounded,
+                    size: 20,
+                    color: tokens.accent,
                   ),
-                  const Spacer(),
-
-                  // Horizontal Scroll indicator pill
-                  if (isScrollable) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.accent.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.swap_horiz_rounded,
-                            size: 11,
-                            color: tokens.accent,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            'Swipe',
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: FontWeight.w600,
-                              color: tokens.accent,
-                            ),
-                          ),
-                        ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${widget.rows.length} rows · $columnCount columns',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: tokens.textSecondary,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                  ],
+                  ),
 
                   // Expand Fullscreen Button
                   _TableActionBtn(
                     icon: Icons.open_in_full_rounded,
-                    tooltip: 'Expand Table',
+                    tooltip: 'View full table',
                     onTap: () {
                       HapticFeedback.selectionClick();
                       _showFullScreenTableDialog(
@@ -951,7 +829,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                   // Copy Table Button
                   _TableActionBtn(
                     icon: AppIcons.copy,
-                    tooltip: 'Copy Table',
+                    tooltip: 'Copy table',
                     onTap: () {
                       HapticFeedback.lightImpact();
                       final tableMd = _generateMarkdownTable(
@@ -961,7 +839,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                       Clipboard.setData(ClipboardData(text: tableMd));
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Table markdown copied to clipboard'),
+                          content: Text('Table copied'),
                           duration: Duration(seconds: 1),
                         ),
                       );
@@ -1033,9 +911,7 @@ class _ModernMarkdownTableState extends State<_ModernMarkdownTable> {
                                   : Colors.transparent,
                               border: Border(
                                 bottom: BorderSide(
-                                  color: tokens.border.withValues(
-                                    alpha: 0.4,
-                                  ),
+                                  color: tokens.border.withValues(alpha: 0.4),
                                   width: 0.5,
                                 ),
                               ),
@@ -1180,18 +1056,15 @@ class _TableActionBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(4),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: Icon(icon, size: 13, color: context.astryx.textSecondary),
-      ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 20, color: context.astryx.textSecondary),
     );
   }
 }
 
-/// Full-screen Interactive Table Inspector Dialog with Search, 2D Scroll, and CSV Copy
+/// Full-screen table with search and spreadsheet copy.
 void _showFullScreenTableDialog(
   BuildContext context,
   List<String> headers,
@@ -1298,7 +1171,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Table Viewer',
+                      'Table',
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -1306,10 +1179,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                     ),
                     Text(
                       '${filteredRows.length} rows · $columnCount columns',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: tokens.textSecondary,
-                      ),
+                      style: TextStyle(color: tokens.textSecondary),
                     ),
                   ],
                 ),
@@ -1330,13 +1200,13 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                   );
                 },
                 icon: const Icon(AppIcons.copy, size: 13),
-                label: const Text('CSV', style: TextStyle(fontSize: 11)),
+                label: const Text('Copy spreadsheet'),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 4,
                   ),
-                  minimumSize: const Size(0, 32),
+                  minimumSize: const Size(0, AstryxTokens.minimumTapTarget),
                 ),
               ),
               const SizedBox(width: 6),
@@ -1447,9 +1317,7 @@ class _FullScreenTableSheetState extends State<_FullScreenTableSheet> {
                                 : Colors.transparent,
                             border: Border(
                               bottom: BorderSide(
-                                color: tokens.border.withValues(
-                                  alpha: 0.35,
-                                ),
+                                color: tokens.border.withValues(alpha: 0.35),
                                 width: 0.5,
                               ),
                             ),

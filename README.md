@@ -55,8 +55,7 @@ claims remain unverified until Phase 7.
 
 ## Local verification
 
-The exact commands will be finalized once the Flutter SDK is available in the
-development environment. The Phase 1 minimum is:
+Run the Phase 1 verification contract with:
 
 ```powershell
 flutter pub get
@@ -64,7 +63,7 @@ dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
 flutter build apk --debug
-flutter build apk --release --target-platform android-arm64 --obfuscate --tree-shake-icons
+flutter build apk --release --target-platform android-arm64 --split-per-abi
 ```
 
 Release signing credentials are environment-owned and are never committed.

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T11:31:00+05:30",
+  "title": "Design System: Nous Astryx",
+  "extensions": {
+    "colorMeta": {
+      "action-blue": {
+        "role": "primary",
+        "displayName": "Action Blue",
+        "canonical": "#0171E3",
+        "tonalRamp": ["#03182E", "#062A4D", "#004886", "#0171E3", "#4E9EED", "#8BC1F6", "#C4E1FB", "#F0F8FF"]
+      },
+      "dark-body": {
+        "role": "neutral",
+        "displayName": "Deep Workbench",
+        "canonical": "#0D0D0F",
+        "tonalRamp": ["#0D0D0F", "#16161A", "#2A2A32", "#494D53", "#6F747C", "#B0B5BB", "#E7EDF2", "#F4F4F5"]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Bounded Success",
+        "canonical": "#0D8626",
+        "tonalRamp": ["#06210C", "#093A13", "#0B5A1B", "#0D8626", "#45A759", "#86CA91", "#C2E7C7", "#F0FAF1"]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Attention Amber",
+        "canonical": "#F2C00B",
+        "tonalRamp": ["#261E02", "#4B3A03", "#795E04", "#B78E07", "#F2C00B", "#F7D85B", "#FAEBA1", "#FFF9E6"]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Action Error",
+        "canonical": "#F5394F",
+        "tonalRamp": ["#2D070C", "#560D17", "#8C1424", "#C82439", "#F5394F", "#F87987", "#FBB4BC", "#FFF0F2"]
+      }
+    },
+    "typographyMeta": {
+      "display": {"displayName": "Display", "purpose": "Rare identity and first-run moments."},
+      "headline": {"displayName": "Headline", "purpose": "Page and section orientation."},
+      "body": {"displayName": "Body", "purpose": "Explanations, responses, and settings copy."},
+      "label": {"displayName": "Label", "purpose": "Actions, navigation, and compact status."}
+    },
+    "shadows": [
+      {"name": "ambient-low", "value": "0 2px 8px rgba(0,0,0,0.20), 0 1px 1px rgba(0,0,0,0.20)", "purpose": "Transient or intentionally lifted surfaces only."}
+    ],
+    "motion": [
+      {"name": "fast-state", "value": "175ms standard", "purpose": "Small state changes and selection feedback."},
+      {"name": "medium-layout", "value": "410ms standard", "purpose": "Meaningful layout transitions when reduced motion is not requested."}
+    ],
+    "breakpoints": [
+      {"name": "compact", "value": "0-719dp"},
+      {"name": "expanded", "value": "720dp+"}
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single leading action for the current decision.",
+      "html": "<button class=\"ds-btn-primary\">Continue</button>",
+      "css": ".ds-btn-primary { min-height:48px; padding:12px 16px; border:0; border-radius:8px; background:#0171E3; color:#FFFFFF; font:600 14px/20px system-ui,sans-serif; } .ds-btn-primary:hover { background:#0064E0; } .ds-btn-primary:focus-visible { outline:2px solid #AFD7FF; outline-offset:2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A quieter action for reversible or lower-priority choices.",
+      "html": "<button class=\"ds-btn-secondary\">Review details</button>",
+      "css": ".ds-btn-secondary { min-height:48px; padding:12px 16px; border:1px solid #2A2A32; border-radius:8px; background:#1E1E24; color:#F4F4F5; font:600 14px/20px system-ui,sans-serif; } .ds-btn-secondary:hover { border-color:#494D53; } .ds-btn-secondary:focus-visible { outline:2px solid #0171E3; outline-offset:2px; }"
+    },
+    {
+      "name": "Input Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A calm filled field with explicit focus and error states.",
+      "html": "<input class=\"ds-input\" aria-label=\"Describe what you want done\" placeholder=\"Describe what you want done\">",
+      "css": ".ds-input { min-height:48px; padding:0 14px; border:1px solid #2A2A32; border-radius:8px; background:#1E1E24; color:#F4F4F5; font:400 14px/20px system-ui,sans-serif; } .ds-input:focus { border:2px solid #0171E3; outline:0; } .ds-input::placeholder { color:#B0B5BB; }"
+    },
+    {
+      "name": "Work Surface",
+      "kind": "card",
+      "refersTo": "surface",
+      "description": "A flat content group separated by tone and a precise border.",
+      "html": "<section class=\"ds-surface\"><strong>Device readiness</strong><p>Finish setup to start work.</p></section>",
+      "css": ".ds-surface { padding:16px; border:1px solid #2A2A32; border-radius:12px; background:#16161A; color:#F4F4F5; font:400 14px/20px system-ui,sans-serif; } .ds-surface p { margin:4px 0 0; color:#B0B5BB; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "description": "A short written state paired with a semantic icon and color.",
+      "html": "<span class=\"ds-status\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>Ready</span>",
+      "css": ".ds-status { min-height:48px; display:inline-flex; align-items:center; gap:8px; padding:0 12px; border:1px solid #2A2A32; border-radius:9999px; background:#1E1E24; color:#A5F690; font:600 12px/16px system-ui,sans-serif; } .ds-status:focus-visible { outline:2px solid #0171E3; outline-offset:2px; }"
+    },
+    {
+      "name": "Labeled Navigation",
+      "kind": "nav",
+      "description": "Persistent destinations with icons and words on every layout.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\">Home</a><a class=\"ds-nav-item\" href=\"#\">Skills</a><a class=\"ds-nav-item\" href=\"#\">Activity</a><a class=\"ds-nav-item\" href=\"#\">Settings</a></nav>",
+      "css": ".ds-nav { display:flex; gap:4px; padding:8px; border-top:1px solid #2A2A32; background:#16161A; } .ds-nav-item { min-height:48px; display:flex; align-items:center; justify-content:center; flex:1; border-radius:8px; color:#B0B5BB; text-decoration:none; font:600 12px/16px system-ui,sans-serif; } .ds-nav-active { background:rgba(0,130,251,0.25); color:#F4F4F5; } .ds-nav-item:focus-visible { outline:2px solid #0171E3; outline-offset:2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Deterministic Path",
+    "overview": "Nous presents AI work as a calm route from private intent to visible, bounded action. The interface feels like a mature Android productivity tool: direct, quiet, and trustworthy, with technical depth available only when it helps a decision.",
+    "keyCharacteristics": ["Flat tonal surfaces with precise borders", "Restrained blue used for decisions and active state", "Plain-language labels with progressive disclosure", "Responsive phone and tablet workspaces", "Minimum 48 dp interactive targets"],
+    "rules": [
+      {"name": "The One Decision Rule", "body": "Blue identifies the action or selection that matters now; it is not decorative fill.", "section": "colors"},
+      {"name": "The Semantic Status Rule", "body": "Success, warning, and error colors appear only with a matching icon and plain-language state.", "section": "colors"},
+      {"name": "The Human First Rule", "body": "User outcomes use body type; monospace and raw identifiers stay inside explicitly opened technical details.", "section": "typography"},
+      {"name": "The Flat by Default Rule", "body": "If tone and border can explain hierarchy, do not add a shadow, glow, blur, or gradient.", "section": "elevation"}
+    ],
+    "dos": ["Do lead each screen with the user outcome and current readiness.", "Do reuse semantic Astryx tokens and shared components.", "Do keep controls at least 48 dp and support system text scaling.", "Do reveal diagnostics and raw data only after an explicit user action.", "Do use empty states to explain one useful next step."],
+    "donts": ["Don't use glassmorphism, ambient glow, decorative gradients, sparkles, or pulsing chrome.", "Don't duplicate setup actions or capability entry points on the same journey.", "Don't present simulated progress, readiness, speed, or compatibility as measured truth.", "Don't expose tool identifiers, JSON, model jargon, or infrastructure terms in the primary path.", "Don't use tiny icon-only controls, Unicode glyphs as icons, or color as the only status signal."]
+  }
+}

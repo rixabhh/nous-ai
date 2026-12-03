@@ -148,36 +148,33 @@ void main() {
     expect(find.text('Summarize my saved notes'), findsOneWidget);
   });
 
-  testWidgets(
-    'first run explains required and optional setup in plain language',
-    (tester) async {
-      await tester.binding.setSurfaceSize(const Size(390, 844));
-      addTearDown(() => tester.binding.setSurfaceSize(null));
-      final (container, db) = await _container();
-      addTearDown(() async {
-        container.dispose();
-        await db.close();
-      });
+  testWidgets('first run presents one clear setup action in plain language', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final (container, db) = await _container();
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+    });
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(theme: AppTheme.dark(), home: const HomeShell()),
-        ),
-      );
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(theme: AppTheme.dark(), home: const HomeShell()),
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(find.text('Connect AI service'), findsOneWidget);
-      expect(find.text('AI service'), findsOneWidget);
-      expect(find.text('Remote access'), findsOneWidget);
-      expect(find.text('Optional'), findsOneWidget);
-      expect(find.text('Coming later'), findsNWidgets(2));
-      expect(
-        tester.widget<TextField>(find.byType(TextField).first).enabled,
-        isTrue,
-      );
-    },
-  );
+    expect(find.text('Connect AI service'), findsOneWidget);
+    expect(find.text('Connections'), findsNothing);
+    expect(find.text('Coming later'), findsNothing);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).enabled,
+      isTrue,
+    );
+  });
 
   testWidgets('running work exposes a persistent emergency stop', (
     tester,

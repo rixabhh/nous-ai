@@ -114,13 +114,10 @@ class _SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 10, 8, 3),
       child: Text(
-        label.toUpperCase(),
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: context.astryx.textSecondary,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w600,
-          fontSize: 10,
-        ),
+        label,
+        style: Theme.of(
+          context,
+        ).textTheme.labelMedium?.copyWith(color: context.astryx.textSecondary),
       ),
     );
   }
@@ -283,14 +280,10 @@ class _ConversationTile extends ConsumerWidget {
                 ),
                 ListTile(
                   dense: true,
-                  leading: const Icon(
-                    AppIcons.trash2,
-                    size: 18,
-                    color: Colors.redAccent,
-                  ),
-                  title: const Text(
+                  leading: Icon(AppIcons.trash2, size: 18, color: tokens.error),
+                  title: Text(
                     'Delete',
-                    style: TextStyle(fontSize: 13, color: Colors.redAccent),
+                    style: TextStyle(fontSize: 13, color: tokens.error),
                   ),
                   onTap: () async {
                     Navigator.pop(sheetContext);
