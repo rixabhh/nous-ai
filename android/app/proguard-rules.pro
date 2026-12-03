@@ -1,26 +1,12 @@
-# Flutter ProGuard / R8 Rules
--keep class io.flutter.app.** { *; }
--keep class io.flutter.plugin.**  { *; }
--keep class io.flutter.util.**  { *; }
--keep class io.flutter.view.**  { *; }
--keep class io.flutter.** { *; }
--keep class io.flutter.plugins.** { *; }
-
-# Keep all JNI native methods and classes
+# JNI entry points are resolved by symbol name rather than Dart references.
 -keepclasseswithmembernames class * {
     native <methods>;
 }
 
-# Keep ALL write4me / llama native classes and methods
+# llama_flutter_android registers JNI classes dynamically.
 -keep class com.write4me.** { *; }
 -keepclassmembers class com.write4me.** { *; }
--keep class com.write4me.llama_flutter_android.** { *; }
--keepclassmembers class com.write4me.llama_flutter_android.** { *; }
--keep class com.nous.agent.** { *; }
--keepclassmembers class com.nous.agent.** { *; }
 
-# Keep Flutter Local Notifications & Desugaring
--keep class com.dexterous.flutterlocalnotifications.** { *; }
 -dontwarn java.lang.invoke.**
 -dontwarn com.google.android.play.core.**
 -dontwarn io.flutter.embedding.engine.deferredcomponents.**

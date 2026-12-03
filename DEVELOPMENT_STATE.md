@@ -252,12 +252,29 @@ Previous subphase commit: `adb6951`
   release performance claim.
 - Onboarding-and-Settings debug APK SHA-256:
   `960EE5BC08423530194F205A43ADDD6A8595E1E4B49E36FFDAD160521C1EDF13`.
+- Drift schema version 2 migrates the existing provider table additively and
+  creates compiled-skill, execution-trace, per-skill deduplication, and
+  community-pack sync storage. A file-backed v1 simulation preserved its
+  existing conversation, upgraded to version 2, and reopened in WAL mode.
+- Flutter analysis reports no issues and all 55 tests pass after the
+  persistence and low-memory changes.
+- The debug APK built with SHA-256
+  `F8DF81374A0AD6BB3397ECB5416F153FFA95854C53A54D0FBBBA922F860F09AD`.
+- The R8/resource-shrunk ARM64 release APK built at 29.4 MB with SHA-256
+  `585A4D821737F9F3FF03C28EEF09B3F2BA089FC4FDA88179406A68C5196D14C0`.
+  Manifest inspection reports `com.nous.agent`, label `Nous`, minimum API 26,
+  target API 36, and only `arm64-v8a` native code; the packaged native set
+  includes the required `libomp.so` runtime.
+- Release signing now accepts only a complete four-variable environment
+  configuration. With no credentials present, the verified build is unsigned
+  rather than reusing the debug key.
+- Impeccable project setup records the code-first build path and its doctor
+  reports no remaining setup findings.
 
 ## Current limitations and risks
 
-- R8/resource shrinking are disabled and release uses debug signing.
-- The debug APK still contains `arm64-v8a`, `armeabi-v7a`, and `x86_64` native
-  libraries; ARM64-only filtering belongs to the low-RAM release subphase.
+- The release artifact is intentionally unsigned until production keystore
+  values are supplied through the documented environment-only contract.
 - Android app control and Power mode are deliberately labeled unavailable on
   Home until Phase 3 supplies real capability probes and setup flows.
 - Skills intentionally shows truthful pre-compiler/community guidance until
@@ -290,6 +307,6 @@ Previous subphase commit: `adb6951`
 
 ## Next action
 
-Complete Subphase 1.10: add capability-aware model discovery and finish the
-cross-screen legacy-UX audit, with one clear action per state and no repeated
-request, setup, or navigation work.
+Complete Subphase 1.11: run the final cross-screen legacy-UX, accessibility,
+identity, and artifact audit, then open the Phase 1 pull request. Capability-
+aware model discovery begins on the fresh Phase 2 hardware/inference branch.

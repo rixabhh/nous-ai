@@ -15,6 +15,10 @@ part 'app_database.g.dart';
     McpServers,
     ProviderConfigs,
     AgentRuns,
+    CompiledSkills,
+    ExecutionTraces,
+    SkillDedupCache,
+    CommunityPackSync,
   ],
   daos: [
     ConversationsDao,
@@ -32,13 +36,46 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
       await _seedPersonas();
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(compiledSkills);
+        await migrator.createTable(executionTraces);
+        await migrator.createTable(skillDedupCache);
+        await migrator.createTable(communityPackSync);
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.priorityOrder,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.supportsVision,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.supportsJsonSchema,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.maxContextTokens,
+        );
+        await migrator.addColumn(
+          providerConfigs,
+          providerConfigs.cooldownUntilEpoch,
+        );
+        await migrator.addColumn(providerConfigs, providerConfigs.isEnabled);
+      }
+    },
+    beforeOpen: (_) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+      await customStatement('PRAGMA journal_mode = WAL');
     },
   );
 

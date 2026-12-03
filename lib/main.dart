@@ -7,6 +7,7 @@ import 'core/storage/prefs_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 20 * 1024 * 1024;
   final prefs = await SharedPreferences.getInstance();
 
   runApp(

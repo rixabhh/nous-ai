@@ -112,6 +112,12 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       defaultModel: _modelController.text.trim(),
       isDefault: false,
       hasKey: key.isNotEmpty,
+      priorityOrder: 0,
+      supportsVision: false,
+      supportsJsonSchema: true,
+      maxContextTokens: 32768,
+      cooldownUntilEpoch: 0,
+      isEnabled: true,
       paramsJson: '{}',
       createdAt: DateTime.now(),
     );

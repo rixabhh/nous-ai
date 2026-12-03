@@ -2337,6 +2337,85 @@ class $ProviderConfigsTable extends ProviderConfigs
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _priorityOrderMeta = const VerificationMeta(
+    'priorityOrder',
+  );
+  @override
+  late final GeneratedColumn<int> priorityOrder = GeneratedColumn<int>(
+    'priority_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _supportsVisionMeta = const VerificationMeta(
+    'supportsVision',
+  );
+  @override
+  late final GeneratedColumn<bool> supportsVision = GeneratedColumn<bool>(
+    'supports_vision',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supports_vision" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _supportsJsonSchemaMeta =
+      const VerificationMeta('supportsJsonSchema');
+  @override
+  late final GeneratedColumn<bool> supportsJsonSchema = GeneratedColumn<bool>(
+    'supports_json_schema',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("supports_json_schema" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _maxContextTokensMeta = const VerificationMeta(
+    'maxContextTokens',
+  );
+  @override
+  late final GeneratedColumn<int> maxContextTokens = GeneratedColumn<int>(
+    'max_context_tokens',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(32768),
+  );
+  static const VerificationMeta _cooldownUntilEpochMeta =
+      const VerificationMeta('cooldownUntilEpoch');
+  @override
+  late final GeneratedColumn<int> cooldownUntilEpoch = GeneratedColumn<int>(
+    'cooldown_until_epoch',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isEnabledMeta = const VerificationMeta(
+    'isEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> isEnabled = GeneratedColumn<bool>(
+    'is_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -2358,6 +2437,12 @@ class $ProviderConfigsTable extends ProviderConfigs
     paramsJson,
     isDefault,
     hasKey,
+    priorityOrder,
+    supportsVision,
+    supportsJsonSchema,
+    maxContextTokens,
+    cooldownUntilEpoch,
+    isEnabled,
     createdAt,
   ];
   @override
@@ -2426,6 +2511,57 @@ class $ProviderConfigsTable extends ProviderConfigs
         hasKey.isAcceptableOrUnknown(data['has_key']!, _hasKeyMeta),
       );
     }
+    if (data.containsKey('priority_order')) {
+      context.handle(
+        _priorityOrderMeta,
+        priorityOrder.isAcceptableOrUnknown(
+          data['priority_order']!,
+          _priorityOrderMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supports_vision')) {
+      context.handle(
+        _supportsVisionMeta,
+        supportsVision.isAcceptableOrUnknown(
+          data['supports_vision']!,
+          _supportsVisionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('supports_json_schema')) {
+      context.handle(
+        _supportsJsonSchemaMeta,
+        supportsJsonSchema.isAcceptableOrUnknown(
+          data['supports_json_schema']!,
+          _supportsJsonSchemaMeta,
+        ),
+      );
+    }
+    if (data.containsKey('max_context_tokens')) {
+      context.handle(
+        _maxContextTokensMeta,
+        maxContextTokens.isAcceptableOrUnknown(
+          data['max_context_tokens']!,
+          _maxContextTokensMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cooldown_until_epoch')) {
+      context.handle(
+        _cooldownUntilEpochMeta,
+        cooldownUntilEpoch.isAcceptableOrUnknown(
+          data['cooldown_until_epoch']!,
+          _cooldownUntilEpochMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_enabled')) {
+      context.handle(
+        _isEnabledMeta,
+        isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -2475,6 +2611,30 @@ class $ProviderConfigsTable extends ProviderConfigs
         DriftSqlType.bool,
         data['${effectivePrefix}has_key'],
       )!,
+      priorityOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}priority_order'],
+      )!,
+      supportsVision: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supports_vision'],
+      )!,
+      supportsJsonSchema: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}supports_json_schema'],
+      )!,
+      maxContextTokens: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}max_context_tokens'],
+      )!,
+      cooldownUntilEpoch: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cooldown_until_epoch'],
+      )!,
+      isEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_enabled'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -2499,6 +2659,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
   final String paramsJson;
   final bool isDefault;
   final bool hasKey;
+  final int priorityOrder;
+  final bool supportsVision;
+  final bool supportsJsonSchema;
+  final int maxContextTokens;
+  final int cooldownUntilEpoch;
+  final bool isEnabled;
   final DateTime createdAt;
   const ProviderConfig({
     required this.id,
@@ -2509,6 +2675,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
     required this.paramsJson,
     required this.isDefault,
     required this.hasKey,
+    required this.priorityOrder,
+    required this.supportsVision,
+    required this.supportsJsonSchema,
+    required this.maxContextTokens,
+    required this.cooldownUntilEpoch,
+    required this.isEnabled,
     required this.createdAt,
   });
   @override
@@ -2522,6 +2694,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
     map['params_json'] = Variable<String>(paramsJson);
     map['is_default'] = Variable<bool>(isDefault);
     map['has_key'] = Variable<bool>(hasKey);
+    map['priority_order'] = Variable<int>(priorityOrder);
+    map['supports_vision'] = Variable<bool>(supportsVision);
+    map['supports_json_schema'] = Variable<bool>(supportsJsonSchema);
+    map['max_context_tokens'] = Variable<int>(maxContextTokens);
+    map['cooldown_until_epoch'] = Variable<int>(cooldownUntilEpoch);
+    map['is_enabled'] = Variable<bool>(isEnabled);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -2536,6 +2714,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
       paramsJson: Value(paramsJson),
       isDefault: Value(isDefault),
       hasKey: Value(hasKey),
+      priorityOrder: Value(priorityOrder),
+      supportsVision: Value(supportsVision),
+      supportsJsonSchema: Value(supportsJsonSchema),
+      maxContextTokens: Value(maxContextTokens),
+      cooldownUntilEpoch: Value(cooldownUntilEpoch),
+      isEnabled: Value(isEnabled),
       createdAt: Value(createdAt),
     );
   }
@@ -2554,6 +2738,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
       paramsJson: serializer.fromJson<String>(json['paramsJson']),
       isDefault: serializer.fromJson<bool>(json['isDefault']),
       hasKey: serializer.fromJson<bool>(json['hasKey']),
+      priorityOrder: serializer.fromJson<int>(json['priorityOrder']),
+      supportsVision: serializer.fromJson<bool>(json['supportsVision']),
+      supportsJsonSchema: serializer.fromJson<bool>(json['supportsJsonSchema']),
+      maxContextTokens: serializer.fromJson<int>(json['maxContextTokens']),
+      cooldownUntilEpoch: serializer.fromJson<int>(json['cooldownUntilEpoch']),
+      isEnabled: serializer.fromJson<bool>(json['isEnabled']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -2569,6 +2759,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
       'paramsJson': serializer.toJson<String>(paramsJson),
       'isDefault': serializer.toJson<bool>(isDefault),
       'hasKey': serializer.toJson<bool>(hasKey),
+      'priorityOrder': serializer.toJson<int>(priorityOrder),
+      'supportsVision': serializer.toJson<bool>(supportsVision),
+      'supportsJsonSchema': serializer.toJson<bool>(supportsJsonSchema),
+      'maxContextTokens': serializer.toJson<int>(maxContextTokens),
+      'cooldownUntilEpoch': serializer.toJson<int>(cooldownUntilEpoch),
+      'isEnabled': serializer.toJson<bool>(isEnabled),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -2582,6 +2778,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
     String? paramsJson,
     bool? isDefault,
     bool? hasKey,
+    int? priorityOrder,
+    bool? supportsVision,
+    bool? supportsJsonSchema,
+    int? maxContextTokens,
+    int? cooldownUntilEpoch,
+    bool? isEnabled,
     DateTime? createdAt,
   }) => ProviderConfig(
     id: id ?? this.id,
@@ -2592,6 +2794,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
     paramsJson: paramsJson ?? this.paramsJson,
     isDefault: isDefault ?? this.isDefault,
     hasKey: hasKey ?? this.hasKey,
+    priorityOrder: priorityOrder ?? this.priorityOrder,
+    supportsVision: supportsVision ?? this.supportsVision,
+    supportsJsonSchema: supportsJsonSchema ?? this.supportsJsonSchema,
+    maxContextTokens: maxContextTokens ?? this.maxContextTokens,
+    cooldownUntilEpoch: cooldownUntilEpoch ?? this.cooldownUntilEpoch,
+    isEnabled: isEnabled ?? this.isEnabled,
     createdAt: createdAt ?? this.createdAt,
   );
   ProviderConfig copyWithCompanion(ProviderConfigsCompanion data) {
@@ -2608,6 +2816,22 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
           : this.paramsJson,
       isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
       hasKey: data.hasKey.present ? data.hasKey.value : this.hasKey,
+      priorityOrder: data.priorityOrder.present
+          ? data.priorityOrder.value
+          : this.priorityOrder,
+      supportsVision: data.supportsVision.present
+          ? data.supportsVision.value
+          : this.supportsVision,
+      supportsJsonSchema: data.supportsJsonSchema.present
+          ? data.supportsJsonSchema.value
+          : this.supportsJsonSchema,
+      maxContextTokens: data.maxContextTokens.present
+          ? data.maxContextTokens.value
+          : this.maxContextTokens,
+      cooldownUntilEpoch: data.cooldownUntilEpoch.present
+          ? data.cooldownUntilEpoch.value
+          : this.cooldownUntilEpoch,
+      isEnabled: data.isEnabled.present ? data.isEnabled.value : this.isEnabled,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -2623,6 +2847,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
           ..write('paramsJson: $paramsJson, ')
           ..write('isDefault: $isDefault, ')
           ..write('hasKey: $hasKey, ')
+          ..write('priorityOrder: $priorityOrder, ')
+          ..write('supportsVision: $supportsVision, ')
+          ..write('supportsJsonSchema: $supportsJsonSchema, ')
+          ..write('maxContextTokens: $maxContextTokens, ')
+          ..write('cooldownUntilEpoch: $cooldownUntilEpoch, ')
+          ..write('isEnabled: $isEnabled, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2638,6 +2868,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
     paramsJson,
     isDefault,
     hasKey,
+    priorityOrder,
+    supportsVision,
+    supportsJsonSchema,
+    maxContextTokens,
+    cooldownUntilEpoch,
+    isEnabled,
     createdAt,
   );
   @override
@@ -2652,6 +2888,12 @@ class ProviderConfig extends DataClass implements Insertable<ProviderConfig> {
           other.paramsJson == this.paramsJson &&
           other.isDefault == this.isDefault &&
           other.hasKey == this.hasKey &&
+          other.priorityOrder == this.priorityOrder &&
+          other.supportsVision == this.supportsVision &&
+          other.supportsJsonSchema == this.supportsJsonSchema &&
+          other.maxContextTokens == this.maxContextTokens &&
+          other.cooldownUntilEpoch == this.cooldownUntilEpoch &&
+          other.isEnabled == this.isEnabled &&
           other.createdAt == this.createdAt);
 }
 
@@ -2664,6 +2906,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
   final Value<String> paramsJson;
   final Value<bool> isDefault;
   final Value<bool> hasKey;
+  final Value<int> priorityOrder;
+  final Value<bool> supportsVision;
+  final Value<bool> supportsJsonSchema;
+  final Value<int> maxContextTokens;
+  final Value<int> cooldownUntilEpoch;
+  final Value<bool> isEnabled;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const ProviderConfigsCompanion({
@@ -2675,6 +2923,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
     this.paramsJson = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.hasKey = const Value.absent(),
+    this.priorityOrder = const Value.absent(),
+    this.supportsVision = const Value.absent(),
+    this.supportsJsonSchema = const Value.absent(),
+    this.maxContextTokens = const Value.absent(),
+    this.cooldownUntilEpoch = const Value.absent(),
+    this.isEnabled = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -2687,6 +2941,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
     this.paramsJson = const Value.absent(),
     this.isDefault = const Value.absent(),
     this.hasKey = const Value.absent(),
+    this.priorityOrder = const Value.absent(),
+    this.supportsVision = const Value.absent(),
+    this.supportsJsonSchema = const Value.absent(),
+    this.maxContextTokens = const Value.absent(),
+    this.cooldownUntilEpoch = const Value.absent(),
+    this.isEnabled = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -2702,6 +2962,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
     Expression<String>? paramsJson,
     Expression<bool>? isDefault,
     Expression<bool>? hasKey,
+    Expression<int>? priorityOrder,
+    Expression<bool>? supportsVision,
+    Expression<bool>? supportsJsonSchema,
+    Expression<int>? maxContextTokens,
+    Expression<int>? cooldownUntilEpoch,
+    Expression<bool>? isEnabled,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -2714,6 +2980,14 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
       if (paramsJson != null) 'params_json': paramsJson,
       if (isDefault != null) 'is_default': isDefault,
       if (hasKey != null) 'has_key': hasKey,
+      if (priorityOrder != null) 'priority_order': priorityOrder,
+      if (supportsVision != null) 'supports_vision': supportsVision,
+      if (supportsJsonSchema != null)
+        'supports_json_schema': supportsJsonSchema,
+      if (maxContextTokens != null) 'max_context_tokens': maxContextTokens,
+      if (cooldownUntilEpoch != null)
+        'cooldown_until_epoch': cooldownUntilEpoch,
+      if (isEnabled != null) 'is_enabled': isEnabled,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -2728,6 +3002,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
     Value<String>? paramsJson,
     Value<bool>? isDefault,
     Value<bool>? hasKey,
+    Value<int>? priorityOrder,
+    Value<bool>? supportsVision,
+    Value<bool>? supportsJsonSchema,
+    Value<int>? maxContextTokens,
+    Value<int>? cooldownUntilEpoch,
+    Value<bool>? isEnabled,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -2740,6 +3020,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
       paramsJson: paramsJson ?? this.paramsJson,
       isDefault: isDefault ?? this.isDefault,
       hasKey: hasKey ?? this.hasKey,
+      priorityOrder: priorityOrder ?? this.priorityOrder,
+      supportsVision: supportsVision ?? this.supportsVision,
+      supportsJsonSchema: supportsJsonSchema ?? this.supportsJsonSchema,
+      maxContextTokens: maxContextTokens ?? this.maxContextTokens,
+      cooldownUntilEpoch: cooldownUntilEpoch ?? this.cooldownUntilEpoch,
+      isEnabled: isEnabled ?? this.isEnabled,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -2772,6 +3058,24 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
     if (hasKey.present) {
       map['has_key'] = Variable<bool>(hasKey.value);
     }
+    if (priorityOrder.present) {
+      map['priority_order'] = Variable<int>(priorityOrder.value);
+    }
+    if (supportsVision.present) {
+      map['supports_vision'] = Variable<bool>(supportsVision.value);
+    }
+    if (supportsJsonSchema.present) {
+      map['supports_json_schema'] = Variable<bool>(supportsJsonSchema.value);
+    }
+    if (maxContextTokens.present) {
+      map['max_context_tokens'] = Variable<int>(maxContextTokens.value);
+    }
+    if (cooldownUntilEpoch.present) {
+      map['cooldown_until_epoch'] = Variable<int>(cooldownUntilEpoch.value);
+    }
+    if (isEnabled.present) {
+      map['is_enabled'] = Variable<bool>(isEnabled.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -2792,6 +3096,12 @@ class ProviderConfigsCompanion extends UpdateCompanion<ProviderConfig> {
           ..write('paramsJson: $paramsJson, ')
           ..write('isDefault: $isDefault, ')
           ..write('hasKey: $hasKey, ')
+          ..write('priorityOrder: $priorityOrder, ')
+          ..write('supportsVision: $supportsVision, ')
+          ..write('supportsJsonSchema: $supportsJsonSchema, ')
+          ..write('maxContextTokens: $maxContextTokens, ')
+          ..write('cooldownUntilEpoch: $cooldownUntilEpoch, ')
+          ..write('isEnabled: $isEnabled, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -3222,6 +3532,2289 @@ class AgentRunsCompanion extends UpdateCompanion<AgentRun> {
   }
 }
 
+class $CompiledSkillsTable extends CompiledSkills
+    with TableInfo<$CompiledSkillsTable, CompiledSkill> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CompiledSkillsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _skillIdMeta = const VerificationMeta(
+    'skillId',
+  );
+  @override
+  late final GeneratedColumn<String> skillId = GeneratedColumn<String>(
+    'skill_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('LOCAL'),
+  );
+  static const VerificationMeta _targetPackageMeta = const VerificationMeta(
+    'targetPackage',
+  );
+  @override
+  late final GeneratedColumn<String> targetPackage = GeneratedColumn<String>(
+    'target_package',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetVersionCodeMeta = const VerificationMeta(
+    'targetVersionCode',
+  );
+  @override
+  late final GeneratedColumn<int> targetVersionCode = GeneratedColumn<int>(
+    'target_version_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _triggerExamplesJsonMeta =
+      const VerificationMeta('triggerExamplesJson');
+  @override
+  late final GeneratedColumn<String> triggerExamplesJson =
+      GeneratedColumn<String>(
+        'trigger_examples_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _parametersSchemaJsonMeta =
+      const VerificationMeta('parametersSchemaJson');
+  @override
+  late final GeneratedColumn<String> parametersSchemaJson =
+      GeneratedColumn<String>(
+        'parameters_schema_json',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _actionGraphJsonMeta = const VerificationMeta(
+    'actionGraphJson',
+  );
+  @override
+  late final GeneratedColumn<String> actionGraphJson = GeneratedColumn<String>(
+    'action_graph_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _webhookConfigJsonMeta = const VerificationMeta(
+    'webhookConfigJson',
+  );
+  @override
+  late final GeneratedColumn<String> webhookConfigJson =
+      GeneratedColumn<String>(
+        'webhook_config_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _avgLlmCallsMeta = const VerificationMeta(
+    'avgLlmCalls',
+  );
+  @override
+  late final GeneratedColumn<double> avgLlmCalls = GeneratedColumn<double>(
+    'avg_llm_calls',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1.0),
+  );
+  static const VerificationMeta _executionCountMeta = const VerificationMeta(
+    'executionCount',
+  );
+  @override
+  late final GeneratedColumn<int> executionCount = GeneratedColumn<int>(
+    'execution_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _consecutiveFailuresMeta =
+      const VerificationMeta('consecutiveFailures');
+  @override
+  late final GeneratedColumn<int> consecutiveFailures = GeneratedColumn<int>(
+    'consecutive_failures',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastExecutedAtMeta = const VerificationMeta(
+    'lastExecutedAt',
+  );
+  @override
+  late final GeneratedColumn<int> lastExecutedAt = GeneratedColumn<int>(
+    'last_executed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    skillId,
+    name,
+    description,
+    source,
+    targetPackage,
+    targetVersionCode,
+    triggerExamplesJson,
+    parametersSchemaJson,
+    actionGraphJson,
+    webhookConfigJson,
+    avgLlmCalls,
+    executionCount,
+    consecutiveFailures,
+    lastExecutedAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'compiled_skills';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CompiledSkill> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('skill_id')) {
+      context.handle(
+        _skillIdMeta,
+        skillId.isAcceptableOrUnknown(data['skill_id']!, _skillIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skillIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
+    if (data.containsKey('target_package')) {
+      context.handle(
+        _targetPackageMeta,
+        targetPackage.isAcceptableOrUnknown(
+          data['target_package']!,
+          _targetPackageMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_targetPackageMeta);
+    }
+    if (data.containsKey('target_version_code')) {
+      context.handle(
+        _targetVersionCodeMeta,
+        targetVersionCode.isAcceptableOrUnknown(
+          data['target_version_code']!,
+          _targetVersionCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('trigger_examples_json')) {
+      context.handle(
+        _triggerExamplesJsonMeta,
+        triggerExamplesJson.isAcceptableOrUnknown(
+          data['trigger_examples_json']!,
+          _triggerExamplesJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_triggerExamplesJsonMeta);
+    }
+    if (data.containsKey('parameters_schema_json')) {
+      context.handle(
+        _parametersSchemaJsonMeta,
+        parametersSchemaJson.isAcceptableOrUnknown(
+          data['parameters_schema_json']!,
+          _parametersSchemaJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_parametersSchemaJsonMeta);
+    }
+    if (data.containsKey('action_graph_json')) {
+      context.handle(
+        _actionGraphJsonMeta,
+        actionGraphJson.isAcceptableOrUnknown(
+          data['action_graph_json']!,
+          _actionGraphJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_actionGraphJsonMeta);
+    }
+    if (data.containsKey('webhook_config_json')) {
+      context.handle(
+        _webhookConfigJsonMeta,
+        webhookConfigJson.isAcceptableOrUnknown(
+          data['webhook_config_json']!,
+          _webhookConfigJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('avg_llm_calls')) {
+      context.handle(
+        _avgLlmCallsMeta,
+        avgLlmCalls.isAcceptableOrUnknown(
+          data['avg_llm_calls']!,
+          _avgLlmCallsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('execution_count')) {
+      context.handle(
+        _executionCountMeta,
+        executionCount.isAcceptableOrUnknown(
+          data['execution_count']!,
+          _executionCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('consecutive_failures')) {
+      context.handle(
+        _consecutiveFailuresMeta,
+        consecutiveFailures.isAcceptableOrUnknown(
+          data['consecutive_failures']!,
+          _consecutiveFailuresMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_executed_at')) {
+      context.handle(
+        _lastExecutedAtMeta,
+        lastExecutedAt.isAcceptableOrUnknown(
+          data['last_executed_at']!,
+          _lastExecutedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {skillId};
+  @override
+  CompiledSkill map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CompiledSkill(
+      skillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skill_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      targetPackage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_package'],
+      )!,
+      targetVersionCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_version_code'],
+      ),
+      triggerExamplesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trigger_examples_json'],
+      )!,
+      parametersSchemaJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parameters_schema_json'],
+      )!,
+      actionGraphJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action_graph_json'],
+      )!,
+      webhookConfigJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}webhook_config_json'],
+      ),
+      avgLlmCalls: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}avg_llm_calls'],
+      )!,
+      executionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}execution_count'],
+      )!,
+      consecutiveFailures: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}consecutive_failures'],
+      )!,
+      lastExecutedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_executed_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CompiledSkillsTable createAlias(String alias) {
+    return $CompiledSkillsTable(attachedDatabase, alias);
+  }
+}
+
+class CompiledSkill extends DataClass implements Insertable<CompiledSkill> {
+  final String skillId;
+  final String name;
+  final String description;
+  final String source;
+  final String targetPackage;
+  final int? targetVersionCode;
+  final String triggerExamplesJson;
+  final String parametersSchemaJson;
+  final String actionGraphJson;
+  final String? webhookConfigJson;
+  final double avgLlmCalls;
+  final int executionCount;
+  final int consecutiveFailures;
+  final int? lastExecutedAt;
+  final int createdAt;
+  const CompiledSkill({
+    required this.skillId,
+    required this.name,
+    required this.description,
+    required this.source,
+    required this.targetPackage,
+    this.targetVersionCode,
+    required this.triggerExamplesJson,
+    required this.parametersSchemaJson,
+    required this.actionGraphJson,
+    this.webhookConfigJson,
+    required this.avgLlmCalls,
+    required this.executionCount,
+    required this.consecutiveFailures,
+    this.lastExecutedAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['skill_id'] = Variable<String>(skillId);
+    map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
+    map['source'] = Variable<String>(source);
+    map['target_package'] = Variable<String>(targetPackage);
+    if (!nullToAbsent || targetVersionCode != null) {
+      map['target_version_code'] = Variable<int>(targetVersionCode);
+    }
+    map['trigger_examples_json'] = Variable<String>(triggerExamplesJson);
+    map['parameters_schema_json'] = Variable<String>(parametersSchemaJson);
+    map['action_graph_json'] = Variable<String>(actionGraphJson);
+    if (!nullToAbsent || webhookConfigJson != null) {
+      map['webhook_config_json'] = Variable<String>(webhookConfigJson);
+    }
+    map['avg_llm_calls'] = Variable<double>(avgLlmCalls);
+    map['execution_count'] = Variable<int>(executionCount);
+    map['consecutive_failures'] = Variable<int>(consecutiveFailures);
+    if (!nullToAbsent || lastExecutedAt != null) {
+      map['last_executed_at'] = Variable<int>(lastExecutedAt);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  CompiledSkillsCompanion toCompanion(bool nullToAbsent) {
+    return CompiledSkillsCompanion(
+      skillId: Value(skillId),
+      name: Value(name),
+      description: Value(description),
+      source: Value(source),
+      targetPackage: Value(targetPackage),
+      targetVersionCode: targetVersionCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(targetVersionCode),
+      triggerExamplesJson: Value(triggerExamplesJson),
+      parametersSchemaJson: Value(parametersSchemaJson),
+      actionGraphJson: Value(actionGraphJson),
+      webhookConfigJson: webhookConfigJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(webhookConfigJson),
+      avgLlmCalls: Value(avgLlmCalls),
+      executionCount: Value(executionCount),
+      consecutiveFailures: Value(consecutiveFailures),
+      lastExecutedAt: lastExecutedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastExecutedAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory CompiledSkill.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CompiledSkill(
+      skillId: serializer.fromJson<String>(json['skillId']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      source: serializer.fromJson<String>(json['source']),
+      targetPackage: serializer.fromJson<String>(json['targetPackage']),
+      targetVersionCode: serializer.fromJson<int?>(json['targetVersionCode']),
+      triggerExamplesJson: serializer.fromJson<String>(
+        json['triggerExamplesJson'],
+      ),
+      parametersSchemaJson: serializer.fromJson<String>(
+        json['parametersSchemaJson'],
+      ),
+      actionGraphJson: serializer.fromJson<String>(json['actionGraphJson']),
+      webhookConfigJson: serializer.fromJson<String?>(
+        json['webhookConfigJson'],
+      ),
+      avgLlmCalls: serializer.fromJson<double>(json['avgLlmCalls']),
+      executionCount: serializer.fromJson<int>(json['executionCount']),
+      consecutiveFailures: serializer.fromJson<int>(
+        json['consecutiveFailures'],
+      ),
+      lastExecutedAt: serializer.fromJson<int?>(json['lastExecutedAt']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'skillId': serializer.toJson<String>(skillId),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'source': serializer.toJson<String>(source),
+      'targetPackage': serializer.toJson<String>(targetPackage),
+      'targetVersionCode': serializer.toJson<int?>(targetVersionCode),
+      'triggerExamplesJson': serializer.toJson<String>(triggerExamplesJson),
+      'parametersSchemaJson': serializer.toJson<String>(parametersSchemaJson),
+      'actionGraphJson': serializer.toJson<String>(actionGraphJson),
+      'webhookConfigJson': serializer.toJson<String?>(webhookConfigJson),
+      'avgLlmCalls': serializer.toJson<double>(avgLlmCalls),
+      'executionCount': serializer.toJson<int>(executionCount),
+      'consecutiveFailures': serializer.toJson<int>(consecutiveFailures),
+      'lastExecutedAt': serializer.toJson<int?>(lastExecutedAt),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  CompiledSkill copyWith({
+    String? skillId,
+    String? name,
+    String? description,
+    String? source,
+    String? targetPackage,
+    Value<int?> targetVersionCode = const Value.absent(),
+    String? triggerExamplesJson,
+    String? parametersSchemaJson,
+    String? actionGraphJson,
+    Value<String?> webhookConfigJson = const Value.absent(),
+    double? avgLlmCalls,
+    int? executionCount,
+    int? consecutiveFailures,
+    Value<int?> lastExecutedAt = const Value.absent(),
+    int? createdAt,
+  }) => CompiledSkill(
+    skillId: skillId ?? this.skillId,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    source: source ?? this.source,
+    targetPackage: targetPackage ?? this.targetPackage,
+    targetVersionCode: targetVersionCode.present
+        ? targetVersionCode.value
+        : this.targetVersionCode,
+    triggerExamplesJson: triggerExamplesJson ?? this.triggerExamplesJson,
+    parametersSchemaJson: parametersSchemaJson ?? this.parametersSchemaJson,
+    actionGraphJson: actionGraphJson ?? this.actionGraphJson,
+    webhookConfigJson: webhookConfigJson.present
+        ? webhookConfigJson.value
+        : this.webhookConfigJson,
+    avgLlmCalls: avgLlmCalls ?? this.avgLlmCalls,
+    executionCount: executionCount ?? this.executionCount,
+    consecutiveFailures: consecutiveFailures ?? this.consecutiveFailures,
+    lastExecutedAt: lastExecutedAt.present
+        ? lastExecutedAt.value
+        : this.lastExecutedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  CompiledSkill copyWithCompanion(CompiledSkillsCompanion data) {
+    return CompiledSkill(
+      skillId: data.skillId.present ? data.skillId.value : this.skillId,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      source: data.source.present ? data.source.value : this.source,
+      targetPackage: data.targetPackage.present
+          ? data.targetPackage.value
+          : this.targetPackage,
+      targetVersionCode: data.targetVersionCode.present
+          ? data.targetVersionCode.value
+          : this.targetVersionCode,
+      triggerExamplesJson: data.triggerExamplesJson.present
+          ? data.triggerExamplesJson.value
+          : this.triggerExamplesJson,
+      parametersSchemaJson: data.parametersSchemaJson.present
+          ? data.parametersSchemaJson.value
+          : this.parametersSchemaJson,
+      actionGraphJson: data.actionGraphJson.present
+          ? data.actionGraphJson.value
+          : this.actionGraphJson,
+      webhookConfigJson: data.webhookConfigJson.present
+          ? data.webhookConfigJson.value
+          : this.webhookConfigJson,
+      avgLlmCalls: data.avgLlmCalls.present
+          ? data.avgLlmCalls.value
+          : this.avgLlmCalls,
+      executionCount: data.executionCount.present
+          ? data.executionCount.value
+          : this.executionCount,
+      consecutiveFailures: data.consecutiveFailures.present
+          ? data.consecutiveFailures.value
+          : this.consecutiveFailures,
+      lastExecutedAt: data.lastExecutedAt.present
+          ? data.lastExecutedAt.value
+          : this.lastExecutedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CompiledSkill(')
+          ..write('skillId: $skillId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('source: $source, ')
+          ..write('targetPackage: $targetPackage, ')
+          ..write('targetVersionCode: $targetVersionCode, ')
+          ..write('triggerExamplesJson: $triggerExamplesJson, ')
+          ..write('parametersSchemaJson: $parametersSchemaJson, ')
+          ..write('actionGraphJson: $actionGraphJson, ')
+          ..write('webhookConfigJson: $webhookConfigJson, ')
+          ..write('avgLlmCalls: $avgLlmCalls, ')
+          ..write('executionCount: $executionCount, ')
+          ..write('consecutiveFailures: $consecutiveFailures, ')
+          ..write('lastExecutedAt: $lastExecutedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    skillId,
+    name,
+    description,
+    source,
+    targetPackage,
+    targetVersionCode,
+    triggerExamplesJson,
+    parametersSchemaJson,
+    actionGraphJson,
+    webhookConfigJson,
+    avgLlmCalls,
+    executionCount,
+    consecutiveFailures,
+    lastExecutedAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CompiledSkill &&
+          other.skillId == this.skillId &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.source == this.source &&
+          other.targetPackage == this.targetPackage &&
+          other.targetVersionCode == this.targetVersionCode &&
+          other.triggerExamplesJson == this.triggerExamplesJson &&
+          other.parametersSchemaJson == this.parametersSchemaJson &&
+          other.actionGraphJson == this.actionGraphJson &&
+          other.webhookConfigJson == this.webhookConfigJson &&
+          other.avgLlmCalls == this.avgLlmCalls &&
+          other.executionCount == this.executionCount &&
+          other.consecutiveFailures == this.consecutiveFailures &&
+          other.lastExecutedAt == this.lastExecutedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class CompiledSkillsCompanion extends UpdateCompanion<CompiledSkill> {
+  final Value<String> skillId;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<String> source;
+  final Value<String> targetPackage;
+  final Value<int?> targetVersionCode;
+  final Value<String> triggerExamplesJson;
+  final Value<String> parametersSchemaJson;
+  final Value<String> actionGraphJson;
+  final Value<String?> webhookConfigJson;
+  final Value<double> avgLlmCalls;
+  final Value<int> executionCount;
+  final Value<int> consecutiveFailures;
+  final Value<int?> lastExecutedAt;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const CompiledSkillsCompanion({
+    this.skillId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.source = const Value.absent(),
+    this.targetPackage = const Value.absent(),
+    this.targetVersionCode = const Value.absent(),
+    this.triggerExamplesJson = const Value.absent(),
+    this.parametersSchemaJson = const Value.absent(),
+    this.actionGraphJson = const Value.absent(),
+    this.webhookConfigJson = const Value.absent(),
+    this.avgLlmCalls = const Value.absent(),
+    this.executionCount = const Value.absent(),
+    this.consecutiveFailures = const Value.absent(),
+    this.lastExecutedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CompiledSkillsCompanion.insert({
+    required String skillId,
+    required String name,
+    required String description,
+    this.source = const Value.absent(),
+    required String targetPackage,
+    this.targetVersionCode = const Value.absent(),
+    required String triggerExamplesJson,
+    required String parametersSchemaJson,
+    required String actionGraphJson,
+    this.webhookConfigJson = const Value.absent(),
+    this.avgLlmCalls = const Value.absent(),
+    this.executionCount = const Value.absent(),
+    this.consecutiveFailures = const Value.absent(),
+    this.lastExecutedAt = const Value.absent(),
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : skillId = Value(skillId),
+       name = Value(name),
+       description = Value(description),
+       targetPackage = Value(targetPackage),
+       triggerExamplesJson = Value(triggerExamplesJson),
+       parametersSchemaJson = Value(parametersSchemaJson),
+       actionGraphJson = Value(actionGraphJson),
+       createdAt = Value(createdAt);
+  static Insertable<CompiledSkill> custom({
+    Expression<String>? skillId,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? source,
+    Expression<String>? targetPackage,
+    Expression<int>? targetVersionCode,
+    Expression<String>? triggerExamplesJson,
+    Expression<String>? parametersSchemaJson,
+    Expression<String>? actionGraphJson,
+    Expression<String>? webhookConfigJson,
+    Expression<double>? avgLlmCalls,
+    Expression<int>? executionCount,
+    Expression<int>? consecutiveFailures,
+    Expression<int>? lastExecutedAt,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (skillId != null) 'skill_id': skillId,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (source != null) 'source': source,
+      if (targetPackage != null) 'target_package': targetPackage,
+      if (targetVersionCode != null) 'target_version_code': targetVersionCode,
+      if (triggerExamplesJson != null)
+        'trigger_examples_json': triggerExamplesJson,
+      if (parametersSchemaJson != null)
+        'parameters_schema_json': parametersSchemaJson,
+      if (actionGraphJson != null) 'action_graph_json': actionGraphJson,
+      if (webhookConfigJson != null) 'webhook_config_json': webhookConfigJson,
+      if (avgLlmCalls != null) 'avg_llm_calls': avgLlmCalls,
+      if (executionCount != null) 'execution_count': executionCount,
+      if (consecutiveFailures != null)
+        'consecutive_failures': consecutiveFailures,
+      if (lastExecutedAt != null) 'last_executed_at': lastExecutedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CompiledSkillsCompanion copyWith({
+    Value<String>? skillId,
+    Value<String>? name,
+    Value<String>? description,
+    Value<String>? source,
+    Value<String>? targetPackage,
+    Value<int?>? targetVersionCode,
+    Value<String>? triggerExamplesJson,
+    Value<String>? parametersSchemaJson,
+    Value<String>? actionGraphJson,
+    Value<String?>? webhookConfigJson,
+    Value<double>? avgLlmCalls,
+    Value<int>? executionCount,
+    Value<int>? consecutiveFailures,
+    Value<int?>? lastExecutedAt,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return CompiledSkillsCompanion(
+      skillId: skillId ?? this.skillId,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      source: source ?? this.source,
+      targetPackage: targetPackage ?? this.targetPackage,
+      targetVersionCode: targetVersionCode ?? this.targetVersionCode,
+      triggerExamplesJson: triggerExamplesJson ?? this.triggerExamplesJson,
+      parametersSchemaJson: parametersSchemaJson ?? this.parametersSchemaJson,
+      actionGraphJson: actionGraphJson ?? this.actionGraphJson,
+      webhookConfigJson: webhookConfigJson ?? this.webhookConfigJson,
+      avgLlmCalls: avgLlmCalls ?? this.avgLlmCalls,
+      executionCount: executionCount ?? this.executionCount,
+      consecutiveFailures: consecutiveFailures ?? this.consecutiveFailures,
+      lastExecutedAt: lastExecutedAt ?? this.lastExecutedAt,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (skillId.present) {
+      map['skill_id'] = Variable<String>(skillId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (targetPackage.present) {
+      map['target_package'] = Variable<String>(targetPackage.value);
+    }
+    if (targetVersionCode.present) {
+      map['target_version_code'] = Variable<int>(targetVersionCode.value);
+    }
+    if (triggerExamplesJson.present) {
+      map['trigger_examples_json'] = Variable<String>(
+        triggerExamplesJson.value,
+      );
+    }
+    if (parametersSchemaJson.present) {
+      map['parameters_schema_json'] = Variable<String>(
+        parametersSchemaJson.value,
+      );
+    }
+    if (actionGraphJson.present) {
+      map['action_graph_json'] = Variable<String>(actionGraphJson.value);
+    }
+    if (webhookConfigJson.present) {
+      map['webhook_config_json'] = Variable<String>(webhookConfigJson.value);
+    }
+    if (avgLlmCalls.present) {
+      map['avg_llm_calls'] = Variable<double>(avgLlmCalls.value);
+    }
+    if (executionCount.present) {
+      map['execution_count'] = Variable<int>(executionCount.value);
+    }
+    if (consecutiveFailures.present) {
+      map['consecutive_failures'] = Variable<int>(consecutiveFailures.value);
+    }
+    if (lastExecutedAt.present) {
+      map['last_executed_at'] = Variable<int>(lastExecutedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CompiledSkillsCompanion(')
+          ..write('skillId: $skillId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('source: $source, ')
+          ..write('targetPackage: $targetPackage, ')
+          ..write('targetVersionCode: $targetVersionCode, ')
+          ..write('triggerExamplesJson: $triggerExamplesJson, ')
+          ..write('parametersSchemaJson: $parametersSchemaJson, ')
+          ..write('actionGraphJson: $actionGraphJson, ')
+          ..write('webhookConfigJson: $webhookConfigJson, ')
+          ..write('avgLlmCalls: $avgLlmCalls, ')
+          ..write('executionCount: $executionCount, ')
+          ..write('consecutiveFailures: $consecutiveFailures, ')
+          ..write('lastExecutedAt: $lastExecutedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ExecutionTracesTable extends ExecutionTraces
+    with TableInfo<$ExecutionTracesTable, ExecutionTrace> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ExecutionTracesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _traceIdMeta = const VerificationMeta(
+    'traceId',
+  );
+  @override
+  late final GeneratedColumn<String> traceId = GeneratedColumn<String>(
+    'trace_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _normalizedIntentMeta = const VerificationMeta(
+    'normalizedIntent',
+  );
+  @override
+  late final GeneratedColumn<String> normalizedIntent = GeneratedColumn<String>(
+    'normalized_intent',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intentFingerprintMeta = const VerificationMeta(
+    'intentFingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> intentFingerprint =
+      GeneratedColumn<String>(
+        'intent_fingerprint',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _primaryPackageMeta = const VerificationMeta(
+    'primaryPackage',
+  );
+  @override
+  late final GeneratedColumn<String> primaryPackage = GeneratedColumn<String>(
+    'primary_package',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appVersionCodeMeta = const VerificationMeta(
+    'appVersionCode',
+  );
+  @override
+  late final GeneratedColumn<int> appVersionCode = GeneratedColumn<int>(
+    'app_version_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stepsJsonMeta = const VerificationMeta(
+    'stepsJson',
+  );
+  @override
+  late final GeneratedColumn<String> stepsJson = GeneratedColumn<String>(
+    'steps_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _llmCallsUsedMeta = const VerificationMeta(
+    'llmCallsUsed',
+  );
+  @override
+  late final GeneratedColumn<int> llmCallsUsed = GeneratedColumn<int>(
+    'llm_calls_used',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _compiledSkillIdMeta = const VerificationMeta(
+    'compiledSkillId',
+  );
+  @override
+  late final GeneratedColumn<String> compiledSkillId = GeneratedColumn<String>(
+    'compiled_skill_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uploadedAnonymouslyMeta =
+      const VerificationMeta('uploadedAnonymously');
+  @override
+  late final GeneratedColumn<bool> uploadedAnonymously = GeneratedColumn<bool>(
+    'uploaded_anonymously',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("uploaded_anonymously" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    traceId,
+    normalizedIntent,
+    intentFingerprint,
+    primaryPackage,
+    appVersionCode,
+    stepsJson,
+    llmCallsUsed,
+    status,
+    compiledSkillId,
+    uploadedAnonymously,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'execution_traces';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ExecutionTrace> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('trace_id')) {
+      context.handle(
+        _traceIdMeta,
+        traceId.isAcceptableOrUnknown(data['trace_id']!, _traceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_traceIdMeta);
+    }
+    if (data.containsKey('normalized_intent')) {
+      context.handle(
+        _normalizedIntentMeta,
+        normalizedIntent.isAcceptableOrUnknown(
+          data['normalized_intent']!,
+          _normalizedIntentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_normalizedIntentMeta);
+    }
+    if (data.containsKey('intent_fingerprint')) {
+      context.handle(
+        _intentFingerprintMeta,
+        intentFingerprint.isAcceptableOrUnknown(
+          data['intent_fingerprint']!,
+          _intentFingerprintMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_intentFingerprintMeta);
+    }
+    if (data.containsKey('primary_package')) {
+      context.handle(
+        _primaryPackageMeta,
+        primaryPackage.isAcceptableOrUnknown(
+          data['primary_package']!,
+          _primaryPackageMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_primaryPackageMeta);
+    }
+    if (data.containsKey('app_version_code')) {
+      context.handle(
+        _appVersionCodeMeta,
+        appVersionCode.isAcceptableOrUnknown(
+          data['app_version_code']!,
+          _appVersionCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('steps_json')) {
+      context.handle(
+        _stepsJsonMeta,
+        stepsJson.isAcceptableOrUnknown(data['steps_json']!, _stepsJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepsJsonMeta);
+    }
+    if (data.containsKey('llm_calls_used')) {
+      context.handle(
+        _llmCallsUsedMeta,
+        llmCallsUsed.isAcceptableOrUnknown(
+          data['llm_calls_used']!,
+          _llmCallsUsedMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_llmCallsUsedMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('compiled_skill_id')) {
+      context.handle(
+        _compiledSkillIdMeta,
+        compiledSkillId.isAcceptableOrUnknown(
+          data['compiled_skill_id']!,
+          _compiledSkillIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('uploaded_anonymously')) {
+      context.handle(
+        _uploadedAnonymouslyMeta,
+        uploadedAnonymously.isAcceptableOrUnknown(
+          data['uploaded_anonymously']!,
+          _uploadedAnonymouslyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {traceId};
+  @override
+  ExecutionTrace map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ExecutionTrace(
+      traceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}trace_id'],
+      )!,
+      normalizedIntent: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}normalized_intent'],
+      )!,
+      intentFingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}intent_fingerprint'],
+      )!,
+      primaryPackage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}primary_package'],
+      )!,
+      appVersionCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}app_version_code'],
+      ),
+      stepsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}steps_json'],
+      )!,
+      llmCallsUsed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}llm_calls_used'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      compiledSkillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}compiled_skill_id'],
+      ),
+      uploadedAnonymously: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}uploaded_anonymously'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ExecutionTracesTable createAlias(String alias) {
+    return $ExecutionTracesTable(attachedDatabase, alias);
+  }
+}
+
+class ExecutionTrace extends DataClass implements Insertable<ExecutionTrace> {
+  final String traceId;
+  final String normalizedIntent;
+  final String intentFingerprint;
+  final String primaryPackage;
+  final int? appVersionCode;
+  final String stepsJson;
+  final int llmCallsUsed;
+  final String status;
+  final String? compiledSkillId;
+  final bool uploadedAnonymously;
+  final int createdAt;
+  const ExecutionTrace({
+    required this.traceId,
+    required this.normalizedIntent,
+    required this.intentFingerprint,
+    required this.primaryPackage,
+    this.appVersionCode,
+    required this.stepsJson,
+    required this.llmCallsUsed,
+    required this.status,
+    this.compiledSkillId,
+    required this.uploadedAnonymously,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['trace_id'] = Variable<String>(traceId);
+    map['normalized_intent'] = Variable<String>(normalizedIntent);
+    map['intent_fingerprint'] = Variable<String>(intentFingerprint);
+    map['primary_package'] = Variable<String>(primaryPackage);
+    if (!nullToAbsent || appVersionCode != null) {
+      map['app_version_code'] = Variable<int>(appVersionCode);
+    }
+    map['steps_json'] = Variable<String>(stepsJson);
+    map['llm_calls_used'] = Variable<int>(llmCallsUsed);
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || compiledSkillId != null) {
+      map['compiled_skill_id'] = Variable<String>(compiledSkillId);
+    }
+    map['uploaded_anonymously'] = Variable<bool>(uploadedAnonymously);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  ExecutionTracesCompanion toCompanion(bool nullToAbsent) {
+    return ExecutionTracesCompanion(
+      traceId: Value(traceId),
+      normalizedIntent: Value(normalizedIntent),
+      intentFingerprint: Value(intentFingerprint),
+      primaryPackage: Value(primaryPackage),
+      appVersionCode: appVersionCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(appVersionCode),
+      stepsJson: Value(stepsJson),
+      llmCallsUsed: Value(llmCallsUsed),
+      status: Value(status),
+      compiledSkillId: compiledSkillId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(compiledSkillId),
+      uploadedAnonymously: Value(uploadedAnonymously),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory ExecutionTrace.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ExecutionTrace(
+      traceId: serializer.fromJson<String>(json['traceId']),
+      normalizedIntent: serializer.fromJson<String>(json['normalizedIntent']),
+      intentFingerprint: serializer.fromJson<String>(json['intentFingerprint']),
+      primaryPackage: serializer.fromJson<String>(json['primaryPackage']),
+      appVersionCode: serializer.fromJson<int?>(json['appVersionCode']),
+      stepsJson: serializer.fromJson<String>(json['stepsJson']),
+      llmCallsUsed: serializer.fromJson<int>(json['llmCallsUsed']),
+      status: serializer.fromJson<String>(json['status']),
+      compiledSkillId: serializer.fromJson<String?>(json['compiledSkillId']),
+      uploadedAnonymously: serializer.fromJson<bool>(
+        json['uploadedAnonymously'],
+      ),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'traceId': serializer.toJson<String>(traceId),
+      'normalizedIntent': serializer.toJson<String>(normalizedIntent),
+      'intentFingerprint': serializer.toJson<String>(intentFingerprint),
+      'primaryPackage': serializer.toJson<String>(primaryPackage),
+      'appVersionCode': serializer.toJson<int?>(appVersionCode),
+      'stepsJson': serializer.toJson<String>(stepsJson),
+      'llmCallsUsed': serializer.toJson<int>(llmCallsUsed),
+      'status': serializer.toJson<String>(status),
+      'compiledSkillId': serializer.toJson<String?>(compiledSkillId),
+      'uploadedAnonymously': serializer.toJson<bool>(uploadedAnonymously),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  ExecutionTrace copyWith({
+    String? traceId,
+    String? normalizedIntent,
+    String? intentFingerprint,
+    String? primaryPackage,
+    Value<int?> appVersionCode = const Value.absent(),
+    String? stepsJson,
+    int? llmCallsUsed,
+    String? status,
+    Value<String?> compiledSkillId = const Value.absent(),
+    bool? uploadedAnonymously,
+    int? createdAt,
+  }) => ExecutionTrace(
+    traceId: traceId ?? this.traceId,
+    normalizedIntent: normalizedIntent ?? this.normalizedIntent,
+    intentFingerprint: intentFingerprint ?? this.intentFingerprint,
+    primaryPackage: primaryPackage ?? this.primaryPackage,
+    appVersionCode: appVersionCode.present
+        ? appVersionCode.value
+        : this.appVersionCode,
+    stepsJson: stepsJson ?? this.stepsJson,
+    llmCallsUsed: llmCallsUsed ?? this.llmCallsUsed,
+    status: status ?? this.status,
+    compiledSkillId: compiledSkillId.present
+        ? compiledSkillId.value
+        : this.compiledSkillId,
+    uploadedAnonymously: uploadedAnonymously ?? this.uploadedAnonymously,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  ExecutionTrace copyWithCompanion(ExecutionTracesCompanion data) {
+    return ExecutionTrace(
+      traceId: data.traceId.present ? data.traceId.value : this.traceId,
+      normalizedIntent: data.normalizedIntent.present
+          ? data.normalizedIntent.value
+          : this.normalizedIntent,
+      intentFingerprint: data.intentFingerprint.present
+          ? data.intentFingerprint.value
+          : this.intentFingerprint,
+      primaryPackage: data.primaryPackage.present
+          ? data.primaryPackage.value
+          : this.primaryPackage,
+      appVersionCode: data.appVersionCode.present
+          ? data.appVersionCode.value
+          : this.appVersionCode,
+      stepsJson: data.stepsJson.present ? data.stepsJson.value : this.stepsJson,
+      llmCallsUsed: data.llmCallsUsed.present
+          ? data.llmCallsUsed.value
+          : this.llmCallsUsed,
+      status: data.status.present ? data.status.value : this.status,
+      compiledSkillId: data.compiledSkillId.present
+          ? data.compiledSkillId.value
+          : this.compiledSkillId,
+      uploadedAnonymously: data.uploadedAnonymously.present
+          ? data.uploadedAnonymously.value
+          : this.uploadedAnonymously,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExecutionTrace(')
+          ..write('traceId: $traceId, ')
+          ..write('normalizedIntent: $normalizedIntent, ')
+          ..write('intentFingerprint: $intentFingerprint, ')
+          ..write('primaryPackage: $primaryPackage, ')
+          ..write('appVersionCode: $appVersionCode, ')
+          ..write('stepsJson: $stepsJson, ')
+          ..write('llmCallsUsed: $llmCallsUsed, ')
+          ..write('status: $status, ')
+          ..write('compiledSkillId: $compiledSkillId, ')
+          ..write('uploadedAnonymously: $uploadedAnonymously, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    traceId,
+    normalizedIntent,
+    intentFingerprint,
+    primaryPackage,
+    appVersionCode,
+    stepsJson,
+    llmCallsUsed,
+    status,
+    compiledSkillId,
+    uploadedAnonymously,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ExecutionTrace &&
+          other.traceId == this.traceId &&
+          other.normalizedIntent == this.normalizedIntent &&
+          other.intentFingerprint == this.intentFingerprint &&
+          other.primaryPackage == this.primaryPackage &&
+          other.appVersionCode == this.appVersionCode &&
+          other.stepsJson == this.stepsJson &&
+          other.llmCallsUsed == this.llmCallsUsed &&
+          other.status == this.status &&
+          other.compiledSkillId == this.compiledSkillId &&
+          other.uploadedAnonymously == this.uploadedAnonymously &&
+          other.createdAt == this.createdAt);
+}
+
+class ExecutionTracesCompanion extends UpdateCompanion<ExecutionTrace> {
+  final Value<String> traceId;
+  final Value<String> normalizedIntent;
+  final Value<String> intentFingerprint;
+  final Value<String> primaryPackage;
+  final Value<int?> appVersionCode;
+  final Value<String> stepsJson;
+  final Value<int> llmCallsUsed;
+  final Value<String> status;
+  final Value<String?> compiledSkillId;
+  final Value<bool> uploadedAnonymously;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const ExecutionTracesCompanion({
+    this.traceId = const Value.absent(),
+    this.normalizedIntent = const Value.absent(),
+    this.intentFingerprint = const Value.absent(),
+    this.primaryPackage = const Value.absent(),
+    this.appVersionCode = const Value.absent(),
+    this.stepsJson = const Value.absent(),
+    this.llmCallsUsed = const Value.absent(),
+    this.status = const Value.absent(),
+    this.compiledSkillId = const Value.absent(),
+    this.uploadedAnonymously = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ExecutionTracesCompanion.insert({
+    required String traceId,
+    required String normalizedIntent,
+    required String intentFingerprint,
+    required String primaryPackage,
+    this.appVersionCode = const Value.absent(),
+    required String stepsJson,
+    required int llmCallsUsed,
+    required String status,
+    this.compiledSkillId = const Value.absent(),
+    this.uploadedAnonymously = const Value.absent(),
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : traceId = Value(traceId),
+       normalizedIntent = Value(normalizedIntent),
+       intentFingerprint = Value(intentFingerprint),
+       primaryPackage = Value(primaryPackage),
+       stepsJson = Value(stepsJson),
+       llmCallsUsed = Value(llmCallsUsed),
+       status = Value(status),
+       createdAt = Value(createdAt);
+  static Insertable<ExecutionTrace> custom({
+    Expression<String>? traceId,
+    Expression<String>? normalizedIntent,
+    Expression<String>? intentFingerprint,
+    Expression<String>? primaryPackage,
+    Expression<int>? appVersionCode,
+    Expression<String>? stepsJson,
+    Expression<int>? llmCallsUsed,
+    Expression<String>? status,
+    Expression<String>? compiledSkillId,
+    Expression<bool>? uploadedAnonymously,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (traceId != null) 'trace_id': traceId,
+      if (normalizedIntent != null) 'normalized_intent': normalizedIntent,
+      if (intentFingerprint != null) 'intent_fingerprint': intentFingerprint,
+      if (primaryPackage != null) 'primary_package': primaryPackage,
+      if (appVersionCode != null) 'app_version_code': appVersionCode,
+      if (stepsJson != null) 'steps_json': stepsJson,
+      if (llmCallsUsed != null) 'llm_calls_used': llmCallsUsed,
+      if (status != null) 'status': status,
+      if (compiledSkillId != null) 'compiled_skill_id': compiledSkillId,
+      if (uploadedAnonymously != null)
+        'uploaded_anonymously': uploadedAnonymously,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ExecutionTracesCompanion copyWith({
+    Value<String>? traceId,
+    Value<String>? normalizedIntent,
+    Value<String>? intentFingerprint,
+    Value<String>? primaryPackage,
+    Value<int?>? appVersionCode,
+    Value<String>? stepsJson,
+    Value<int>? llmCallsUsed,
+    Value<String>? status,
+    Value<String?>? compiledSkillId,
+    Value<bool>? uploadedAnonymously,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return ExecutionTracesCompanion(
+      traceId: traceId ?? this.traceId,
+      normalizedIntent: normalizedIntent ?? this.normalizedIntent,
+      intentFingerprint: intentFingerprint ?? this.intentFingerprint,
+      primaryPackage: primaryPackage ?? this.primaryPackage,
+      appVersionCode: appVersionCode ?? this.appVersionCode,
+      stepsJson: stepsJson ?? this.stepsJson,
+      llmCallsUsed: llmCallsUsed ?? this.llmCallsUsed,
+      status: status ?? this.status,
+      compiledSkillId: compiledSkillId ?? this.compiledSkillId,
+      uploadedAnonymously: uploadedAnonymously ?? this.uploadedAnonymously,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (traceId.present) {
+      map['trace_id'] = Variable<String>(traceId.value);
+    }
+    if (normalizedIntent.present) {
+      map['normalized_intent'] = Variable<String>(normalizedIntent.value);
+    }
+    if (intentFingerprint.present) {
+      map['intent_fingerprint'] = Variable<String>(intentFingerprint.value);
+    }
+    if (primaryPackage.present) {
+      map['primary_package'] = Variable<String>(primaryPackage.value);
+    }
+    if (appVersionCode.present) {
+      map['app_version_code'] = Variable<int>(appVersionCode.value);
+    }
+    if (stepsJson.present) {
+      map['steps_json'] = Variable<String>(stepsJson.value);
+    }
+    if (llmCallsUsed.present) {
+      map['llm_calls_used'] = Variable<int>(llmCallsUsed.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (compiledSkillId.present) {
+      map['compiled_skill_id'] = Variable<String>(compiledSkillId.value);
+    }
+    if (uploadedAnonymously.present) {
+      map['uploaded_anonymously'] = Variable<bool>(uploadedAnonymously.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ExecutionTracesCompanion(')
+          ..write('traceId: $traceId, ')
+          ..write('normalizedIntent: $normalizedIntent, ')
+          ..write('intentFingerprint: $intentFingerprint, ')
+          ..write('primaryPackage: $primaryPackage, ')
+          ..write('appVersionCode: $appVersionCode, ')
+          ..write('stepsJson: $stepsJson, ')
+          ..write('llmCallsUsed: $llmCallsUsed, ')
+          ..write('status: $status, ')
+          ..write('compiledSkillId: $compiledSkillId, ')
+          ..write('uploadedAnonymously: $uploadedAnonymously, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SkillDedupCacheTable extends SkillDedupCache
+    with TableInfo<$SkillDedupCacheTable, SkillDedupCacheData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SkillDedupCacheTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _skillIdMeta = const VerificationMeta(
+    'skillId',
+  );
+  @override
+  late final GeneratedColumn<String> skillId = GeneratedColumn<String>(
+    'skill_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemKeyMeta = const VerificationMeta(
+    'itemKey',
+  );
+  @override
+  late final GeneratedColumn<String> itemKey = GeneratedColumn<String>(
+    'item_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [skillId, itemKey, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'skill_dedup_cache';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SkillDedupCacheData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('skill_id')) {
+      context.handle(
+        _skillIdMeta,
+        skillId.isAcceptableOrUnknown(data['skill_id']!, _skillIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_skillIdMeta);
+    }
+    if (data.containsKey('item_key')) {
+      context.handle(
+        _itemKeyMeta,
+        itemKey.isAcceptableOrUnknown(data['item_key']!, _itemKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemKeyMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {skillId, itemKey};
+  @override
+  SkillDedupCacheData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SkillDedupCacheData(
+      skillId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}skill_id'],
+      )!,
+      itemKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_key'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SkillDedupCacheTable createAlias(String alias) {
+    return $SkillDedupCacheTable(attachedDatabase, alias);
+  }
+}
+
+class SkillDedupCacheData extends DataClass
+    implements Insertable<SkillDedupCacheData> {
+  final String skillId;
+  final String itemKey;
+  final int createdAt;
+  const SkillDedupCacheData({
+    required this.skillId,
+    required this.itemKey,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['skill_id'] = Variable<String>(skillId);
+    map['item_key'] = Variable<String>(itemKey);
+    map['created_at'] = Variable<int>(createdAt);
+    return map;
+  }
+
+  SkillDedupCacheCompanion toCompanion(bool nullToAbsent) {
+    return SkillDedupCacheCompanion(
+      skillId: Value(skillId),
+      itemKey: Value(itemKey),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SkillDedupCacheData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SkillDedupCacheData(
+      skillId: serializer.fromJson<String>(json['skillId']),
+      itemKey: serializer.fromJson<String>(json['itemKey']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'skillId': serializer.toJson<String>(skillId),
+      'itemKey': serializer.toJson<String>(itemKey),
+      'createdAt': serializer.toJson<int>(createdAt),
+    };
+  }
+
+  SkillDedupCacheData copyWith({
+    String? skillId,
+    String? itemKey,
+    int? createdAt,
+  }) => SkillDedupCacheData(
+    skillId: skillId ?? this.skillId,
+    itemKey: itemKey ?? this.itemKey,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SkillDedupCacheData copyWithCompanion(SkillDedupCacheCompanion data) {
+    return SkillDedupCacheData(
+      skillId: data.skillId.present ? data.skillId.value : this.skillId,
+      itemKey: data.itemKey.present ? data.itemKey.value : this.itemKey,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SkillDedupCacheData(')
+          ..write('skillId: $skillId, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(skillId, itemKey, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SkillDedupCacheData &&
+          other.skillId == this.skillId &&
+          other.itemKey == this.itemKey &&
+          other.createdAt == this.createdAt);
+}
+
+class SkillDedupCacheCompanion extends UpdateCompanion<SkillDedupCacheData> {
+  final Value<String> skillId;
+  final Value<String> itemKey;
+  final Value<int> createdAt;
+  final Value<int> rowid;
+  const SkillDedupCacheCompanion({
+    this.skillId = const Value.absent(),
+    this.itemKey = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SkillDedupCacheCompanion.insert({
+    required String skillId,
+    required String itemKey,
+    required int createdAt,
+    this.rowid = const Value.absent(),
+  }) : skillId = Value(skillId),
+       itemKey = Value(itemKey),
+       createdAt = Value(createdAt);
+  static Insertable<SkillDedupCacheData> custom({
+    Expression<String>? skillId,
+    Expression<String>? itemKey,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (skillId != null) 'skill_id': skillId,
+      if (itemKey != null) 'item_key': itemKey,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SkillDedupCacheCompanion copyWith({
+    Value<String>? skillId,
+    Value<String>? itemKey,
+    Value<int>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return SkillDedupCacheCompanion(
+      skillId: skillId ?? this.skillId,
+      itemKey: itemKey ?? this.itemKey,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (skillId.present) {
+      map['skill_id'] = Variable<String>(skillId.value);
+    }
+    if (itemKey.present) {
+      map['item_key'] = Variable<String>(itemKey.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SkillDedupCacheCompanion(')
+          ..write('skillId: $skillId, ')
+          ..write('itemKey: $itemKey, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CommunityPackSyncTable extends CommunityPackSync
+    with TableInfo<$CommunityPackSyncTable, CommunityPackSyncData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CommunityPackSyncTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _packageNameMeta = const VerificationMeta(
+    'packageName',
+  );
+  @override
+  late final GeneratedColumn<String> packageName = GeneratedColumn<String>(
+    'package_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appVersionCodeMeta = const VerificationMeta(
+    'appVersionCode',
+  );
+  @override
+  late final GeneratedColumn<int> appVersionCode = GeneratedColumn<int>(
+    'app_version_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _etagMeta = const VerificationMeta('etag');
+  @override
+  late final GeneratedColumn<String> etag = GeneratedColumn<String>(
+    'etag',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _signatureVerifiedMeta = const VerificationMeta(
+    'signatureVerified',
+  );
+  @override
+  late final GeneratedColumn<bool> signatureVerified = GeneratedColumn<bool>(
+    'signature_verified',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("signature_verified" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAt = GeneratedColumn<int>(
+    'synced_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    packageName,
+    appVersionCode,
+    etag,
+    signatureVerified,
+    syncedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'community_pack_sync';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CommunityPackSyncData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('package_name')) {
+      context.handle(
+        _packageNameMeta,
+        packageName.isAcceptableOrUnknown(
+          data['package_name']!,
+          _packageNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_packageNameMeta);
+    }
+    if (data.containsKey('app_version_code')) {
+      context.handle(
+        _appVersionCodeMeta,
+        appVersionCode.isAcceptableOrUnknown(
+          data['app_version_code']!,
+          _appVersionCodeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_appVersionCodeMeta);
+    }
+    if (data.containsKey('etag')) {
+      context.handle(
+        _etagMeta,
+        etag.isAcceptableOrUnknown(data['etag']!, _etagMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_etagMeta);
+    }
+    if (data.containsKey('signature_verified')) {
+      context.handle(
+        _signatureVerifiedMeta,
+        signatureVerified.isAcceptableOrUnknown(
+          data['signature_verified']!,
+          _signatureVerifiedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_syncedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {packageName};
+  @override
+  CommunityPackSyncData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CommunityPackSyncData(
+      packageName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}package_name'],
+      )!,
+      appVersionCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}app_version_code'],
+      )!,
+      etag: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}etag'],
+      )!,
+      signatureVerified: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}signature_verified'],
+      )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CommunityPackSyncTable createAlias(String alias) {
+    return $CommunityPackSyncTable(attachedDatabase, alias);
+  }
+}
+
+class CommunityPackSyncData extends DataClass
+    implements Insertable<CommunityPackSyncData> {
+  final String packageName;
+  final int appVersionCode;
+  final String etag;
+  final bool signatureVerified;
+  final int syncedAt;
+  const CommunityPackSyncData({
+    required this.packageName,
+    required this.appVersionCode,
+    required this.etag,
+    required this.signatureVerified,
+    required this.syncedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['package_name'] = Variable<String>(packageName);
+    map['app_version_code'] = Variable<int>(appVersionCode);
+    map['etag'] = Variable<String>(etag);
+    map['signature_verified'] = Variable<bool>(signatureVerified);
+    map['synced_at'] = Variable<int>(syncedAt);
+    return map;
+  }
+
+  CommunityPackSyncCompanion toCompanion(bool nullToAbsent) {
+    return CommunityPackSyncCompanion(
+      packageName: Value(packageName),
+      appVersionCode: Value(appVersionCode),
+      etag: Value(etag),
+      signatureVerified: Value(signatureVerified),
+      syncedAt: Value(syncedAt),
+    );
+  }
+
+  factory CommunityPackSyncData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CommunityPackSyncData(
+      packageName: serializer.fromJson<String>(json['packageName']),
+      appVersionCode: serializer.fromJson<int>(json['appVersionCode']),
+      etag: serializer.fromJson<String>(json['etag']),
+      signatureVerified: serializer.fromJson<bool>(json['signatureVerified']),
+      syncedAt: serializer.fromJson<int>(json['syncedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'packageName': serializer.toJson<String>(packageName),
+      'appVersionCode': serializer.toJson<int>(appVersionCode),
+      'etag': serializer.toJson<String>(etag),
+      'signatureVerified': serializer.toJson<bool>(signatureVerified),
+      'syncedAt': serializer.toJson<int>(syncedAt),
+    };
+  }
+
+  CommunityPackSyncData copyWith({
+    String? packageName,
+    int? appVersionCode,
+    String? etag,
+    bool? signatureVerified,
+    int? syncedAt,
+  }) => CommunityPackSyncData(
+    packageName: packageName ?? this.packageName,
+    appVersionCode: appVersionCode ?? this.appVersionCode,
+    etag: etag ?? this.etag,
+    signatureVerified: signatureVerified ?? this.signatureVerified,
+    syncedAt: syncedAt ?? this.syncedAt,
+  );
+  CommunityPackSyncData copyWithCompanion(CommunityPackSyncCompanion data) {
+    return CommunityPackSyncData(
+      packageName: data.packageName.present
+          ? data.packageName.value
+          : this.packageName,
+      appVersionCode: data.appVersionCode.present
+          ? data.appVersionCode.value
+          : this.appVersionCode,
+      etag: data.etag.present ? data.etag.value : this.etag,
+      signatureVerified: data.signatureVerified.present
+          ? data.signatureVerified.value
+          : this.signatureVerified,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommunityPackSyncData(')
+          ..write('packageName: $packageName, ')
+          ..write('appVersionCode: $appVersionCode, ')
+          ..write('etag: $etag, ')
+          ..write('signatureVerified: $signatureVerified, ')
+          ..write('syncedAt: $syncedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    packageName,
+    appVersionCode,
+    etag,
+    signatureVerified,
+    syncedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CommunityPackSyncData &&
+          other.packageName == this.packageName &&
+          other.appVersionCode == this.appVersionCode &&
+          other.etag == this.etag &&
+          other.signatureVerified == this.signatureVerified &&
+          other.syncedAt == this.syncedAt);
+}
+
+class CommunityPackSyncCompanion
+    extends UpdateCompanion<CommunityPackSyncData> {
+  final Value<String> packageName;
+  final Value<int> appVersionCode;
+  final Value<String> etag;
+  final Value<bool> signatureVerified;
+  final Value<int> syncedAt;
+  final Value<int> rowid;
+  const CommunityPackSyncCompanion({
+    this.packageName = const Value.absent(),
+    this.appVersionCode = const Value.absent(),
+    this.etag = const Value.absent(),
+    this.signatureVerified = const Value.absent(),
+    this.syncedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CommunityPackSyncCompanion.insert({
+    required String packageName,
+    required int appVersionCode,
+    required String etag,
+    this.signatureVerified = const Value.absent(),
+    required int syncedAt,
+    this.rowid = const Value.absent(),
+  }) : packageName = Value(packageName),
+       appVersionCode = Value(appVersionCode),
+       etag = Value(etag),
+       syncedAt = Value(syncedAt);
+  static Insertable<CommunityPackSyncData> custom({
+    Expression<String>? packageName,
+    Expression<int>? appVersionCode,
+    Expression<String>? etag,
+    Expression<bool>? signatureVerified,
+    Expression<int>? syncedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (packageName != null) 'package_name': packageName,
+      if (appVersionCode != null) 'app_version_code': appVersionCode,
+      if (etag != null) 'etag': etag,
+      if (signatureVerified != null) 'signature_verified': signatureVerified,
+      if (syncedAt != null) 'synced_at': syncedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CommunityPackSyncCompanion copyWith({
+    Value<String>? packageName,
+    Value<int>? appVersionCode,
+    Value<String>? etag,
+    Value<bool>? signatureVerified,
+    Value<int>? syncedAt,
+    Value<int>? rowid,
+  }) {
+    return CommunityPackSyncCompanion(
+      packageName: packageName ?? this.packageName,
+      appVersionCode: appVersionCode ?? this.appVersionCode,
+      etag: etag ?? this.etag,
+      signatureVerified: signatureVerified ?? this.signatureVerified,
+      syncedAt: syncedAt ?? this.syncedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (packageName.present) {
+      map['package_name'] = Variable<String>(packageName.value);
+    }
+    if (appVersionCode.present) {
+      map['app_version_code'] = Variable<int>(appVersionCode.value);
+    }
+    if (etag.present) {
+      map['etag'] = Variable<String>(etag.value);
+    }
+    if (signatureVerified.present) {
+      map['signature_verified'] = Variable<bool>(signatureVerified.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<int>(syncedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommunityPackSyncCompanion(')
+          ..write('packageName: $packageName, ')
+          ..write('appVersionCode: $appVersionCode, ')
+          ..write('etag: $etag, ')
+          ..write('signatureVerified: $signatureVerified, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3233,6 +5826,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $AgentRunsTable agentRuns = $AgentRunsTable(this);
+  late final $CompiledSkillsTable compiledSkills = $CompiledSkillsTable(this);
+  late final $ExecutionTracesTable executionTraces = $ExecutionTracesTable(
+    this,
+  );
+  late final $SkillDedupCacheTable skillDedupCache = $SkillDedupCacheTable(
+    this,
+  );
+  late final $CommunityPackSyncTable communityPackSync =
+      $CommunityPackSyncTable(this);
   late final ConversationsDao conversationsDao = ConversationsDao(
     this as AppDatabase,
   );
@@ -3254,6 +5856,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mcpServers,
     providerConfigs,
     agentRuns,
+    compiledSkills,
+    executionTraces,
+    skillDedupCache,
+    communityPackSync,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4601,6 +7207,12 @@ typedef $$ProviderConfigsTableCreateCompanionBuilder =
       Value<String> paramsJson,
       Value<bool> isDefault,
       Value<bool> hasKey,
+      Value<int> priorityOrder,
+      Value<bool> supportsVision,
+      Value<bool> supportsJsonSchema,
+      Value<int> maxContextTokens,
+      Value<int> cooldownUntilEpoch,
+      Value<bool> isEnabled,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -4614,6 +7226,12 @@ typedef $$ProviderConfigsTableUpdateCompanionBuilder =
       Value<String> paramsJson,
       Value<bool> isDefault,
       Value<bool> hasKey,
+      Value<int> priorityOrder,
+      Value<bool> supportsVision,
+      Value<bool> supportsJsonSchema,
+      Value<int> maxContextTokens,
+      Value<int> cooldownUntilEpoch,
+      Value<bool> isEnabled,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -4664,6 +7282,36 @@ class $$ProviderConfigsTableFilterComposer
 
   ColumnFilters<bool> get hasKey => $composableBuilder(
     column: $table.hasKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get priorityOrder => $composableBuilder(
+    column: $table.priorityOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get supportsVision => $composableBuilder(
+    column: $table.supportsVision,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get supportsJsonSchema => $composableBuilder(
+    column: $table.supportsJsonSchema,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get maxContextTokens => $composableBuilder(
+    column: $table.maxContextTokens,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cooldownUntilEpoch => $composableBuilder(
+    column: $table.cooldownUntilEpoch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isEnabled => $composableBuilder(
+    column: $table.isEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4722,6 +7370,36 @@ class $$ProviderConfigsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get priorityOrder => $composableBuilder(
+    column: $table.priorityOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get supportsVision => $composableBuilder(
+    column: $table.supportsVision,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get supportsJsonSchema => $composableBuilder(
+    column: $table.supportsJsonSchema,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get maxContextTokens => $composableBuilder(
+    column: $table.maxContextTokens,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cooldownUntilEpoch => $composableBuilder(
+    column: $table.cooldownUntilEpoch,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isEnabled => $composableBuilder(
+    column: $table.isEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -4764,6 +7442,34 @@ class $$ProviderConfigsTableAnnotationComposer
 
   GeneratedColumn<bool> get hasKey =>
       $composableBuilder(column: $table.hasKey, builder: (column) => column);
+
+  GeneratedColumn<int> get priorityOrder => $composableBuilder(
+    column: $table.priorityOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get supportsVision => $composableBuilder(
+    column: $table.supportsVision,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get supportsJsonSchema => $composableBuilder(
+    column: $table.supportsJsonSchema,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get maxContextTokens => $composableBuilder(
+    column: $table.maxContextTokens,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get cooldownUntilEpoch => $composableBuilder(
+    column: $table.cooldownUntilEpoch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -4814,6 +7520,12 @@ class $$ProviderConfigsTableTableManager
                 Value<String> paramsJson = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<bool> hasKey = const Value.absent(),
+                Value<int> priorityOrder = const Value.absent(),
+                Value<bool> supportsVision = const Value.absent(),
+                Value<bool> supportsJsonSchema = const Value.absent(),
+                Value<int> maxContextTokens = const Value.absent(),
+                Value<int> cooldownUntilEpoch = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProviderConfigsCompanion(
@@ -4825,6 +7537,12 @@ class $$ProviderConfigsTableTableManager
                 paramsJson: paramsJson,
                 isDefault: isDefault,
                 hasKey: hasKey,
+                priorityOrder: priorityOrder,
+                supportsVision: supportsVision,
+                supportsJsonSchema: supportsJsonSchema,
+                maxContextTokens: maxContextTokens,
+                cooldownUntilEpoch: cooldownUntilEpoch,
+                isEnabled: isEnabled,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -4838,6 +7556,12 @@ class $$ProviderConfigsTableTableManager
                 Value<String> paramsJson = const Value.absent(),
                 Value<bool> isDefault = const Value.absent(),
                 Value<bool> hasKey = const Value.absent(),
+                Value<int> priorityOrder = const Value.absent(),
+                Value<bool> supportsVision = const Value.absent(),
+                Value<bool> supportsJsonSchema = const Value.absent(),
+                Value<int> maxContextTokens = const Value.absent(),
+                Value<int> cooldownUntilEpoch = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => ProviderConfigsCompanion.insert(
@@ -4849,6 +7573,12 @@ class $$ProviderConfigsTableTableManager
                 paramsJson: paramsJson,
                 isDefault: isDefault,
                 hasKey: hasKey,
+                priorityOrder: priorityOrder,
+                supportsVision: supportsVision,
+                supportsJsonSchema: supportsJsonSchema,
+                maxContextTokens: maxContextTokens,
+                cooldownUntilEpoch: cooldownUntilEpoch,
+                isEnabled: isEnabled,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -5094,6 +7824,1145 @@ typedef $$AgentRunsTableProcessedTableManager =
       AgentRun,
       PrefetchHooks Function()
     >;
+typedef $$CompiledSkillsTableCreateCompanionBuilder =
+    CompiledSkillsCompanion Function({
+      required String skillId,
+      required String name,
+      required String description,
+      Value<String> source,
+      required String targetPackage,
+      Value<int?> targetVersionCode,
+      required String triggerExamplesJson,
+      required String parametersSchemaJson,
+      required String actionGraphJson,
+      Value<String?> webhookConfigJson,
+      Value<double> avgLlmCalls,
+      Value<int> executionCount,
+      Value<int> consecutiveFailures,
+      Value<int?> lastExecutedAt,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$CompiledSkillsTableUpdateCompanionBuilder =
+    CompiledSkillsCompanion Function({
+      Value<String> skillId,
+      Value<String> name,
+      Value<String> description,
+      Value<String> source,
+      Value<String> targetPackage,
+      Value<int?> targetVersionCode,
+      Value<String> triggerExamplesJson,
+      Value<String> parametersSchemaJson,
+      Value<String> actionGraphJson,
+      Value<String?> webhookConfigJson,
+      Value<double> avgLlmCalls,
+      Value<int> executionCount,
+      Value<int> consecutiveFailures,
+      Value<int?> lastExecutedAt,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$CompiledSkillsTableFilterComposer
+    extends Composer<_$AppDatabase, $CompiledSkillsTable> {
+  $$CompiledSkillsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetPackage => $composableBuilder(
+    column: $table.targetPackage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetVersionCode => $composableBuilder(
+    column: $table.targetVersionCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get triggerExamplesJson => $composableBuilder(
+    column: $table.triggerExamplesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parametersSchemaJson => $composableBuilder(
+    column: $table.parametersSchemaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actionGraphJson => $composableBuilder(
+    column: $table.actionGraphJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get webhookConfigJson => $composableBuilder(
+    column: $table.webhookConfigJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get avgLlmCalls => $composableBuilder(
+    column: $table.avgLlmCalls,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get executionCount => $composableBuilder(
+    column: $table.executionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get consecutiveFailures => $composableBuilder(
+    column: $table.consecutiveFailures,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastExecutedAt => $composableBuilder(
+    column: $table.lastExecutedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CompiledSkillsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CompiledSkillsTable> {
+  $$CompiledSkillsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetPackage => $composableBuilder(
+    column: $table.targetPackage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetVersionCode => $composableBuilder(
+    column: $table.targetVersionCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get triggerExamplesJson => $composableBuilder(
+    column: $table.triggerExamplesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get parametersSchemaJson => $composableBuilder(
+    column: $table.parametersSchemaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get actionGraphJson => $composableBuilder(
+    column: $table.actionGraphJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get webhookConfigJson => $composableBuilder(
+    column: $table.webhookConfigJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get avgLlmCalls => $composableBuilder(
+    column: $table.avgLlmCalls,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get executionCount => $composableBuilder(
+    column: $table.executionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get consecutiveFailures => $composableBuilder(
+    column: $table.consecutiveFailures,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastExecutedAt => $composableBuilder(
+    column: $table.lastExecutedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CompiledSkillsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CompiledSkillsTable> {
+  $$CompiledSkillsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get skillId =>
+      $composableBuilder(column: $table.skillId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get targetPackage => $composableBuilder(
+    column: $table.targetPackage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get targetVersionCode => $composableBuilder(
+    column: $table.targetVersionCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get triggerExamplesJson => $composableBuilder(
+    column: $table.triggerExamplesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get parametersSchemaJson => $composableBuilder(
+    column: $table.parametersSchemaJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get actionGraphJson => $composableBuilder(
+    column: $table.actionGraphJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get webhookConfigJson => $composableBuilder(
+    column: $table.webhookConfigJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get avgLlmCalls => $composableBuilder(
+    column: $table.avgLlmCalls,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get executionCount => $composableBuilder(
+    column: $table.executionCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get consecutiveFailures => $composableBuilder(
+    column: $table.consecutiveFailures,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastExecutedAt => $composableBuilder(
+    column: $table.lastExecutedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$CompiledSkillsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CompiledSkillsTable,
+          CompiledSkill,
+          $$CompiledSkillsTableFilterComposer,
+          $$CompiledSkillsTableOrderingComposer,
+          $$CompiledSkillsTableAnnotationComposer,
+          $$CompiledSkillsTableCreateCompanionBuilder,
+          $$CompiledSkillsTableUpdateCompanionBuilder,
+          (
+            CompiledSkill,
+            BaseReferences<_$AppDatabase, $CompiledSkillsTable, CompiledSkill>,
+          ),
+          CompiledSkill,
+          PrefetchHooks Function()
+        > {
+  $$CompiledSkillsTableTableManager(
+    _$AppDatabase db,
+    $CompiledSkillsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CompiledSkillsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CompiledSkillsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CompiledSkillsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> skillId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String> targetPackage = const Value.absent(),
+                Value<int?> targetVersionCode = const Value.absent(),
+                Value<String> triggerExamplesJson = const Value.absent(),
+                Value<String> parametersSchemaJson = const Value.absent(),
+                Value<String> actionGraphJson = const Value.absent(),
+                Value<String?> webhookConfigJson = const Value.absent(),
+                Value<double> avgLlmCalls = const Value.absent(),
+                Value<int> executionCount = const Value.absent(),
+                Value<int> consecutiveFailures = const Value.absent(),
+                Value<int?> lastExecutedAt = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CompiledSkillsCompanion(
+                skillId: skillId,
+                name: name,
+                description: description,
+                source: source,
+                targetPackage: targetPackage,
+                targetVersionCode: targetVersionCode,
+                triggerExamplesJson: triggerExamplesJson,
+                parametersSchemaJson: parametersSchemaJson,
+                actionGraphJson: actionGraphJson,
+                webhookConfigJson: webhookConfigJson,
+                avgLlmCalls: avgLlmCalls,
+                executionCount: executionCount,
+                consecutiveFailures: consecutiveFailures,
+                lastExecutedAt: lastExecutedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String skillId,
+                required String name,
+                required String description,
+                Value<String> source = const Value.absent(),
+                required String targetPackage,
+                Value<int?> targetVersionCode = const Value.absent(),
+                required String triggerExamplesJson,
+                required String parametersSchemaJson,
+                required String actionGraphJson,
+                Value<String?> webhookConfigJson = const Value.absent(),
+                Value<double> avgLlmCalls = const Value.absent(),
+                Value<int> executionCount = const Value.absent(),
+                Value<int> consecutiveFailures = const Value.absent(),
+                Value<int?> lastExecutedAt = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CompiledSkillsCompanion.insert(
+                skillId: skillId,
+                name: name,
+                description: description,
+                source: source,
+                targetPackage: targetPackage,
+                targetVersionCode: targetVersionCode,
+                triggerExamplesJson: triggerExamplesJson,
+                parametersSchemaJson: parametersSchemaJson,
+                actionGraphJson: actionGraphJson,
+                webhookConfigJson: webhookConfigJson,
+                avgLlmCalls: avgLlmCalls,
+                executionCount: executionCount,
+                consecutiveFailures: consecutiveFailures,
+                lastExecutedAt: lastExecutedAt,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CompiledSkillsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CompiledSkillsTable,
+      CompiledSkill,
+      $$CompiledSkillsTableFilterComposer,
+      $$CompiledSkillsTableOrderingComposer,
+      $$CompiledSkillsTableAnnotationComposer,
+      $$CompiledSkillsTableCreateCompanionBuilder,
+      $$CompiledSkillsTableUpdateCompanionBuilder,
+      (
+        CompiledSkill,
+        BaseReferences<_$AppDatabase, $CompiledSkillsTable, CompiledSkill>,
+      ),
+      CompiledSkill,
+      PrefetchHooks Function()
+    >;
+typedef $$ExecutionTracesTableCreateCompanionBuilder =
+    ExecutionTracesCompanion Function({
+      required String traceId,
+      required String normalizedIntent,
+      required String intentFingerprint,
+      required String primaryPackage,
+      Value<int?> appVersionCode,
+      required String stepsJson,
+      required int llmCallsUsed,
+      required String status,
+      Value<String?> compiledSkillId,
+      Value<bool> uploadedAnonymously,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$ExecutionTracesTableUpdateCompanionBuilder =
+    ExecutionTracesCompanion Function({
+      Value<String> traceId,
+      Value<String> normalizedIntent,
+      Value<String> intentFingerprint,
+      Value<String> primaryPackage,
+      Value<int?> appVersionCode,
+      Value<String> stepsJson,
+      Value<int> llmCallsUsed,
+      Value<String> status,
+      Value<String?> compiledSkillId,
+      Value<bool> uploadedAnonymously,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$ExecutionTracesTableFilterComposer
+    extends Composer<_$AppDatabase, $ExecutionTracesTable> {
+  $$ExecutionTracesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get traceId => $composableBuilder(
+    column: $table.traceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get normalizedIntent => $composableBuilder(
+    column: $table.normalizedIntent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get intentFingerprint => $composableBuilder(
+    column: $table.intentFingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get primaryPackage => $composableBuilder(
+    column: $table.primaryPackage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get appVersionCode => $composableBuilder(
+    column: $table.appVersionCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stepsJson => $composableBuilder(
+    column: $table.stepsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get llmCallsUsed => $composableBuilder(
+    column: $table.llmCallsUsed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get compiledSkillId => $composableBuilder(
+    column: $table.compiledSkillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get uploadedAnonymously => $composableBuilder(
+    column: $table.uploadedAnonymously,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ExecutionTracesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ExecutionTracesTable> {
+  $$ExecutionTracesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get traceId => $composableBuilder(
+    column: $table.traceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get normalizedIntent => $composableBuilder(
+    column: $table.normalizedIntent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get intentFingerprint => $composableBuilder(
+    column: $table.intentFingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get primaryPackage => $composableBuilder(
+    column: $table.primaryPackage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get appVersionCode => $composableBuilder(
+    column: $table.appVersionCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stepsJson => $composableBuilder(
+    column: $table.stepsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get llmCallsUsed => $composableBuilder(
+    column: $table.llmCallsUsed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get compiledSkillId => $composableBuilder(
+    column: $table.compiledSkillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get uploadedAnonymously => $composableBuilder(
+    column: $table.uploadedAnonymously,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ExecutionTracesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ExecutionTracesTable> {
+  $$ExecutionTracesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get traceId =>
+      $composableBuilder(column: $table.traceId, builder: (column) => column);
+
+  GeneratedColumn<String> get normalizedIntent => $composableBuilder(
+    column: $table.normalizedIntent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get intentFingerprint => $composableBuilder(
+    column: $table.intentFingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get primaryPackage => $composableBuilder(
+    column: $table.primaryPackage,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get appVersionCode => $composableBuilder(
+    column: $table.appVersionCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stepsJson =>
+      $composableBuilder(column: $table.stepsJson, builder: (column) => column);
+
+  GeneratedColumn<int> get llmCallsUsed => $composableBuilder(
+    column: $table.llmCallsUsed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get compiledSkillId => $composableBuilder(
+    column: $table.compiledSkillId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get uploadedAnonymously => $composableBuilder(
+    column: $table.uploadedAnonymously,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$ExecutionTracesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ExecutionTracesTable,
+          ExecutionTrace,
+          $$ExecutionTracesTableFilterComposer,
+          $$ExecutionTracesTableOrderingComposer,
+          $$ExecutionTracesTableAnnotationComposer,
+          $$ExecutionTracesTableCreateCompanionBuilder,
+          $$ExecutionTracesTableUpdateCompanionBuilder,
+          (
+            ExecutionTrace,
+            BaseReferences<
+              _$AppDatabase,
+              $ExecutionTracesTable,
+              ExecutionTrace
+            >,
+          ),
+          ExecutionTrace,
+          PrefetchHooks Function()
+        > {
+  $$ExecutionTracesTableTableManager(
+    _$AppDatabase db,
+    $ExecutionTracesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ExecutionTracesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ExecutionTracesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ExecutionTracesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> traceId = const Value.absent(),
+                Value<String> normalizedIntent = const Value.absent(),
+                Value<String> intentFingerprint = const Value.absent(),
+                Value<String> primaryPackage = const Value.absent(),
+                Value<int?> appVersionCode = const Value.absent(),
+                Value<String> stepsJson = const Value.absent(),
+                Value<int> llmCallsUsed = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> compiledSkillId = const Value.absent(),
+                Value<bool> uploadedAnonymously = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ExecutionTracesCompanion(
+                traceId: traceId,
+                normalizedIntent: normalizedIntent,
+                intentFingerprint: intentFingerprint,
+                primaryPackage: primaryPackage,
+                appVersionCode: appVersionCode,
+                stepsJson: stepsJson,
+                llmCallsUsed: llmCallsUsed,
+                status: status,
+                compiledSkillId: compiledSkillId,
+                uploadedAnonymously: uploadedAnonymously,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String traceId,
+                required String normalizedIntent,
+                required String intentFingerprint,
+                required String primaryPackage,
+                Value<int?> appVersionCode = const Value.absent(),
+                required String stepsJson,
+                required int llmCallsUsed,
+                required String status,
+                Value<String?> compiledSkillId = const Value.absent(),
+                Value<bool> uploadedAnonymously = const Value.absent(),
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ExecutionTracesCompanion.insert(
+                traceId: traceId,
+                normalizedIntent: normalizedIntent,
+                intentFingerprint: intentFingerprint,
+                primaryPackage: primaryPackage,
+                appVersionCode: appVersionCode,
+                stepsJson: stepsJson,
+                llmCallsUsed: llmCallsUsed,
+                status: status,
+                compiledSkillId: compiledSkillId,
+                uploadedAnonymously: uploadedAnonymously,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ExecutionTracesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ExecutionTracesTable,
+      ExecutionTrace,
+      $$ExecutionTracesTableFilterComposer,
+      $$ExecutionTracesTableOrderingComposer,
+      $$ExecutionTracesTableAnnotationComposer,
+      $$ExecutionTracesTableCreateCompanionBuilder,
+      $$ExecutionTracesTableUpdateCompanionBuilder,
+      (
+        ExecutionTrace,
+        BaseReferences<_$AppDatabase, $ExecutionTracesTable, ExecutionTrace>,
+      ),
+      ExecutionTrace,
+      PrefetchHooks Function()
+    >;
+typedef $$SkillDedupCacheTableCreateCompanionBuilder =
+    SkillDedupCacheCompanion Function({
+      required String skillId,
+      required String itemKey,
+      required int createdAt,
+      Value<int> rowid,
+    });
+typedef $$SkillDedupCacheTableUpdateCompanionBuilder =
+    SkillDedupCacheCompanion Function({
+      Value<String> skillId,
+      Value<String> itemKey,
+      Value<int> createdAt,
+      Value<int> rowid,
+    });
+
+class $$SkillDedupCacheTableFilterComposer
+    extends Composer<_$AppDatabase, $SkillDedupCacheTable> {
+  $$SkillDedupCacheTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SkillDedupCacheTableOrderingComposer
+    extends Composer<_$AppDatabase, $SkillDedupCacheTable> {
+  $$SkillDedupCacheTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get skillId => $composableBuilder(
+    column: $table.skillId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemKey => $composableBuilder(
+    column: $table.itemKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SkillDedupCacheTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SkillDedupCacheTable> {
+  $$SkillDedupCacheTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get skillId =>
+      $composableBuilder(column: $table.skillId, builder: (column) => column);
+
+  GeneratedColumn<String> get itemKey =>
+      $composableBuilder(column: $table.itemKey, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$SkillDedupCacheTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SkillDedupCacheTable,
+          SkillDedupCacheData,
+          $$SkillDedupCacheTableFilterComposer,
+          $$SkillDedupCacheTableOrderingComposer,
+          $$SkillDedupCacheTableAnnotationComposer,
+          $$SkillDedupCacheTableCreateCompanionBuilder,
+          $$SkillDedupCacheTableUpdateCompanionBuilder,
+          (
+            SkillDedupCacheData,
+            BaseReferences<
+              _$AppDatabase,
+              $SkillDedupCacheTable,
+              SkillDedupCacheData
+            >,
+          ),
+          SkillDedupCacheData,
+          PrefetchHooks Function()
+        > {
+  $$SkillDedupCacheTableTableManager(
+    _$AppDatabase db,
+    $SkillDedupCacheTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SkillDedupCacheTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SkillDedupCacheTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SkillDedupCacheTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> skillId = const Value.absent(),
+                Value<String> itemKey = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SkillDedupCacheCompanion(
+                skillId: skillId,
+                itemKey: itemKey,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String skillId,
+                required String itemKey,
+                required int createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SkillDedupCacheCompanion.insert(
+                skillId: skillId,
+                itemKey: itemKey,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SkillDedupCacheTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SkillDedupCacheTable,
+      SkillDedupCacheData,
+      $$SkillDedupCacheTableFilterComposer,
+      $$SkillDedupCacheTableOrderingComposer,
+      $$SkillDedupCacheTableAnnotationComposer,
+      $$SkillDedupCacheTableCreateCompanionBuilder,
+      $$SkillDedupCacheTableUpdateCompanionBuilder,
+      (
+        SkillDedupCacheData,
+        BaseReferences<
+          _$AppDatabase,
+          $SkillDedupCacheTable,
+          SkillDedupCacheData
+        >,
+      ),
+      SkillDedupCacheData,
+      PrefetchHooks Function()
+    >;
+typedef $$CommunityPackSyncTableCreateCompanionBuilder =
+    CommunityPackSyncCompanion Function({
+      required String packageName,
+      required int appVersionCode,
+      required String etag,
+      Value<bool> signatureVerified,
+      required int syncedAt,
+      Value<int> rowid,
+    });
+typedef $$CommunityPackSyncTableUpdateCompanionBuilder =
+    CommunityPackSyncCompanion Function({
+      Value<String> packageName,
+      Value<int> appVersionCode,
+      Value<String> etag,
+      Value<bool> signatureVerified,
+      Value<int> syncedAt,
+      Value<int> rowid,
+    });
+
+class $$CommunityPackSyncTableFilterComposer
+    extends Composer<_$AppDatabase, $CommunityPackSyncTable> {
+  $$CommunityPackSyncTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get packageName => $composableBuilder(
+    column: $table.packageName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get appVersionCode => $composableBuilder(
+    column: $table.appVersionCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get etag => $composableBuilder(
+    column: $table.etag,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get signatureVerified => $composableBuilder(
+    column: $table.signatureVerified,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CommunityPackSyncTableOrderingComposer
+    extends Composer<_$AppDatabase, $CommunityPackSyncTable> {
+  $$CommunityPackSyncTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get packageName => $composableBuilder(
+    column: $table.packageName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get appVersionCode => $composableBuilder(
+    column: $table.appVersionCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get etag => $composableBuilder(
+    column: $table.etag,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get signatureVerified => $composableBuilder(
+    column: $table.signatureVerified,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CommunityPackSyncTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CommunityPackSyncTable> {
+  $$CommunityPackSyncTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get packageName => $composableBuilder(
+    column: $table.packageName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get appVersionCode => $composableBuilder(
+    column: $table.appVersionCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get etag =>
+      $composableBuilder(column: $table.etag, builder: (column) => column);
+
+  GeneratedColumn<bool> get signatureVerified => $composableBuilder(
+    column: $table.signatureVerified,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+}
+
+class $$CommunityPackSyncTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CommunityPackSyncTable,
+          CommunityPackSyncData,
+          $$CommunityPackSyncTableFilterComposer,
+          $$CommunityPackSyncTableOrderingComposer,
+          $$CommunityPackSyncTableAnnotationComposer,
+          $$CommunityPackSyncTableCreateCompanionBuilder,
+          $$CommunityPackSyncTableUpdateCompanionBuilder,
+          (
+            CommunityPackSyncData,
+            BaseReferences<
+              _$AppDatabase,
+              $CommunityPackSyncTable,
+              CommunityPackSyncData
+            >,
+          ),
+          CommunityPackSyncData,
+          PrefetchHooks Function()
+        > {
+  $$CommunityPackSyncTableTableManager(
+    _$AppDatabase db,
+    $CommunityPackSyncTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CommunityPackSyncTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CommunityPackSyncTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CommunityPackSyncTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> packageName = const Value.absent(),
+                Value<int> appVersionCode = const Value.absent(),
+                Value<String> etag = const Value.absent(),
+                Value<bool> signatureVerified = const Value.absent(),
+                Value<int> syncedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CommunityPackSyncCompanion(
+                packageName: packageName,
+                appVersionCode: appVersionCode,
+                etag: etag,
+                signatureVerified: signatureVerified,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String packageName,
+                required int appVersionCode,
+                required String etag,
+                Value<bool> signatureVerified = const Value.absent(),
+                required int syncedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CommunityPackSyncCompanion.insert(
+                packageName: packageName,
+                appVersionCode: appVersionCode,
+                etag: etag,
+                signatureVerified: signatureVerified,
+                syncedAt: syncedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CommunityPackSyncTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CommunityPackSyncTable,
+      CommunityPackSyncData,
+      $$CommunityPackSyncTableFilterComposer,
+      $$CommunityPackSyncTableOrderingComposer,
+      $$CommunityPackSyncTableAnnotationComposer,
+      $$CommunityPackSyncTableCreateCompanionBuilder,
+      $$CommunityPackSyncTableUpdateCompanionBuilder,
+      (
+        CommunityPackSyncData,
+        BaseReferences<
+          _$AppDatabase,
+          $CommunityPackSyncTable,
+          CommunityPackSyncData
+        >,
+      ),
+      CommunityPackSyncData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5110,4 +8979,12 @@ class $AppDatabaseManager {
       $$ProviderConfigsTableTableManager(_db, _db.providerConfigs);
   $$AgentRunsTableTableManager get agentRuns =>
       $$AgentRunsTableTableManager(_db, _db.agentRuns);
+  $$CompiledSkillsTableTableManager get compiledSkills =>
+      $$CompiledSkillsTableTableManager(_db, _db.compiledSkills);
+  $$ExecutionTracesTableTableManager get executionTraces =>
+      $$ExecutionTracesTableTableManager(_db, _db.executionTraces);
+  $$SkillDedupCacheTableTableManager get skillDedupCache =>
+      $$SkillDedupCacheTableTableManager(_db, _db.skillDedupCache);
+  $$CommunityPackSyncTableTableManager get communityPackSync =>
+      $$CommunityPackSyncTableTableManager(_db, _db.communityPackSync);
 }
