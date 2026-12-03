@@ -2,11 +2,11 @@
 
 Updated: 2026-12-03
 Repository: `rixabhh/nous-ai`  
-Branch: `phase/01-foundation-ui`  
-Base: `main` at `8457a7d`  
-Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.11 — Phase 1 verification and cleanup
-Previous subphase commit: `154ab44`
+Branch: `phase/02-hardware-inference`
+Base: `main` at `e72faed`
+Phase: 2 — Hardware safety and hybrid inference
+Subphase: 2.1 — Native hardware profiler
+Previous phase merge: `e72faed`
 
 ## Completed through this subphase
 
@@ -171,6 +171,18 @@ Previous subphase commit: `154ab44`
 - Captured the implemented visual system in `DESIGN.md` and
   `.impeccable/design.json`, including the Deterministic Path direction,
   normative tokens, component rules, and anti-slop guardrails.
+- Added an isolated native hardware channel that captures total/available RAM,
+  Android low-memory signals, app-partition storage, per-core maximum
+  frequencies, CPU feature flags, supported ABIs, Vulkan version/level, SoC,
+  and thermal state in one atomic snapshot.
+- Added a typed Dart hardware profile and Riverpod provider with trust-boundary
+  validation for capacities, ABIs, core topology, feature flags, Vulkan tiers,
+  and future thermal states.
+- Kept performance-core count unknown unless every core has a measured
+  frequency and at least two frequency clusters; no generic logical-core count
+  is presented as Big-core evidence.
+- Replaced the agent's static OS/core response with the same measured profiler
+  while returning a calm unavailable result if the native bridge cannot answer.
 
 ## Checks
 
@@ -307,6 +319,14 @@ Previous subphase commit: `154ab44`
   red/teal/orange status colors, explicit sub-48 dp action size, tiny
   user-facing type below 12 px, synthetic speed label, or legacy agent-console
   copy in the audited path.
+- Phase 2.1 Flutter analysis reports no issues and all 61 tests pass. Profiler
+  tests cover complete parsing, performance-core clustering, missing frequency
+  evidence, invalid topology/capacities/ABIs, and the single-call method-channel
+  contract.
+- The exact Phase 2.1 debug APK built at 215,688,154 bytes with SHA-256
+  `C285389BA142C64989AF1BDA3D46523A6B97945518B4FA20EF4EECA153D23441`.
+- Android CLI documentation lookup confirmed the platform memory, app-storage,
+  thermal, Vulkan-feature, and ABI guidance used by the native probes.
 
 ## Current limitations and risks
 
@@ -344,9 +364,12 @@ Previous subphase commit: `154ab44`
 - ADB did not expose the Galaxy Tab during the final cleanup build, so the
   exact Phase 1 artifact still needs a refreshed TalkBack, landscape,
   split-screen, keyboard-inset, and screenshot pass on hardware.
+- ADB still exposed no device during Subphase 2.1, so the native profiler is
+  compile-verified and contract-tested but its exact Galaxy Tab snapshot has
+  not yet been calibrated against `dumpsys` and `/proc` evidence.
 
 ## Next action
 
-Open the Phase 1 pull request from `phase/01-foundation-ui`. Capability-aware
-model discovery begins only after Phase 1 review, on the fresh
-`phase/02-hardware-inference` branch.
+Complete Subphase 2.2 with a pure fit-check engine and role-based catalog that
+uses only this measured profile, then expose compatible artifacts in the model
+discovery journey without guessing support.

@@ -48,7 +48,7 @@ void main() {
     );
   });
 
-  test('device RAM remains unknown until native profiling is available', () {
+  test('model state does not invent RAM before a profile is supplied', () {
     expect(const LocalModelState().totalDeviceRamGb, isNull);
   });
 

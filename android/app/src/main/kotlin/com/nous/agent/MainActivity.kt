@@ -13,12 +13,13 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : FlutterActivity() {
-    private val CHANNEL = "com.nous.agent/gallery"
+    private val galleryChannel = "com.nous.agent/gallery"
+    private val hardwareChannel = "com.nous.agent/hardware"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, galleryChannel).setMethodCallHandler { call, result ->
             when (call.method) {
                 "saveImageToGallery" -> {
                     val bytes = call.argument<ByteArray>("bytes")
@@ -82,6 +83,15 @@ class MainActivity : FlutterActivity() {
                 else -> {
                     result.notImplemented()
                 }
+            }
+        }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, hardwareChannel).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "snapshot" -> runCatching { HardwareProfiler(applicationContext).snapshot() }
+                    .onSuccess(result::success)
+                    .onFailure { result.error("PROFILE_UNAVAILABLE", "Device profile is unavailable", null) }
+                else -> result.notImplemented()
             }
         }
     }
