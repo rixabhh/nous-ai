@@ -64,15 +64,20 @@ class ProviderResolver {
 
   /// Picks [configId] if given, otherwise the default provider.
   /// Returns null when nothing is configured.
-  Future<AIProvider?> resolve({String? configId}) async {
+  Future<AIProvider?> resolve({
+    String? configId,
+    bool requireEnabled = true,
+  }) async {
     final dao = _ref.read(appDatabaseProvider).providerConfigsDao;
     ProviderConfig? config;
     if (configId != null) {
       final all = await dao.getAll();
       config = all.where((c) => c.id == configId).firstOrNull;
+      if (config == null) return null;
+    } else {
+      config = await dao.getDefault();
     }
-    config ??= await dao.getDefault();
-    if (config == null || !config.isEnabled) return null;
+    if (config == null || (requireEnabled && !config.isEnabled)) return null;
 
     final type = ProviderTypeX.tryFromId(config.type);
     if (type == null) return null;
@@ -301,6 +306,9 @@ class ProviderActions {
     required GenerationParams params,
     String? apiKey, // null = keep existing / not set
     bool makeDefault = false,
+    bool? supportsVision,
+    bool? supportsJsonSchema,
+    int? maxContextTokens,
   }) async {
     final configId = id ?? _uuid.v4();
     final normalizedName = name.trim();
@@ -323,14 +331,15 @@ class ProviderActions {
     final existing = allBeforeSave.where((c) => c.id == configId).firstOrNull;
     final sameType = existing == null || existing.type == type.id;
     final defaults = ProviderConfigPolicy.defaultsFor(type);
-    final maxContextTokens = ProviderConfigPolicy.normalizeContextLimit(
-      sameType
-          ? existing?.maxContextTokens ?? defaults.maxContextTokens
-          : defaults.maxContextTokens,
+    final normalizedContextTokens = ProviderConfigPolicy.normalizeContextLimit(
+      maxContextTokens ??
+          (sameType
+              ? existing?.maxContextTokens ?? defaults.maxContextTokens
+              : defaults.maxContextTokens),
     );
     final normalizedParams = ProviderConfigPolicy.normalizeParams(
       params,
-      maxContextTokens: maxContextTokens,
+      maxContextTokens: normalizedContextTokens,
     );
     final nextPriority = allBeforeSave.fold<int>(
       0,
@@ -367,16 +376,19 @@ class ProviderActions {
           hasKey: Value(effectiveHasKey),
           priorityOrder: Value(existing?.priorityOrder ?? nextPriority),
           supportsVision: Value(
-            sameType
-                ? existing?.supportsVision ?? defaults.supportsVision
-                : defaults.supportsVision,
+            supportsVision ??
+                (sameType
+                    ? existing?.supportsVision ?? defaults.supportsVision
+                    : defaults.supportsVision),
           ),
           supportsJsonSchema: Value(
-            sameType
-                ? existing?.supportsJsonSchema ?? defaults.supportsJsonSchema
-                : defaults.supportsJsonSchema,
+            supportsJsonSchema ??
+                (sameType
+                    ? existing?.supportsJsonSchema ??
+                          defaults.supportsJsonSchema
+                    : defaults.supportsJsonSchema),
           ),
-          maxContextTokens: Value(maxContextTokens),
+          maxContextTokens: Value(normalizedContextTokens),
           cooldownUntilEpoch: Value(
             sameType ? existing?.cooldownUntilEpoch ?? 0 : 0,
           ),
@@ -399,7 +411,7 @@ class ProviderActions {
     await _dao.normalizePriorities();
     final all = await _dao.getAll();
     if (makeDefault || all.length == 1) {
-      await _dao.setDefault(configId);
+      await setDefault(configId);
     }
     return configId;
   }
@@ -423,7 +435,44 @@ class ProviderActions {
     }
   }
 
-  Future<void> setDefault(String configId) => _dao.setDefault(configId);
+  Future<void> setDefault(String configId) async {
+    final configs = await _dao.getAll();
+    if (!configs.any((config) => config.id == configId)) return;
+    final orderedIds = [
+      configId,
+      ...configs
+          .where((config) => config.id != configId)
+          .map((config) => config.id),
+    ];
+    await _dao.setOrder(orderedIds);
+  }
+
+  Future<void> moveProvider(int oldIndex, int targetIndex) async {
+    final configs = await _dao.getAll();
+    if (oldIndex < 0 || oldIndex >= configs.length) return;
+    final target = targetIndex.clamp(0, configs.length - 1);
+    final ids = configs.map((config) => config.id).toList();
+    final moved = ids.removeAt(oldIndex);
+    ids.insert(target, moved);
+    await _dao.setOrder(ids);
+  }
+
+  Future<void> setEnabled(String configId, bool enabled) =>
+      _dao.setEnabled(configId, enabled);
+
+  Future<void> retryNow(String configId) => _dao.setCooldown(configId, 0);
+
+  Future<String?> testSaved(String configId) async {
+    final provider = await _ref
+        .read(providerResolverProvider)
+        .resolve(configId: configId, requireEnabled: false);
+    if (provider == null) {
+      return 'This service needs a valid address and key before it can be tested.';
+    }
+    final error = await const ProviderConnectionProbe().call(provider);
+    if (error == null) await _dao.setCooldown(configId, 0);
+    return error;
+  }
 
   /// Returns null on success, an error message on failure.
   Future<String?> testConnection(AIProvider provider) =>

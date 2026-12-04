@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/02-hardware-inference`
 Base: `main` at `e72faed`
 Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.6 — Capability-aware provider failover
+Subphase: 2.7 — Hardware and provider UI
 Previous phase merge: `e72faed`
 
 ## Completed through this subphase
@@ -452,6 +452,39 @@ Previous phase merge: `e72faed`
   `B1851CEA8B3491E3FE4C7FB25018903A2104D4FD7C209F27696A4812B95CBBA4`;
   `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
   compile API 37.
+- Phase 2.7 replaces the generic service list with the real automatic backup
+  order. The first row is atomically the default provider, drag and accessible
+  move actions write the same persisted priority the cascade reads, and every
+  row exposes plain-language ready, missing-key, paused, or live cooldown state.
+- Saved providers can now be tested, paused, resumed, retried, promoted, moved,
+  edited, or removed from one journey. Successful tests clear stale cooldowns,
+  missing configurations no longer fall through to a different default, and
+  all failures retain calm recovery copy without exposing credentials.
+- Provider editing now exposes model-specific image, structured-action, and
+  context capabilities behind progressive disclosure. Both provider selectors
+  were corrected for 200% text after regression tests reproduced horizontal
+  overflows on a 390 dp screen.
+- The local-model screen now consumes the native hardware profile instead of
+  displaying an unavailable placeholder. It reports current free RAM/storage,
+  temporary thermal or memory pressure, a role-appropriate recommendation,
+  and a refresh action; optional downloads are fail-closed and filtered to the
+  catalog entries compatible with the current device.
+- A rendered 390×844 provider-stack review confirmed the order-first hierarchy,
+  native controls, semantic status colors, wrapped actions, and phone density.
+  The capture remains gitignored under `build/verification/`.
+- Phase 2 acceptance reports no formatting or analysis findings and all 100
+  tests pass. Deterministic coverage includes storage, thermal pressure, 429
+  transient/daily limits, numeric `Retry-After`, timeout, 5xx, capability
+  skipping, atomic ordering, local fallback, and 200% provider/hardware UI.
+- The exact Phase 2.7 debug APK built at 215,688,154 bytes with SHA-256
+  `77A16862635BCF3E1F99427BBE3DB290B8B63AFA7E011400CBE77C04B790C1D1`.
+- The R8/resource-shrunk ARM64 release APK built at 31,000,458 bytes with
+  SHA-256
+  `AEE92B6640B6000878E5BEFE09D59A56BFB17004A74D8F6174477418D6DC9A4B`.
+  It is intentionally unsigned, passes 16 KB zip alignment, and contains only
+  ARM64 native libraries including the required `libomp.so` runtime.
+- Final `aapt2` inspection reports package `com.nous.agent`, version code 2001,
+  label `Nous`, minimum API 26, target API 36, and compile API 37.
 
 ## Current limitations and risks
 
@@ -467,8 +500,9 @@ Previous phase merge: `e72faed`
 - Telegram polling works only while the Nous process is alive; the native/OEM
   survival relay remains Phase 4 work.
 - Android cleartext traffic remains process-wide so user-configured LAN and
-  Tailscale inference endpoints continue to work. Phase 2 must validate and
-  clearly warn for non-HTTPS provider URLs.
+  Tailscale inference endpoints continue to work. Provider validation now
+  permits HTTP only for custom/Ollama endpoints, but a scoped Android network
+  security configuration is still preferable before public release.
 - Direct `/Download/Nous` access may still be denied by Android scoped storage;
   the app workspace remains available until a scoped-storage bridge is built.
 - Phone-gallery copies are deliberately preserved because Nous does not yet
@@ -476,7 +510,8 @@ Previous phase merge: `e72faed`
 - The identity migration is an intentional clean break: legacy PocketStrike
   persistence and deep links are not migrated.
 - `llama_flutter_android` still applies legacy Kotlin Gradle configuration and
-  must be reassessed in Phase 2 before future Flutter enforcement changes.
+  must be upgraded before future Flutter enforcement turns the warning into a
+  build failure.
 - The pinned `llama_flutter_android` 0.2.6 build compiles with `GGML_VULKAN=OFF`
   and exposes no KV-cache-type parameter through its Dart load API. Nous therefore
   remains CPU-only with the conservative F16 KV fit calculation; an opt-in Vulkan
@@ -484,34 +519,27 @@ Previous phase merge: `e72faed`
 - FunctionGemma remains intentionally undiscoverable and unload-before-actuate
   remains a fit-policy decision until the Phase 3 actuation path exists to consume
   it; neither behavior is simulated in the interface.
-- Provider capabilities currently use conservative family defaults at creation;
-  Subphase 2.7 still needs user-visible model-specific capability controls and
-  must not imply that every model behind a capable service supports vision or
-  structured JSON.
+- Provider capabilities start from conservative family defaults and are now
+  user-editable per selected model. Most provider discovery APIs do not expose
+  authoritative capability metadata, so Nous cannot infer every model's image
+  or structured-action support automatically.
 - The OpenMP repair currently targets the plugin's only supported native ABI,
   ARM64. The release still needs low-memory, thermal, long-generation, and
   background-interruption acceptance on representative devices.
-- The verified catalog is intentionally curated rather than exhaustive. Live
-  repository search and the Settings journey are not yet wired to the new
-  compatibility filter, although direct GGUF URLs can now be inspected safely.
+- The verified catalog is intentionally curated rather than exhaustive. The
+  Settings journey now filters it against the live device profile, but broad
+  live repository search is intentionally deferred until it can preserve the
+  same header-only verification and provenance guarantees.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
-- ADB did not expose the Galaxy Tab during the final cleanup build, so the
-  exact Phase 1 artifact still needs a refreshed TalkBack, landscape,
-  split-screen, keyboard-inset, and screenshot pass on hardware.
-- ADB still exposed no device during Subphase 2.1, so the native profiler is
-  compile-verified and contract-tested but its exact Galaxy Tab snapshot has
-  not yet been calibrated against `dumpsys` and `/proc` evidence.
-- ADB still lists no device after the Subphase 2.5 build, so validated local-model
-  recovery and provider setup/test journeys must be exercised on the Galaxy Tab
-  when its USB debugging connection becomes visible again.
-- ADB still lists no device after the Subphase 2.6 build, so the cloud-to-cloud
-  and cloud-to-local recovery journey remains test-covered and compile-verified
-  rather than observed on the connected Galaxy Tab.
+- ADB still lists no device after the exact Phase 2 acceptance builds. The
+  profiler, compatibility recommendations, cloud-to-cloud recovery, and
+  cloud-to-local fallback are contract-tested and compile-verified but still
+  need refreshed TalkBack, thermal, landscape, split-screen, keyboard-inset,
+  and long-generation observation on the Galaxy Tab.
 
 ## Next action
 
-Complete Subphase 2.7 by exposing the provider stack clearly in Settings:
-priority reordering, live cooldown/readiness states, model-specific capability
-controls, and a nontechnical recovery path, then close Phase 2 with tablet and
-release acceptance evidence.
+Open the Phase 2 pull request with the completed acceptance evidence. Merge only
+after remote checks pass; then start Phase 3 from the verified merged `main`
+tip on a fresh `phase/03-android-automation` branch.

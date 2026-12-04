@@ -260,6 +260,66 @@ void main() {
       isNull,
     );
   });
+
+  test(
+    'provider order is the real default and preserves model capabilities',
+    () async {
+      final database = AppDatabase.forTesting(NativeDatabase.memory());
+      final keyStore = _FakeSecureKeyStore();
+      final container = ProviderContainer(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(database),
+          secureKeyStoreProvider.overrideWithValue(keyStore),
+        ],
+      );
+      addTearDown(() async {
+        container.dispose();
+        await database.close();
+      });
+      final actions = container.read(providerActionsProvider);
+      for (final id in ['a', 'b', 'c']) {
+        await actions.saveProvider(
+          id: id,
+          type: ProviderType.custom,
+          name: id.toUpperCase(),
+          baseUrl: 'http://127.0.0.1:11434/v1',
+          defaultModel: 'model-$id',
+          params: const GenerationParams(),
+          supportsVision: id == 'b',
+          supportsJsonSchema: id == 'b',
+          maxContextTokens: id == 'b' ? 65536 : 8192,
+        );
+      }
+
+      await actions.setDefault('c');
+      var configs = await database.providerConfigsDao.getAll();
+      expect(configs.map((config) => config.id), ['c', 'a', 'b']);
+      expect(configs.singleWhere((config) => config.isDefault).id, 'c');
+
+      await actions.moveProvider(0, 2);
+      configs = await database.providerConfigsDao.getAll();
+      expect(configs.map((config) => config.id), ['a', 'b', 'c']);
+      expect(configs.singleWhere((config) => config.isDefault).id, 'a');
+      final capable = configs.singleWhere((config) => config.id == 'b');
+      expect(capable.supportsVision, isTrue);
+      expect(capable.supportsJsonSchema, isTrue);
+      expect(capable.maxContextTokens, 65536);
+
+      await actions.setEnabled('b', false);
+      await database.providerConfigsDao.setCooldown('b', 9999999999);
+      await actions.retryNow('b');
+      configs = await database.providerConfigsDao.getAll();
+      final paused = configs.singleWhere((config) => config.id == 'b');
+      expect(paused.isEnabled, isFalse);
+      expect(paused.cooldownUntilEpoch, 0);
+      expect(
+        await container
+            .read(providerResolverProvider)
+            .resolve(configId: 'missing'),
+        isNull,
+      );
+    },
+  );
 }
 
 class _FakeSecureKeyStore extends SecureKeyStore {

@@ -90,6 +90,48 @@ void main() {
     expect(until, DateTime.utc(2026, 12, 5).millisecondsSinceEpoch ~/ 1000);
   });
 
+  test('timeouts and server failures receive short backoffs', () async {
+    final now = DateTime.utc(2026, 12, 4, 10);
+    final cooldowns = <String, int>{};
+    final provider = FailoverAIProvider(
+      attempts: [
+        ProviderAttempt(
+          provider: _FakeStreamingProvider(
+            id: 'timeout',
+            events: const [
+              StreamErrorEvent('timed out', kind: StreamErrorKind.timeout),
+            ],
+          ),
+          model: 'a',
+          params: const GenerationParams(),
+        ),
+        ProviderAttempt(
+          provider: _FakeStreamingProvider(
+            id: 'server',
+            events: const [
+              StreamErrorEvent('unavailable', kind: StreamErrorKind.server),
+            ],
+          ),
+          model: 'b',
+          params: const GenerationParams(),
+        ),
+      ],
+      writeCooldown: (id, until) async => cooldowns[id] = until,
+      now: () => now,
+    );
+
+    await provider.streamMessage(request).drain<void>();
+
+    expect(
+      cooldowns['timeout'],
+      now.add(const Duration(seconds: 30)).millisecondsSinceEpoch ~/ 1000,
+    );
+    expect(
+      cooldowns['server'],
+      now.add(const Duration(seconds: 5)).millisecondsSinceEpoch ~/ 1000,
+    );
+  });
+
   test('never retries after response output has started', () async {
     final primary = _FakeStreamingProvider(
       id: 'primary',

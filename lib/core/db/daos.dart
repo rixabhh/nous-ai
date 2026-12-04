@@ -207,6 +207,29 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
         ProviderConfigsCompanion(cooldownUntilEpoch: Value(untilEpoch)),
       );
 
+  Future<void> setEnabled(String id, bool enabled) =>
+      (update(providerConfigs)..where((t) => t.id.equals(id))).write(
+        ProviderConfigsCompanion(isEnabled: Value(enabled)),
+      );
+
+  Future<void> setOrder(List<String> orderedIds) async {
+    await transaction(() async {
+      await update(
+        providerConfigs,
+      ).write(const ProviderConfigsCompanion(isDefault: Value(false)));
+      for (var index = 0; index < orderedIds.length; index++) {
+        await (update(
+          providerConfigs,
+        )..where((table) => table.id.equals(orderedIds[index]))).write(
+          ProviderConfigsCompanion(
+            priorityOrder: Value(index),
+            isDefault: Value(index == 0),
+          ),
+        );
+      }
+    });
+  }
+
   Future<void> normalizePriorities() async {
     final configs = await getAll();
     await transaction(() async {

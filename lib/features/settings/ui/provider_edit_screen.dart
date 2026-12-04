@@ -34,6 +34,9 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
   final _keyController = TextEditingController();
   final _modelController = TextEditingController();
   bool _makeDefault = false;
+  bool _supportsVision = true;
+  bool _supportsJsonSchema = true;
+  int _maxContextTokens = ProviderConfigPolicy.defaultMaxContextTokens;
   bool _busy = false;
   bool? _connectionWorks;
   String? _connectionMessage;
@@ -48,9 +51,13 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
   }
 
   void _setTypeDefaults(ProviderType type) {
+    final capabilities = ProviderConfigPolicy.defaultsFor(type);
     _nameController.text = type.displayName;
     _urlController.text = type.defaultBaseUrl;
     _modelController.text = type.suggestedModels.firstOrNull ?? '';
+    _supportsVision = capabilities.supportsVision;
+    _supportsJsonSchema = capabilities.supportsJsonSchema;
+    _maxContextTokens = capabilities.maxContextTokens;
   }
 
   void _clearConnectionResult() {
@@ -75,6 +82,9 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       _urlController.text = config.baseUrl;
       _modelController.text = config.defaultModel;
       _makeDefault = config.isDefault;
+      _supportsVision = config.supportsVision;
+      _supportsJsonSchema = config.supportsJsonSchema;
+      _maxContextTokens = config.maxContextTokens;
     });
   }
 
@@ -120,7 +130,6 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
               .readProviderKey(widget.configId!) ??
           '';
     }
-    final defaults = ProviderConfigPolicy.defaultsFor(_type);
     final config = ProviderConfig(
       id: widget.configId ?? 'preview',
       type: _type.id,
@@ -133,9 +142,9 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       isDefault: false,
       hasKey: key.isNotEmpty,
       priorityOrder: 0,
-      supportsVision: defaults.supportsVision,
-      supportsJsonSchema: defaults.supportsJsonSchema,
-      maxContextTokens: defaults.maxContextTokens,
+      supportsVision: _supportsVision,
+      supportsJsonSchema: _supportsJsonSchema,
+      maxContextTokens: _maxContextTokens,
       cooldownUntilEpoch: 0,
       isEnabled: true,
       paramsJson: '{}',
@@ -259,6 +268,9 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
             params: const GenerationParams(),
             apiKey: _keyController.text.trim(),
             makeDefault: _makeDefault,
+            supportsVision: _supportsVision,
+            supportsJsonSchema: _supportsJsonSchema,
+            maxContextTokens: _maxContextTokens,
           );
       if (mounted) context.pop();
     } catch (_) {
@@ -288,13 +300,29 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
               children: [
                 DropdownButtonFormField<ProviderType>(
                   initialValue: _type,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Service type'),
-                  items: ProviderType.values
-                      .where((type) => type != ProviderType.mock)
+                  selectedItemBuilder: (context) => _visibleProviderTypes
+                      .map(
+                        (type) => Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            type.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  items: _visibleProviderTypes
                       .map(
                         (type) => DropdownMenuItem(
                           value: type,
-                          child: Text(type.displayName),
+                          child: Text(
+                            type.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                       .toList(),
@@ -362,8 +390,10 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
           child: AppSurface(
             padding: EdgeInsets.zero,
             child: ExpansionTile(
-              title: const Text('Connection address'),
-              subtitle: const Text('Change only for a custom endpoint'),
+              title: const Text('Connection and model details'),
+              subtitle: const Text(
+                'Change only when your service documents it',
+              ),
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
                 TextField(
@@ -373,6 +403,60 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                   onChanged: (_) => _clearConnectionResult(),
                   decoration: const InputDecoration(labelText: 'Service URL'),
                 ),
+                const SizedBox(height: AstryxTokens.space4),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Model understands images'),
+                  subtitle: const Text(
+                    'Allows image requests to use this service',
+                  ),
+                  value: _supportsVision,
+                  onChanged: (value) => setState(() {
+                    _supportsVision = value;
+                    _connectionWorks = null;
+                    _connectionMessage = null;
+                  }),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Model supports structured actions'),
+                  subtitle: const Text(
+                    'Required for reliable tools and agent requests',
+                  ),
+                  value: _supportsJsonSchema,
+                  onChanged: (value) => setState(() {
+                    _supportsJsonSchema = value;
+                    _connectionWorks = null;
+                    _connectionMessage = null;
+                  }),
+                ),
+                const SizedBox(height: AstryxTokens.space2),
+                DropdownButtonFormField<int>(
+                  key: ValueKey(_maxContextTokens),
+                  initialValue: _maxContextTokens,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Maximum context',
+                    helperText: 'Choose the limit published for this model',
+                  ),
+                  items: _contextChoices
+                      .map(
+                        (tokens) => DropdownMenuItem(
+                          value: tokens,
+                          child: Text(_contextLabel(tokens)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() {
+                      _maxContextTokens = value;
+                      _connectionWorks = null;
+                      _connectionMessage = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: AstryxTokens.space2),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Use for new requests by default'),
@@ -423,4 +507,20 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       ],
     );
   }
+
+  static const _contextOptions = [8192, 16384, 32768, 65536, 131072, 1048576];
+
+  static final _visibleProviderTypes = ProviderType.values
+      .where((type) => type != ProviderType.mock)
+      .toList(growable: false);
+
+  List<int> get _contextChoices {
+    final choices = {..._contextOptions, _maxContextTokens}.toList()..sort();
+    return choices;
+  }
+
+  static String _contextLabel(int tokens) => switch (tokens) {
+    1048576 => '1 million tokens',
+    _ => '${tokens ~/ 1024}K tokens',
+  };
 }
