@@ -157,7 +157,7 @@ class OpenAiCompatibleProvider implements AIProvider {
         return;
       }
       final msg = await readDioErrorMessage(e);
-      yield StreamErrorEvent(msg);
+      yield providerStreamError(e, msg);
       return;
     }
 

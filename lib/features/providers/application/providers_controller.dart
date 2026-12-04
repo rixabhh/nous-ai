@@ -22,6 +22,7 @@ import '../../mcp/application/mcp_controller.dart';
 import '../../mcp/data/mcp_connection_manager.dart';
 import '../data/bounded_provider_request.dart';
 import '../data/mock_provider.dart';
+import '../data/provider_failover.dart';
 import '../data/provider_registry.dart';
 import '../domain/ai_provider.dart';
 import '../domain/provider_config_policy.dart';
@@ -87,6 +88,64 @@ class ProviderResolver {
     } catch (_) {
       return null;
     }
+  }
+
+  Future<ResolvedProviderRoute?> resolveFailover({
+    required String configId,
+    bool needsVision = false,
+    bool needsJsonSchema = false,
+    int minContextTokens = 0,
+    LocalProviderFallback? localFallback,
+  }) async {
+    final dao = _ref.read(appDatabaseProvider).providerConfigsDao;
+    final all = await dao.getAll();
+    final selected = all.where((config) => config.id == configId).firstOrNull;
+    if (selected == null) return null;
+
+    final nowEpoch = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final ordered = [selected, ...all.where((config) => config.id != configId)];
+    final attempts = <ProviderAttempt>[];
+    for (final config in ordered) {
+      if (!config.isEnabled || config.cooldownUntilEpoch > nowEpoch) continue;
+      if (needsVision && !config.supportsVision) continue;
+      if (needsJsonSchema && !config.supportsJsonSchema) continue;
+      if (config.maxContextTokens < minContextTokens) continue;
+
+      final type = ProviderTypeX.tryFromId(config.type);
+      if (type == null) continue;
+      try {
+        final key = await _ref
+            .read(secureKeyStoreProvider)
+            .readProviderKey(config.id);
+        if (!type.keyOptional && (key == null || key.trim().isEmpty)) continue;
+        final provider = ProviderRegistry.build(config, key);
+        if (needsJsonSchema && !provider.supportsTools) continue;
+        final model = config.defaultModel.trim().isNotEmpty
+            ? config.defaultModel.trim()
+            : type.suggestedModels.firstOrNull;
+        if (model == null) continue;
+        attempts.add(
+          ProviderAttempt(
+            provider: provider,
+            model: model,
+            params: _paramsFromConfig(config),
+          ),
+        );
+      } catch (_) {
+        continue;
+      }
+    }
+
+    if (attempts.isEmpty && localFallback == null) return null;
+    return ResolvedProviderRoute(
+      provider: FailoverAIProvider(
+        attempts: attempts,
+        writeCooldown: dao.setCooldown,
+        localFallback: localFallback,
+      ),
+      model: selected.defaultModel,
+      params: _paramsFromConfig(selected),
+    );
   }
 
   /// The built-in offline demo provider (not persisted).
@@ -164,6 +223,10 @@ class ProviderResolver {
         .getAll();
     final config = all.where((c) => c.id == configId).firstOrNull;
     if (config == null) return const GenerationParams();
+    return _paramsFromConfig(config);
+  }
+
+  static GenerationParams _paramsFromConfig(ProviderConfig config) {
     GenerationParams params;
     try {
       final decoded = jsonDecode(config.paramsJson);
@@ -181,6 +244,18 @@ class ProviderResolver {
       maxContextTokens: config.maxContextTokens,
     );
   }
+}
+
+class ResolvedProviderRoute {
+  const ResolvedProviderRoute({
+    required this.provider,
+    required this.model,
+    required this.params,
+  });
+
+  final AIProvider provider;
+  final String model;
+  final GenerationParams params;
 }
 
 class ProviderConnectionProbe {

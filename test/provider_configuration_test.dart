@@ -210,6 +210,56 @@ void main() {
       );
     },
   );
+
+  test('failover resolver skips incompatible and cooling providers', () async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final keyStore = _FakeSecureKeyStore();
+    final container = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(database),
+        secureKeyStoreProvider.overrideWithValue(keyStore),
+      ],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await database.close();
+    });
+    final actions = container.read(providerActionsProvider);
+    await actions.saveProvider(
+      id: 'text-only',
+      type: ProviderType.custom,
+      name: 'Text only',
+      baseUrl: 'http://127.0.0.1:11434/v1',
+      defaultModel: 'local',
+      params: const GenerationParams(),
+    );
+    await actions.saveProvider(
+      id: 'vision',
+      type: ProviderType.openai,
+      name: 'Vision',
+      baseUrl: ProviderType.openai.defaultBaseUrl,
+      defaultModel: 'gpt-4o',
+      params: const GenerationParams(),
+      apiKey: 'key',
+    );
+
+    final resolver = container.read(providerResolverProvider);
+    final visionRoute = await resolver.resolveFailover(
+      configId: 'text-only',
+      needsVision: true,
+    );
+    expect(visionRoute?.provider.configId, 'vision');
+
+    await database.providerConfigsDao.setCooldown(
+      'vision',
+      DateTime.now().add(const Duration(minutes: 5)).millisecondsSinceEpoch ~/
+          1000,
+    );
+    expect(
+      await resolver.resolveFailover(configId: 'text-only', needsVision: true),
+      isNull,
+    );
+  });
 }
 
 class _FakeSecureKeyStore extends SecureKeyStore {

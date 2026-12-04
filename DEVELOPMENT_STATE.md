@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/02-hardware-inference`
 Base: `main` at `e72faed`
 Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.5 — Provider configuration normalization
+Subphase: 2.6 — Capability-aware provider failover
 Previous phase merge: `e72faed`
 
 ## Completed through this subphase
@@ -430,6 +430,28 @@ Previous phase merge: `e72faed`
   `547B98FD860685869A25F5B2F1CC05770B55B3EE6B6C1E4B7E35116C5B99FD91`;
   `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
   compile API 37.
+- Phase 2.6 routes plain chat and agent turns through one capability-aware
+  cascade. It keeps the selected provider first, follows stored priority,
+  skips disabled, cooling, undersized, vision-incompatible, and structured-
+  output-incompatible services, and never retries after response content has
+  started.
+- Streaming failures now carry typed timeout, minute-limit, daily-quota, 5xx,
+  and permanent classifications. Minute limits honor bounded `Retry-After`,
+  daily quotas cool down until UTC midnight, and timeout/5xx failures receive
+  short persisted backoffs before the next provider is tried.
+- After every eligible cloud service fails, Nous lazily validates and loads the
+  active downloaded GGUF model and uses it only when it is already compatible
+  with the request. Cooldown-storage or local-preparation failures cannot block
+  the remaining recovery path, and provider error details are not surfaced to
+  the user.
+- Phase 2.6 Flutter analysis reports no issues and all 96 tests pass. New tests
+  cover provider/model parameter switching, transient and daily cooldown math,
+  `Retry-After`, no retry after partial output, lazy local fallback, and
+  capability/cooldown filtering.
+- The exact Phase 2.6 debug APK built at 215,688,154 bytes with SHA-256
+  `B1851CEA8B3491E3FE4C7FB25018903A2104D4FD7C209F27696A4812B95CBBA4`;
+  `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
+  compile API 37.
 
 ## Current limitations and risks
 
@@ -483,9 +505,13 @@ Previous phase merge: `e72faed`
 - ADB still lists no device after the Subphase 2.5 build, so validated local-model
   recovery and provider setup/test journeys must be exercised on the Galaxy Tab
   when its USB debugging connection becomes visible again.
+- ADB still lists no device after the Subphase 2.6 build, so the cloud-to-cloud
+  and cloud-to-local recovery journey remains test-covered and compile-verified
+  rather than observed on the connected Galaxy Tab.
 
 ## Next action
 
-Complete Subphase 2.6 by implementing the capability-aware provider cascade:
-cooldowns, timeouts, 429 and 5xx classification, capability skipping, and local
-fallback after cloud exhaustion.
+Complete Subphase 2.7 by exposing the provider stack clearly in Settings:
+priority reordering, live cooldown/readiness states, model-specific capability
+controls, and a nontechnical recovery path, then close Phase 2 with tablet and
+release acceptance evidence.

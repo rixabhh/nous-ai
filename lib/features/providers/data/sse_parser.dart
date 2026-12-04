@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import '../../../core/models/chat_models.dart';
+
 /// Parses a `text/event-stream` response body into individual `data:` payloads.
 ///
 /// Handles CRLF, multi-line events, and trailing partial chunks. Only `data:`
@@ -117,4 +119,39 @@ String dioErrorMessage(DioException e) {
       'Could not connect. Check the base URL and network.',
     _ => e.message ?? 'Network error',
   };
+}
+
+StreamErrorEvent providerStreamError(DioException error, String message) {
+  final status = error.response?.statusCode;
+  final lower = message.toLowerCase();
+  final kind = switch ((error.type, status)) {
+    (DioExceptionType.cancel, _) => StreamErrorKind.cancelled,
+    (DioExceptionType.connectionTimeout, _) ||
+    (DioExceptionType.sendTimeout, _) ||
+    (DioExceptionType.receiveTimeout, _) ||
+    (_, 408) => StreamErrorKind.timeout,
+    (_, 429)
+        when lower.contains('daily') ||
+            lower.contains('per day') ||
+            lower.contains('per_day') ||
+            lower.contains('insufficient_quota') =>
+      StreamErrorKind.dailyQuota,
+    (_, 429) => StreamErrorKind.rateLimited,
+    (_, final code) when code != null && code >= 500 && code < 600 =>
+      StreamErrorKind.server,
+    _ => StreamErrorKind.permanent,
+  };
+  return StreamErrorEvent(
+    message,
+    kind: kind,
+    retryAfterSeconds: _retryAfterSeconds(error.response?.headers),
+  );
+}
+
+int? _retryAfterSeconds(Headers? headers) {
+  final value = headers?.value('retry-after')?.trim();
+  if (value == null) return null;
+  final seconds = int.tryParse(value);
+  if (seconds == null || seconds < 1) return null;
+  return seconds.clamp(1, 86400);
 }

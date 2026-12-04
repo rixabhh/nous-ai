@@ -82,7 +82,8 @@ class GeminiProvider implements AIProvider {
         yield const StreamDoneEvent();
         return;
       }
-      yield StreamErrorEvent(dioErrorMessage(e));
+      final message = await readDioErrorMessage(e);
+      yield providerStreamError(e, message);
       return;
     }
 

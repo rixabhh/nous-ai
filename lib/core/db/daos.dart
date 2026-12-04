@@ -202,6 +202,11 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
         ProviderConfigsCompanion(hasKey: Value(hasKey)),
       );
 
+  Future<void> setCooldown(String id, int untilEpoch) =>
+      (update(providerConfigs)..where((t) => t.id.equals(id))).write(
+        ProviderConfigsCompanion(cooldownUntilEpoch: Value(untilEpoch)),
+      );
+
   Future<void> normalizePriorities() async {
     final configs = await getAll();
     await transaction(() async {
