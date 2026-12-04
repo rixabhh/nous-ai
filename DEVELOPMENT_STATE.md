@@ -2,11 +2,11 @@
 
 Updated: 2026-12-04
 Repository: `rixabhh/nous-ai`  
-Branch: `phase/02-hardware-inference`
-Base: `main` at `e72faed`
-Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.7 — Hardware and provider UI
-Previous phase merge: `e72faed`
+Branch: `phase/03-android-automation`
+Base: `main` at `a4c91df`
+Phase: 3 — Six-layer Android automation
+Subphase: 3.1 — Native safety gate and emergency stop
+Previous phase merge: `a4c91df`
 
 ## Completed through this subphase
 
@@ -485,13 +485,30 @@ Previous phase merge: `e72faed`
   ARM64 native libraries including the required `libomp.so` runtime.
 - Final `aapt2` inspection reports package `com.nous.agent`, version code 2001,
   label `Nous`, minimum API 26, target API 36, and compile API 37.
+- Phase 2 pull request #2 merged cleanly into `main` as `a4c91df`; the Phase 3
+  branch was created from that verified remote merge.
+- Phase 3.1 adds one process-wide native automation safety gate shared by every
+  later Android control layer. It rejects locked-device runs, unknown risk
+  classifications, missing target packages, declared/recognized sensitive apps,
+  and unapproved high-impact actions.
+- Native automation runs are capped at 15 actions and two minutes even when a
+  caller requests more. Run IDs prevent stale callers from authorizing work,
+  and limit/lock failures latch a stopped state until an explicit new run.
+- Home, Chat, and Telegram already converge on `ChatController.stopGeneration`;
+  that shared stop path now also trips the native automation kill switch while
+  retaining the existing provider cancellation behavior.
+- Kotlin unit tests cover device lock, sensitive targets, high-impact approval,
+  action/time ceilings, and emergency-stop latching. Flutter channel tests
+  cover the native contract and fail-closed malformed/unavailable responses.
+- The Phase 3.1 debug APK built at 215,688,154 bytes with SHA-256
+  `4FAF64ED316384671FB239EED5CE2C224EFB92F9742232A83A66415EF07B4D12`.
 
 ## Current limitations and risks
 
 - The release artifact is intentionally unsigned until production keystore
   values are supplied through the documented environment-only contract.
-- Android app control and Power mode remain unimplemented until Phase 3; the
-  Home common path no longer advertises unavailable controls.
+- Android actuation services and Power mode remain unimplemented after the
+  Phase 3.1 safety foundation; the Home common path does not advertise them.
 - Skills intentionally shows truthful pre-compiler/community guidance until
   later phases implement real compiled and signed community routines.
 - Engineering similarity screening is not a substitute for formal trademark
@@ -532,14 +549,22 @@ Previous phase merge: `e72faed`
   same header-only verification and provenance guarantees.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
+- The sensitive-target check combines explicit service classification, known
+  security package signals, and conservative package-name categories. Package
+  names are not a complete security oracle; Phase 3 perception must supply the
+  actual foreground package and deny capture when the OS will not provide a
+  trustworthy frame rather than trusting model input.
 - ADB still lists no device after the exact Phase 2 acceptance builds. The
   profiler, compatibility recommendations, cloud-to-cloud recovery, and
   cloud-to-local fallback are contract-tested and compile-verified but still
   need refreshed TalkBack, thermal, landscape, split-screen, keyboard-inset,
   and long-generation observation on the Galaxy Tab.
+- ADB and Windows device enumeration still show no Android device after an ADB
+  daemon restart during Phase 3.1, so the new native gate is APK-, Kotlin-, and
+  channel-tested but not yet exercised on the connected Galaxy Tab.
 
 ## Next action
 
-Open the Phase 2 pull request with the completed acceptance evidence. Merge only
-after remote checks pass; then start Phase 3 from the verified merged `main`
-tip on a fresh `phase/03-android-automation` branch.
+Complete Phase 3.2 by routing explicit Android intents and deep links through
+the native safety run, target verification, risk classification, and shared
+emergency-stop contract established in Phase 3.1.

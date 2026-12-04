@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -10,6 +11,7 @@ import 'package:nous/features/agent/data/agent_engine.dart';
 import 'package:nous/features/agent/data/markdown_memory_store.dart';
 import 'package:nous/features/agent/domain/agent_event.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
+import 'package:nous/features/automation/data/automation_safety_channel.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'package:nous/features/local_models/data/local_model_engine.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
@@ -361,6 +363,7 @@ class ChatController extends StateNotifier<ChatState> {
 
   /// Cancels in-flight generation or agent execution.
   void stopGeneration() {
+    unawaited(ref.read(automationSafetyProvider).emergencyStop());
     if (_cancelToken != null && !_cancelToken!.isCancelled) {
       _cancelToken!.cancel('User stopped generation');
       state = state.copyWith(

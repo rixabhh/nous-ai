@@ -15,6 +15,7 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     private val galleryChannel = "com.nous.agent/gallery"
     private val hardwareChannel = "com.nous.agent/hardware"
+    private val automationSafetyChannel = "com.nous.agent/automation-safety"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -94,6 +95,33 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        val safetyGate = AutomationSafetyRegistry.get(applicationContext)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, automationSafetyChannel)
+            .setMethodCallHandler { call, result ->
+                val decision = when (call.method) {
+                    "beginRun" -> safetyGate.beginRun(
+                        runId = call.argument("runId"),
+                        requestedActionLimit = call.argument<Number>("actionLimit")?.toInt(),
+                        requestedDurationMs = call.argument<Number>("durationMs")?.toLong(),
+                    )
+                    "authorizeAction" -> safetyGate.authorizeAction(
+                        runId = call.argument("runId"),
+                        riskName = call.argument("risk"),
+                        targetPackage = call.argument("targetPackage"),
+                        declaredSensitive = call.argument<Boolean>("declaredSensitive") ?: false,
+                        userApproved = call.argument<Boolean>("userApproved") ?: false,
+                    )
+                    "finishRun" -> safetyGate.finishRun(call.argument("runId"))
+                    "emergencyStop" -> safetyGate.emergencyStop(call.argument("reason"))
+                    "status" -> safetyGate.status()
+                    else -> {
+                        result.notImplemented()
+                        return@setMethodCallHandler
+                    }
+                }
+                result.success(decision)
+            }
     }
 
     private fun saveImageToMediaStore(bytes: ByteArray, fileName: String): String? {
