@@ -92,10 +92,10 @@ extension ProviderTypeX on ProviderType {
     ],
     ProviderType.ollama => ['llama3.2', 'qwen3', 'deepseek-r1'],
     ProviderType.opencode => [
-      'opencode-zen',
-      'claude-3-5-sonnet',
-      'deepseek-coder',
-      'opencode-coder',
+      'kimi-k2.5',
+      'minimax-m2.5',
+      'glm-5',
+      'big-pickle',
     ],
     ProviderType.nvidia => [
       'meta/llama-3.1-70b-instruct',

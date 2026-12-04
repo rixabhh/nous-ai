@@ -25,6 +25,7 @@ class FailoverAIProvider implements AIProvider {
     required List<ProviderAttempt> attempts,
     required this.writeCooldown,
     this.localFallback,
+    this.unavailableMessage,
     DateTime Function()? now,
   }) : _attempts = List.unmodifiable(attempts),
        _now = now ?? DateTime.now;
@@ -32,6 +33,7 @@ class FailoverAIProvider implements AIProvider {
   final List<ProviderAttempt> _attempts;
   final ProviderCooldownWriter writeCooldown;
   final LocalProviderFallback? localFallback;
+  final String? unavailableMessage;
   final DateTime Function() _now;
   final Set<String> _unavailable = {};
 
@@ -58,6 +60,8 @@ class FailoverAIProvider implements AIProvider {
         .where((attempt) => !_unavailable.contains(attempt.provider.configId))
         .toList();
     var localResolved = false;
+    StreamErrorEvent? lastFailure;
+    String? lastProviderName;
 
     while (true) {
       if (attempts.isEmpty && !localResolved) {
@@ -114,12 +118,23 @@ class FailoverAIProvider implements AIProvider {
       }
 
       _unavailable.add(attempt.provider.configId);
+      lastFailure = failure;
+      lastProviderName = attempt.provider.displayName;
       if (!attempt.isLocal) await _coolDown(attempt, failure);
     }
 
-    yield const StreamErrorEvent(
-      'No ready AI service could answer. Check Providers or download a compatible on-device model.',
-    );
+    if (lastFailure != null && lastProviderName != null) {
+      yield StreamErrorEvent(
+        providerFailureGuidance(lastProviderName, lastFailure),
+        kind: lastFailure.kind,
+        retryAfterSeconds: lastFailure.retryAfterSeconds,
+      );
+    } else {
+      yield StreamErrorEvent(
+        unavailableMessage ??
+            'No ready AI service could answer. Check Providers or download a compatible on-device model.',
+      );
+    }
   }
 
   Future<void> _coolDown(
@@ -148,4 +163,30 @@ class FailoverAIProvider implements AIProvider {
       // A persistence failure must not prevent the next provider attempt.
     }
   }
+}
+
+String providerCooldownGuidance(String providerName, int seconds) =>
+    '$providerName is waiting after the service asked Nous to pause. Try again in ${_retryDuration(seconds)} or choose another model.';
+
+String providerFailureGuidance(
+  String providerName,
+  StreamErrorEvent failure,
+) => switch (failure.kind) {
+  StreamErrorKind.cancelled => 'The request was cancelled.',
+  StreamErrorKind.timeout =>
+    '$providerName did not answer in time. Check your connection and try again.',
+  StreamErrorKind.rateLimited =>
+    '$providerName is rate limited${failure.retryAfterSeconds == null ? '' : ' for ${_retryDuration(failure.retryAfterSeconds!)}'}. Try again later or choose another model.',
+  StreamErrorKind.dailyQuota =>
+    '$providerName has reached its daily quota. Check credits or choose another model.',
+  StreamErrorKind.server =>
+    '$providerName is temporarily unavailable. Try again shortly.',
+  StreamErrorKind.permanent =>
+    '$providerName rejected the selected model or account access. Choose another model, or check credits and API permissions.',
+};
+
+String _retryDuration(int seconds) {
+  if (seconds < 60) return '${seconds}s';
+  if (seconds < 3600) return '${(seconds / 60).ceil()}m';
+  return '${(seconds / 3600).ceil()}h';
 }

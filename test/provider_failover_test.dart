@@ -167,6 +167,47 @@ void main() {
     expect(backup.requests, isEmpty);
   });
 
+  test(
+    'surfaces actionable final provider failure without raw details',
+    () async {
+      final provider = FailoverAIProvider(
+        attempts: [
+          ProviderAttempt(
+            provider: _FakeStreamingProvider(
+              id: 'OpenCode Zen',
+              events: const [StreamErrorEvent('private upstream detail')],
+            ),
+            model: 'big-pickle',
+            params: const GenerationParams(),
+          ),
+        ],
+        writeCooldown: (_, _) async {},
+      );
+
+      final events = await provider.streamMessage(request).toList();
+      final failure = events.whereType<StreamErrorEvent>().single;
+
+      expect(failure.message, contains('rejected the selected model'));
+      expect(failure.message, isNot(contains('private upstream detail')));
+    },
+  );
+
+  test('explains a provider cooldown when no attempt is ready', () async {
+    final provider = FailoverAIProvider(
+      attempts: const [],
+      writeCooldown: (_, _) async {},
+      localFallback: () async => null,
+      unavailableMessage: providerCooldownGuidance('OpenCode Zen', 28800),
+    );
+
+    final events = await provider.streamMessage(request).toList();
+    final failure = events.whereType<StreamErrorEvent>().single;
+
+    expect(failure.message, contains('OpenCode Zen'));
+    expect(failure.message, contains('8h'));
+    expect(failure.message, contains('choose another model'));
+  });
+
   test('resolves local fallback only after cloud attempts fail', () async {
     var localResolved = 0;
     final local = _FakeStreamingProvider(

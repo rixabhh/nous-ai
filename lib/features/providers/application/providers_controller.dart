@@ -108,6 +108,7 @@ class ProviderResolver {
     if (selected == null) return null;
 
     final nowEpoch = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final selectedCooldownSeconds = selected.cooldownUntilEpoch - nowEpoch;
     final ordered = [selected, ...all.where((config) => config.id != configId)];
     final attempts = <ProviderAttempt>[];
     for (final config in ordered) {
@@ -147,6 +148,9 @@ class ProviderResolver {
         attempts: attempts,
         writeCooldown: dao.setCooldown,
         localFallback: localFallback,
+        unavailableMessage: selectedCooldownSeconds > 0
+            ? providerCooldownGuidance(selected.name, selectedCooldownSeconds)
+            : null,
       ),
       model: selected.defaultModel,
       params: _paramsFromConfig(selected),
@@ -264,17 +268,38 @@ class ResolvedProviderRoute {
 }
 
 class ProviderConnectionProbe {
-  const ProviderConnectionProbe({this.timeout = providerDiscoveryTimeout});
+  const ProviderConnectionProbe({this.timeout = const Duration(seconds: 30)});
 
   final Duration timeout;
 
-  Future<String?> call(AIProvider provider) async {
+  Future<String?> call(AIProvider provider, {required String model}) async {
     try {
       final models = await provider.listModels().timeout(timeout);
       if (models.isEmpty) {
         return 'The service responded but did not return any models. Check the address and account access.';
       }
-      return null;
+      await for (final event
+          in provider
+              .streamMessage(
+                ChatRequest(
+                  messages: const [
+                    ChatMessage(
+                      id: 'connection-test',
+                      role: MessageRole.user,
+                      content: 'Reply OK.',
+                    ),
+                  ],
+                  model: model,
+                  params: const GenerationParams(temperature: 0, maxTokens: 8),
+                ),
+              )
+              .timeout(timeout)) {
+        if (event case StreamErrorEvent()) {
+          return providerFailureGuidance(provider.displayName, event);
+        }
+        if (event is StreamDoneEvent) return null;
+      }
+      return 'The service connected, but the selected model did not answer. Choose another model and test again.';
     } on TimeoutException {
       return 'This service did not respond in time. Check the address and try again.';
     } catch (_) {
@@ -463,20 +488,30 @@ class ProviderActions {
   Future<void> retryNow(String configId) => _dao.setCooldown(configId, 0);
 
   Future<String?> testSaved(String configId) async {
+    final configs = await _dao.getAll();
+    final config = configs.where((item) => item.id == configId).firstOrNull;
+    if (config == null) {
+      return 'This service is no longer available.';
+    }
     final provider = await _ref
         .read(providerResolverProvider)
         .resolve(configId: configId, requireEnabled: false);
     if (provider == null) {
       return 'This service needs a valid address and key before it can be tested.';
     }
-    final error = await const ProviderConnectionProbe().call(provider);
+    final error = await const ProviderConnectionProbe().call(
+      provider,
+      model: config.defaultModel,
+    );
     if (error == null) await _dao.setCooldown(configId, 0);
     return error;
   }
 
   /// Returns null on success, an error message on failure.
-  Future<String?> testConnection(AIProvider provider) =>
-      const ProviderConnectionProbe().call(provider);
+  Future<String?> testConnection(
+    AIProvider provider, {
+    required String model,
+  }) => const ProviderConnectionProbe().call(provider, model: model);
 
   Future<List<String>> fetchModels(AIProvider provider) =>
       provider.listModels().timeout(providerDiscoveryTimeout);

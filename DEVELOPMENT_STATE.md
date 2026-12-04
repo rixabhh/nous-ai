@@ -529,6 +529,19 @@ Previous phase merge: `a4c91df`
   email and SMS drafts, dialer, alarm, timer, and Wi-Fi settings. App launch
   uses a validated package-scoped launcher intent so Android 11+ package
   visibility does not require broad installed-app enumeration.
+- The OpenCode Zen connection test now exercises the selected model with a
+  bounded real completion instead of treating a successful model-list request
+  as proof that inference is ready. Safe failure guidance distinguishes rate
+  limits, quota, timeout, server, and model/account-access failures.
+- Tablet reproduction identified the configured `big-pickle` model as rate
+  limited by OpenCode Zen for about eight hours. The final debug APK preserves
+  that cooldown and shows the same actionable wait/model guidance in both Test
+  and chat instead of the generic “no ready AI service” failure.
+- Provider regression coverage now includes real-probe success/failure,
+  redaction of upstream details, final failover guidance, and a selected
+  provider already in cooldown. Analysis is clean and all 106 Flutter tests
+  pass; the final debug APK is 215,688,154 bytes with SHA-256
+  `8EBFF7960385FE09DEDA0B3A262B1D82418DB0C23C9410FDF299E0AFD1848EB7`.
 
 ## Current limitations and risks
 
@@ -582,9 +595,9 @@ Previous phase merge: `a4c91df`
   actual foreground package and deny capture when the OS will not provide a
   trustworthy frame rather than trusting model input.
 - The Galaxy Tab is visible to ADB again and now covers install, cold launch,
-  activity-resume, intent-handler resolution, and a native Home screenshot.
-  It does not yet cover a live model-driven intent because the preserved app
-  state currently reports that no AI service is configured.
+  activity-resume, intent-handler resolution, a real OpenCode Zen completion
+  probe, provider cooldown behavior, and native Home/chat screenshots. A live
+  model-driven Android intent still awaits an AI model that is not rate limited.
 
 ## Next action
 

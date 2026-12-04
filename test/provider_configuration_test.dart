@@ -154,19 +154,44 @@ void main() {
   test('provider probe times out and never exposes raw errors', () async {
     final emptyMessage = await const ProviderConnectionProbe().call(
       _FakeProvider(() async => const []),
+      model: 'test',
     );
     expect(emptyMessage, contains('did not return any models'));
 
-    final timeoutMessage = await ProviderConnectionProbe(
-      timeout: const Duration(milliseconds: 5),
-    ).call(_FakeProvider(() => Completer<List<String>>().future));
+    final timeoutMessage =
+        await ProviderConnectionProbe(
+          timeout: const Duration(milliseconds: 5),
+        ).call(
+          _FakeProvider(() => Completer<List<String>>().future),
+          model: 'test',
+        );
     expect(timeoutMessage, contains('did not respond in time'));
 
     final errorMessage = await const ProviderConnectionProbe().call(
       _FakeProvider(() => Future.error(StateError('secret-api-key'))),
+      model: 'test',
     );
     expect(errorMessage, isNot(contains('secret-api-key')));
     expect(errorMessage, contains('could not verify'));
+
+    final inferenceMessage = await const ProviderConnectionProbe().call(
+      _FakeProvider(
+        () async => const ['test'],
+        events: const [StreamErrorEvent('private upstream detail')],
+      ),
+      model: 'test',
+    );
+    expect(inferenceMessage, contains('rejected the selected model'));
+    expect(inferenceMessage, isNot(contains('private upstream detail')));
+
+    final readyMessage = await const ProviderConnectionProbe().call(
+      _FakeProvider(
+        () async => const ['test'],
+        events: const [TextDeltaEvent('OK'), StreamDoneEvent()],
+      ),
+      model: 'test',
+    );
+    expect(readyMessage, isNull);
   });
 
   test(
@@ -340,9 +365,10 @@ class _FakeSecureKeyStore extends SecureKeyStore {
 }
 
 class _FakeProvider implements AIProvider {
-  _FakeProvider(this._models);
+  _FakeProvider(this._models, {this.events = const []});
 
   final Future<List<String>> Function() _models;
+  final List<ChatStreamEvent> events;
 
   @override
   String get configId => 'fake';
@@ -361,5 +387,5 @@ class _FakeProvider implements AIProvider {
 
   @override
   Stream<ChatStreamEvent> streamMessage(ChatRequest request) =>
-      const Stream.empty();
+      Stream.fromIterable(events);
 }

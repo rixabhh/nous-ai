@@ -163,7 +163,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
     });
     final error = await ref
         .read(providerActionsProvider)
-        .testConnection(provider);
+        .testConnection(provider, model: _modelController.text.trim());
     if (!mounted) return;
     setState(() {
       _busy = false;
