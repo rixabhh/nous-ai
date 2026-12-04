@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/models/chat_models.dart';
 import '../domain/ai_provider.dart';
 import '../domain/provider_types.dart';
+import 'bounded_provider_request.dart';
 import 'openai_streaming.dart';
 import 'sse_parser.dart';
 
@@ -156,7 +157,7 @@ class OpenAiCompatibleProvider implements AIProvider {
         return;
       }
       final msg = await readDioErrorMessage(e);
-      yield StreamErrorEvent(msg);
+      yield providerStreamError(e, msg);
       return;
     }
 
@@ -221,14 +222,15 @@ class OpenAiCompatibleProvider implements AIProvider {
   @override
   Future<List<String>> listModels() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final data = await getBoundedProviderJson(
+        _dio,
         _modelsUrl,
-        options: Options(headers: _headers),
+        headers: _headers,
       );
-      final data = response.data?['data'];
-      if (data is List) {
+      final modelsData = data['data'];
+      if (modelsData is List) {
         final models =
-            data
+            modelsData
                 .whereType<Map<String, dynamic>>()
                 .map((m) => m['id'])
                 .whereType<String>()
@@ -236,7 +238,7 @@ class OpenAiCompatibleProvider implements AIProvider {
               ..sort();
         if (models.isNotEmpty) return models;
       }
-      return type.suggestedModels;
+      throw const FormatException('The service returned no models.');
     } on DioException catch (e) {
       throw Exception(await readDioErrorMessage(e));
     }

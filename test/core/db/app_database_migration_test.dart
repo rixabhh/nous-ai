@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nous/core/db/app_database.dart';
@@ -22,6 +23,24 @@ void main() {
             updatedAt: DateTime(2026),
           ),
         );
+    await database.batch((batch) {
+      batch.insertAll(database.providerConfigs, [
+        ProviderConfigsCompanion.insert(
+          id: 'older-provider',
+          type: 'openai',
+          name: 'Older',
+          priorityOrder: const Value(0),
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+        ProviderConfigsCompanion.insert(
+          id: 'newer-provider',
+          type: 'gemini',
+          name: 'Newer',
+          priorityOrder: const Value(0),
+          createdAt: DateTime.utc(2026, 1, 2),
+        ),
+      ]);
+    });
 
     for (final table in [
       'compiled_skills',
@@ -69,8 +88,14 @@ void main() {
     expect(
       (await database.customSelect('PRAGMA user_version').getSingle())
           .read<int>('user_version'),
-      2,
+      3,
     );
+    final providers = await database.providerConfigsDao.getAll();
+    expect(providers.map((provider) => provider.id), [
+      'older-provider',
+      'newer-provider',
+    ]);
+    expect(providers.map((provider) => provider.priorityOrder), [0, 1]);
     expect(
       (await database.customSelect('PRAGMA journal_mode').getSingle())
           .read<String>('journal_mode'),

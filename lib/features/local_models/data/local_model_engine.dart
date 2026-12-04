@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image/image.dart' as img;
 import 'package:llama_flutter_android/llama_flutter_android.dart' as llama;
 import 'package:path_provider/path_provider.dart';
@@ -195,8 +196,28 @@ class LocalStopTokenFilter {
   }
 }
 
+abstract interface class LocalInferenceEngine {
+  String? get loadedModelPath;
+  Future<bool> loadModel(LocalModelInfo model);
+  Future<void> clearContext();
+  Future<void> unload();
+  Future<void> stop();
+  Stream<String> generateStream(
+    String prompt, {
+    int maxTokens,
+    double temperature,
+    double topP,
+    int topK,
+    double repeatPenalty,
+  });
+}
+
+final localInferenceEngineProvider = Provider<LocalInferenceEngine>(
+  (ref) => LocalLlamaNativeService.instance,
+);
+
 /// Singleton manager for native llama.cpp offline execution on Android.
-class LocalLlamaNativeService {
+class LocalLlamaNativeService implements LocalInferenceEngine {
   LocalLlamaNativeService._();
   static final LocalLlamaNativeService instance = LocalLlamaNativeService._();
 
@@ -212,11 +233,13 @@ class LocalLlamaNativeService {
 
   bool get isAndroid => Platform.isAndroid;
   String? get loadedModelId => _loadedModelId;
+  @override
   String? get loadedModelPath => _loadedModelPath;
 
   /// Loads a GGUF model into memory using native llama.cpp runtime.
+  @override
   Future<bool> loadModel(LocalModelInfo model) async {
-    if (!isAndroid) return true; // Graceful fallback for non-Android / tests
+    if (!isAndroid) return false;
 
     final effectivePath = model.effectiveFilePath;
     final file = File(effectivePath);
@@ -249,6 +272,8 @@ class LocalLlamaNativeService {
         } catch (_) {}
         _controller = null;
       }
+      _loadedModelId = null;
+      _loadedModelPath = null;
 
       final newController = llama.LlamaController();
       _controller = newController;
@@ -261,7 +286,7 @@ class LocalLlamaNativeService {
           modelPath: effectivePath,
           threads: safeThreads,
           contextSize: safeContext,
-          gpuLayers: null, // Pure CPU ARM NEON inference is 100% crash-proof
+          gpuLayers: 0,
         );
       } catch (loadErr) {
         if (kDebugMode) {
@@ -273,7 +298,7 @@ class LocalLlamaNativeService {
           modelPath: effectivePath,
           threads: 2,
           contextSize: 512,
-          gpuLayers: null,
+          gpuLayers: 0,
         );
       }
 
@@ -286,6 +311,12 @@ class LocalLlamaNativeService {
       }
       return true;
     } catch (e) {
+      try {
+        await _controller?.dispose();
+      } catch (_) {}
+      _controller = null;
+      _loadedModelId = null;
+      _loadedModelPath = null;
       if (kDebugMode) {
         print('[LocalLlama] Error loading model: $e');
       }
@@ -296,6 +327,7 @@ class LocalLlamaNativeService {
   }
 
   /// Clears KV cache to ensure clean generation state.
+  @override
   Future<void> clearContext() async {
     if (!isAndroid) return;
     try {
@@ -304,6 +336,7 @@ class LocalLlamaNativeService {
   }
 
   /// Unloads the model and frees RAM memory.
+  @override
   Future<void> unload() async {
     if (!isAndroid) return;
     if (_controller != null) {
@@ -317,6 +350,7 @@ class LocalLlamaNativeService {
   }
 
   /// Stops in-flight token generation.
+  @override
   Future<void> stop() async {
     if (!isAndroid) return;
     try {
@@ -325,6 +359,7 @@ class LocalLlamaNativeService {
   }
 
   /// Streams tokens for prompt.
+  @override
   Stream<String> generateStream(
     String prompt, {
     int maxTokens = 512,
@@ -349,9 +384,11 @@ class LocalLlamaNativeService {
 
 /// 100% Offline Local Model Provider for GGUF LLMs and Local Image Generation.
 class LocalAIProvider implements AIProvider {
-  LocalAIProvider({this.activeModel});
+  LocalAIProvider({this.activeModel, LocalInferenceEngine? engine})
+    : engine = engine ?? LocalLlamaNativeService.instance;
 
   final LocalModelInfo? activeModel;
+  final LocalInferenceEngine engine;
 
   @override
   String get configId => 'local_model_provider';
@@ -457,34 +494,28 @@ class LocalAIProvider implements AIProvider {
     }
 
     // Ensure model is loaded in memory
-    final isLoaded =
-        LocalLlamaNativeService.instance.loadedModelPath == effectivePath;
+    final isLoaded = engine.loadedModelPath == effectivePath;
     if (!isLoaded) {
-      final success = await LocalLlamaNativeService.instance.loadModel(
-        model.copyWith(filePath: effectivePath),
+      yield const StreamErrorEvent(
+        'The on-device model is not ready. Load it from Settings and try again.',
       );
-      if (!success) {
-        yield const StreamErrorEvent(
-          'Failed to load GGUF model into device memory. Ensure device has enough free RAM.',
-        );
-        return;
-      }
+      return;
     } else {
       // Clear context before each new query turn to prevent context corruption
-      await LocalLlamaNativeService.instance.clearContext();
+      await engine.clearContext();
     }
 
     // Format prompt using appropriate chat template for the loaded model
     final formattedPrompt = LocalPromptFormatter.format(
       messages: request.messages,
-      modelNameOrPath: '${model.name} ${model.filePath}',
+      modelNameOrPath: model.promptFormat ?? '${model.name} ${model.filePath}',
       fallbackSystemPrompt:
           'You are Nous AI, a helpful, intelligent, and concise assistant.',
     );
 
     // Bind cancellation token
     request.cancelToken?.whenCancel.then((_) {
-      LocalLlamaNativeService.instance.stop();
+      engine.stop();
     });
 
     final stopwatch = Stopwatch()..start();
@@ -493,7 +524,7 @@ class LocalAIProvider implements AIProvider {
     var isFirstYield = true;
 
     try {
-      final tokenStream = LocalLlamaNativeService.instance.generateStream(
+      final tokenStream = engine.generateStream(
         formattedPrompt,
         maxTokens: request.params.maxTokens,
         temperature: request.params.temperature,
@@ -511,7 +542,7 @@ class LocalAIProvider implements AIProvider {
             yield TextDeltaEvent(processed);
             tokenCount++;
           }
-          await LocalLlamaNativeService.instance.stop();
+          await engine.stop();
           break;
         }
 
@@ -552,7 +583,9 @@ class LocalAIProvider implements AIProvider {
         tokenCount++;
       }
     } catch (e) {
-      yield StreamErrorEvent('Local GGUF execution error: $e');
+      yield const StreamErrorEvent(
+        'The on-device model stopped unexpectedly. Try again or choose a smaller model.',
+      );
       return;
     } finally {
       stopwatch.stop();

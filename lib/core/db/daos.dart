@@ -154,9 +154,25 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
     with _$ProviderConfigsDaoMixin {
   ProviderConfigsDao(super.db);
 
-  Stream<List<ProviderConfig>> watchAll() => select(providerConfigs).watch();
+  Stream<List<ProviderConfig>> watchAll() {
+    final query = select(providerConfigs)
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.priorityOrder),
+        (t) => OrderingTerm.asc(t.createdAt),
+        (t) => OrderingTerm.asc(t.id),
+      ]);
+    return query.watch();
+  }
 
-  Future<List<ProviderConfig>> getAll() => select(providerConfigs).get();
+  Future<List<ProviderConfig>> getAll() {
+    final query = select(providerConfigs)
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.priorityOrder),
+        (t) => OrderingTerm.asc(t.createdAt),
+        (t) => OrderingTerm.asc(t.id),
+      ]);
+    return query.get();
+  }
 
   Future<ProviderConfig?> getDefault() async {
     final explicit = await (select(
@@ -185,6 +201,46 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
       (update(providerConfigs)..where((t) => t.id.equals(id))).write(
         ProviderConfigsCompanion(hasKey: Value(hasKey)),
       );
+
+  Future<void> setCooldown(String id, int untilEpoch) =>
+      (update(providerConfigs)..where((t) => t.id.equals(id))).write(
+        ProviderConfigsCompanion(cooldownUntilEpoch: Value(untilEpoch)),
+      );
+
+  Future<void> setEnabled(String id, bool enabled) =>
+      (update(providerConfigs)..where((t) => t.id.equals(id))).write(
+        ProviderConfigsCompanion(isEnabled: Value(enabled)),
+      );
+
+  Future<void> setOrder(List<String> orderedIds) async {
+    await transaction(() async {
+      await update(
+        providerConfigs,
+      ).write(const ProviderConfigsCompanion(isDefault: Value(false)));
+      for (var index = 0; index < orderedIds.length; index++) {
+        await (update(
+          providerConfigs,
+        )..where((table) => table.id.equals(orderedIds[index]))).write(
+          ProviderConfigsCompanion(
+            priorityOrder: Value(index),
+            isDefault: Value(index == 0),
+          ),
+        );
+      }
+    });
+  }
+
+  Future<void> normalizePriorities() async {
+    final configs = await getAll();
+    await transaction(() async {
+      for (var index = 0; index < configs.length; index++) {
+        if (configs[index].priorityOrder == index) continue;
+        await (update(providerConfigs)
+              ..where((table) => table.id.equals(configs[index].id)))
+            .write(ProviderConfigsCompanion(priorityOrder: Value(index)));
+      }
+    });
+  }
 
   Future<int> deleteById(String id) =>
       (delete(providerConfigs)..where((t) => t.id.equals(id))).go();

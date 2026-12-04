@@ -1,12 +1,12 @@
 # Development state
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 Repository: `rixabhh/nous-ai`  
-Branch: `phase/01-foundation-ui`  
-Base: `main` at `8457a7d`  
-Phase: 1 — Foundation and four-tab command center  
-Subphase: 1.11 — Phase 1 verification and cleanup
-Previous subphase commit: `154ab44`
+Branch: `phase/02-hardware-inference`
+Base: `main` at `e72faed`
+Phase: 2 — Hardware safety and hybrid inference
+Subphase: 2.7 — Hardware and provider UI
+Previous phase merge: `e72faed`
 
 ## Completed through this subphase
 
@@ -171,6 +171,84 @@ Previous subphase commit: `154ab44`
 - Captured the implemented visual system in `DESIGN.md` and
   `.impeccable/design.json`, including the Deterministic Path direction,
   normative tokens, component rules, and anti-slop guardrails.
+- Added an isolated native hardware channel that captures total/available RAM,
+  Android low-memory signals, app-partition storage, per-core maximum
+  frequencies, CPU feature flags, supported ABIs, Vulkan version/level, SoC,
+  and thermal state in one atomic snapshot.
+- Added a typed Dart hardware profile and Riverpod provider with trust-boundary
+  validation for capacities, ABIs, core topology, feature flags, Vulkan tiers,
+  and future thermal states.
+- Kept performance-core count unknown unless every core has a measured
+  frequency and at least two frequency clusters; no generic logical-core count
+  is presented as Big-core evidence.
+- Replaced the agent's static OS/core response with the same measured profiler
+  while returning a calm unavailable result if the native bridge cannot answer.
+- Added a pure device-fit policy that accounts for GGUF weight size, KV cache,
+  compute overhead, the 65/80 percent RAM bands, 1.5× free-storage headroom,
+  ARM64 runtime support, thermal pressure, and current low-memory pressure.
+- Kept temporary heat and memory pressure separate from permanent device
+  incompatibility so discovery remains stable while unsafe loads fail closed.
+- Added the 2,048-token tight-fit cap and unload-before-actuate requirement for
+  tight fits and devices with at most 6 GiB RAM.
+- Replaced the inherited hype-heavy and nonfunctional preset list with three
+  verified, directly downloadable GGUF artifacts from Qwen and Hugging Face,
+  organized by quick-task, assistant, and structured-work roles.
+- Recorded FunctionGemma as a tool-routing candidate but kept it out of the
+  visible/runtime-ready set until its specialized prompt contract is enforced.
+- Added a non-destructive preset migration that removes retired undownloaded
+  cards, retains imported/downloaded models, refreshes current artifact
+  metadata, and recovers from a stale active-model preference.
+- Added a bounds-checked GGUF v2/v3 parser for architecture, file type,
+  context, layer, embedding, attention, grouped-query, and K/V dimensions
+  without reading tensor weights or allocating from untrusted length fields.
+- Added a Hugging Face-only remote inspector that performs one bounded `HEAD`
+  and one `Range: bytes=0-65535` request, validates the reported total size and
+  `Content-Range`, caps redirects and time, and rejects range-ignoring hosts.
+- Validated imported files before saving them to the model list, validates
+  downloads both before transfer and again before promotion, and rechecks a
+  local header before handing any file to the native runtime.
+- Stopped overwriting existing model files during a repeated download and
+  replaced filename-guessed quantization with `general.file_type` metadata.
+- Defaulted imported GGUF files to CPU execution instead of the inherited 16
+  GPU layers, matching the current runtime and the PRD's Vulkan-safe baseline.
+- Replaced raw import/download/load exceptions with short recovery guidance
+  suitable for nontechnical users.
+- Added a pluggable local-inference engine boundary so chat and model management
+  share one validated native runtime instead of loading files through separate
+  paths.
+- Added a fail-closed load plan for the supported GGUF architectures,
+  `Q4_0`/`Q4_K_M`/`Q8_0` quantizations, known prompt families, measured CPU
+  performance cores, context limits, current memory pressure, and thermal state.
+- Kept FunctionGemma blocked rather than applying a generic Gemma template; its
+  developer-role and tool-call contract must be implemented and tested before it
+  can become runtime-ready.
+- Re-evaluates the fully downloaded local GGUF instead of trusting remote header
+  metadata, applies download storage headroom only while storage is needed, and
+  prevents concurrent or automatic native loads from bypassing the store policy.
+- Made local model switching single-resident and fail-closed: stale native model
+  identity is cleared before initialization, failed loads clear false residency,
+  and each successful switch marks every other model unloaded.
+- Bounded local replies to 512 output tokens inside the native runtime's 2,048
+  token context ceiling and replaced raw native generation exceptions with a
+  plain-language recovery path.
+- Added a version-3 data migration that converts legacy duplicate provider
+  priorities into a stable order and keeps the order contiguous after saves and
+  removals.
+- Centralized provider endpoint, capability, context, and generation-parameter
+  normalization. Hosted services require HTTPS; custom and Ollama endpoints may
+  use local HTTP; credentials, query text, fragments, unknown provider types,
+  and out-of-range parameters fail closed.
+- Made secure storage the source of truth for provider keys instead of trusting
+  the database hint. Changing provider type clears the previous service's key,
+  failed database writes restore the prior key, and removal restores it if the
+  database deletion fails.
+- Replaced unbounded/raw connection tests with a non-billable model-discovery
+  probe: 12-second total timeout, 1 MiB response cap, redirects disabled, no
+  prompt or generation request, non-empty live model evidence, and sanitized
+  recovery messages.
+- Updated provider setup readiness so key-optional local endpoints can be ready,
+  missing required secure keys cannot appear ready, and changing the key, model,
+  address, or service type invalidates stale connection evidence.
 
 ## Checks
 
@@ -307,6 +385,106 @@ Previous subphase commit: `154ab44`
   red/teal/orange status colors, explicit sub-48 dp action size, tiny
   user-facing type below 12 px, synthetic speed label, or legacy agent-console
   copy in the audited path.
+- Phase 2.1 Flutter analysis reports no issues and all 61 tests pass. Profiler
+  tests cover complete parsing, performance-core clustering, missing frequency
+  evidence, invalid topology/capacities/ABIs, and the single-call method-channel
+  contract.
+- The exact Phase 2.1 debug APK built at 215,688,154 bytes with SHA-256
+  `C285389BA142C64989AF1BDA3D46523A6B97945518B4FA20EF4EECA153D23441`.
+- Android CLI documentation lookup confirmed the platform memory, app-storage,
+  thermal, Vulkan-feature, and ABI guidance used by the native probes.
+- Phase 2.2 Flutter analysis reports no issues and all 70 tests pass. New tests
+  cover exact 65/80 percent boundaries, context capping, storage headroom,
+  ARM64/runtime rejection, temporary pressure, six-GiB unload behavior,
+  discoverability filtering, and non-destructive preset migration.
+- Direct artifact headers verified exact catalog sizes and reachable download
+  URLs for Qwen2.5 0.5B Q4_K_M, Qwen3 0.6B Q8_0, SmolLM2 360M Q8_0, and the
+  deferred FunctionGemma 270M Q8_0 candidate.
+- The exact Phase 2.2 debug APK built at 215,688,154 bytes with SHA-256
+  `856418483920E39D713776A1564507EBF2BB5E0C12C7A843CEB4F09C176E8A56`;
+  `aapt2` reports package `com.nous.agent`, label `Nous`, launch activity
+  `com.nous.agent.MainActivity`, and compile API 37.
+- Phase 2.3 Flutter analysis reports no issues and all 78 tests pass. New tests
+  cover valid scalar/array parsing, quantization metadata, malformed magic,
+  unsupported versions, truncated values, local bounded reads, exact HEAD/range
+  behavior, range refusal, and production URL restrictions.
+- A live zero-download smoke check successfully inspected all four curated
+  Hugging Face GGUF artifacts. It measured KV-cache costs of 40,960 bytes/token
+  for SmolLM2, 12,288 for Qwen2.5, 57,344 for Qwen3, and 11,520 for
+  FunctionGemma; those values now replace the prior generic estimate.
+- The exact Phase 2.3 debug APK built at 215,688,154 bytes with SHA-256
+  `7B78F152F86A5D0161A6A48BA6C0F95FDEA0CE90A3039A4565106A69D88413EE`.
+- Phase 2.4 Flutter analysis reports no issues and all 85 tests pass. New tests
+  cover supported and blocked runtime plans, conservative core selection,
+  temporary thermal rejection, local-file storage semantics, and prevention of
+  provider-side load bypasses.
+- The exact Phase 2.4 debug APK built at 215,688,154 bytes with SHA-256
+  `C35B7F35C7A807968B4AAA5A9B2D582AE2544E87385A4F24B772D96EDD3FE64C`;
+  `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
+  compile API 37.
+- Phase 2.5 Flutter analysis reports no issues and all 90 tests pass. New tests
+  cover version-1-to-3 priority migration, endpoint and parameter normalization,
+  secure-key preservation/reset, actual-key readiness, safe timeouts, response
+  byte bounds, redirect refusal, error redaction, and keyless custom endpoints.
+- The exact Phase 2.5 debug APK built at 215,688,154 bytes with SHA-256
+  `547B98FD860685869A25F5B2F1CC05770B55B3EE6B6C1E4B7E35116C5B99FD91`;
+  `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
+  compile API 37.
+- Phase 2.6 routes plain chat and agent turns through one capability-aware
+  cascade. It keeps the selected provider first, follows stored priority,
+  skips disabled, cooling, undersized, vision-incompatible, and structured-
+  output-incompatible services, and never retries after response content has
+  started.
+- Streaming failures now carry typed timeout, minute-limit, daily-quota, 5xx,
+  and permanent classifications. Minute limits honor bounded `Retry-After`,
+  daily quotas cool down until UTC midnight, and timeout/5xx failures receive
+  short persisted backoffs before the next provider is tried.
+- After every eligible cloud service fails, Nous lazily validates and loads the
+  active downloaded GGUF model and uses it only when it is already compatible
+  with the request. Cooldown-storage or local-preparation failures cannot block
+  the remaining recovery path, and provider error details are not surfaced to
+  the user.
+- Phase 2.6 Flutter analysis reports no issues and all 96 tests pass. New tests
+  cover provider/model parameter switching, transient and daily cooldown math,
+  `Retry-After`, no retry after partial output, lazy local fallback, and
+  capability/cooldown filtering.
+- The exact Phase 2.6 debug APK built at 215,688,154 bytes with SHA-256
+  `B1851CEA8B3491E3FE4C7FB25018903A2104D4FD7C209F27696A4812B95CBBA4`;
+  `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
+  compile API 37.
+- Phase 2.7 replaces the generic service list with the real automatic backup
+  order. The first row is atomically the default provider, drag and accessible
+  move actions write the same persisted priority the cascade reads, and every
+  row exposes plain-language ready, missing-key, paused, or live cooldown state.
+- Saved providers can now be tested, paused, resumed, retried, promoted, moved,
+  edited, or removed from one journey. Successful tests clear stale cooldowns,
+  missing configurations no longer fall through to a different default, and
+  all failures retain calm recovery copy without exposing credentials.
+- Provider editing now exposes model-specific image, structured-action, and
+  context capabilities behind progressive disclosure. Both provider selectors
+  were corrected for 200% text after regression tests reproduced horizontal
+  overflows on a 390 dp screen.
+- The local-model screen now consumes the native hardware profile instead of
+  displaying an unavailable placeholder. It reports current free RAM/storage,
+  temporary thermal or memory pressure, a role-appropriate recommendation,
+  and a refresh action; optional downloads are fail-closed and filtered to the
+  catalog entries compatible with the current device.
+- A rendered 390×844 provider-stack review confirmed the order-first hierarchy,
+  native controls, semantic status colors, wrapped actions, and phone density.
+  The capture remains gitignored under `build/verification/`.
+- Phase 2 acceptance reports no formatting or analysis findings and all 100
+  tests pass. Deterministic coverage includes storage, thermal pressure, 429
+  transient/daily limits, numeric `Retry-After`, timeout, 5xx, capability
+  skipping, atomic ordering, local fallback, and 200% provider/hardware UI.
+- The exact Phase 2.7 debug APK built at 215,688,154 bytes with SHA-256
+  `77A16862635BCF3E1F99427BBE3DB290B8B63AFA7E011400CBE77C04B790C1D1`.
+- The R8/resource-shrunk ARM64 release APK built at 31,000,458 bytes with
+  SHA-256
+  `AEE92B6640B6000878E5BEFE09D59A56BFB17004A74D8F6174477418D6DC9A4B`.
+  It is intentionally unsigned, passes 16 KB zip alignment, and contains only
+  ARM64 native libraries including the required `libomp.so` runtime.
+- Final `aapt2` inspection reports package `com.nous.agent`, version code 2001,
+  label `Nous`, minimum API 26, target API 36, and compile API 37.
 
 ## Current limitations and risks
 
@@ -322,8 +500,9 @@ Previous subphase commit: `154ab44`
 - Telegram polling works only while the Nous process is alive; the native/OEM
   survival relay remains Phase 4 work.
 - Android cleartext traffic remains process-wide so user-configured LAN and
-  Tailscale inference endpoints continue to work. Phase 2 must validate and
-  clearly warn for non-HTTPS provider URLs.
+  Tailscale inference endpoints continue to work. Provider validation now
+  permits HTTP only for custom/Ollama endpoints, but a scoped Android network
+  security configuration is still preferable before public release.
 - Direct `/Download/Nous` access may still be denied by Android scoped storage;
   the app workspace remains available until a scoped-storage bridge is built.
 - Phone-gallery copies are deliberately preserved because Nous does not yet
@@ -331,22 +510,36 @@ Previous subphase commit: `154ab44`
 - The identity migration is an intentional clean break: legacy PocketStrike
   persistence and deep links are not migrated.
 - `llama_flutter_android` still applies legacy Kotlin Gradle configuration and
-  must be reassessed in Phase 2 before future Flutter enforcement changes.
+  must be upgraded before future Flutter enforcement turns the warning into a
+  build failure.
+- The pinned `llama_flutter_android` 0.2.6 build compiles with `GGML_VULKAN=OFF`
+  and exposes no KV-cache-type parameter through its Dart load API. Nous therefore
+  remains CPU-only with the conservative F16 KV fit calculation; an opt-in Vulkan
+  smoke test and Q8/Q4 KV selection cannot be shipped truthfully on this runtime.
+- FunctionGemma remains intentionally undiscoverable and unload-before-actuate
+  remains a fit-policy decision until the Phase 3 actuation path exists to consume
+  it; neither behavior is simulated in the interface.
+- Provider capabilities start from conservative family defaults and are now
+  user-editable per selected model. Most provider discovery APIs do not expose
+  authoritative capability metadata, so Nous cannot infer every model's image
+  or structured-action support automatically.
 - The OpenMP repair currently targets the plugin's only supported native ABI,
   ARM64. The release still needs low-memory, thermal, long-generation, and
   background-interruption acceptance on representative devices.
-- The optional model catalog is still a small static list and does not yet
-  discover the broader ecosystem (including task-specific models), score task
-  fit, or filter from measured device capabilities. Those claims must remain
-  hidden until the next subphase supplies a verified catalog and profiler.
+- The verified catalog is intentionally curated rather than exhaustive. The
+  Settings journey now filters it against the live device profile, but broad
+  live repository search is intentionally deferred until it can preserve the
+  same header-only verification and provenance guarantees.
 - Physical-device evidence does not yet cover thermal throttling,
   Accessibility automation, OEM survival, or background execution.
-- ADB did not expose the Galaxy Tab during the final cleanup build, so the
-  exact Phase 1 artifact still needs a refreshed TalkBack, landscape,
-  split-screen, keyboard-inset, and screenshot pass on hardware.
+- ADB still lists no device after the exact Phase 2 acceptance builds. The
+  profiler, compatibility recommendations, cloud-to-cloud recovery, and
+  cloud-to-local fallback are contract-tested and compile-verified but still
+  need refreshed TalkBack, thermal, landscape, split-screen, keyboard-inset,
+  and long-generation observation on the Galaxy Tab.
 
 ## Next action
 
-Open the Phase 1 pull request from `phase/01-foundation-ui`. Capability-aware
-model discovery begins only after Phase 1 review, on the fresh
-`phase/02-hardware-inference` branch.
+Open the Phase 2 pull request with the completed acceptance evidence. Merge only
+after remote checks pass; then start Phase 3 from the verified merged `main`
+tip on a fresh `phase/03-android-automation` branch.

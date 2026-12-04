@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/models/chat_models.dart';
 import '../domain/ai_provider.dart';
 import '../domain/provider_types.dart';
+import 'bounded_provider_request.dart';
 import 'sse_parser.dart';
 
 /// Google Gemini client (`streamGenerateContent` over SSE).
@@ -81,7 +82,8 @@ class GeminiProvider implements AIProvider {
         yield const StreamDoneEvent();
         return;
       }
-      yield StreamErrorEvent(dioErrorMessage(e));
+      final message = await readDioErrorMessage(e);
+      yield providerStreamError(e, message);
       return;
     }
 
@@ -211,13 +213,14 @@ class GeminiProvider implements AIProvider {
   @override
   Future<List<String>> listModels() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final data = await getBoundedProviderJson(
+        _dio,
         '$baseUrl/v1beta/models',
-        options: Options(headers: _headers),
+        headers: _headers,
       );
-      final data = response.data?['models'];
-      if (data is List) {
-        final models = data
+      final modelsData = data['models'];
+      if (modelsData is List) {
+        final models = modelsData
             .whereType<Map<String, dynamic>>()
             .map(
               (m) => (m['name'] as String? ?? '').replaceFirst('models/', ''),
@@ -226,7 +229,7 @@ class GeminiProvider implements AIProvider {
             .toList();
         if (models.isNotEmpty) return models;
       }
-      return ProviderType.gemini.suggestedModels;
+      throw const FormatException('The service returned no models.');
     } on DioException catch (e) {
       throw Exception(dioErrorMessage(e));
     }

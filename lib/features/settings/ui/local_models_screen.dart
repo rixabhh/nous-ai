@@ -6,8 +6,13 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_section.dart';
 import '../../../shared/widgets/app_settings_page.dart';
 import '../../../shared/widgets/app_surface.dart';
+import '../../../shared/widgets/status_pill.dart';
+import '../../hardware/application/hardware_profile_provider.dart';
+import '../../hardware/domain/hardware_profile.dart';
 import '../../local_models/data/local_model_info.dart';
 import '../../local_models/data/local_model_store.dart';
+import '../../local_models/domain/model_catalog.dart';
+import '../../local_models/domain/model_fit.dart';
 
 enum _ModelFilter { all, chat, image }
 
@@ -242,6 +247,7 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(localModelStoreProvider);
+    final hardware = ref.watch(hardwareProfileProvider);
     final notifier = ref.read(localModelStoreProvider.notifier);
     final filteredModels = state.models
         .where(
@@ -255,8 +261,18 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
     final addedModels = filteredModels
         .where((model) => model.isDownloaded || !model.id.startsWith('preset_'))
         .toList();
+    final compatiblePresetIds = hardware.valueOrNull == null
+        ? const <String>{}
+        : ModelCatalog.discoverable(
+            hardware.valueOrNull!,
+          ).map((artifact) => artifact.id).toSet();
     final optionalModels = filteredModels
-        .where((model) => !model.isDownloaded && model.id.startsWith('preset_'))
+        .where(
+          (model) =>
+              !model.isDownloaded &&
+              model.id.startsWith('preset_') &&
+              compatiblePresetIds.contains(model.id),
+        )
         .toList();
 
     return AppSettingsPage(
@@ -273,26 +289,49 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
       children: [
         AppSection(
           title: 'Device status',
-          child: AppSurface(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  state.totalDeviceRamGb == null
-                      ? '${(state.totalAllocatedRamMb / 1024).toStringAsFixed(2)} GB loaded · device capacity unavailable'
-                      : '${(state.totalAllocatedRamMb / 1024).toStringAsFixed(2)} of ${state.totalDeviceRamGb!.toStringAsFixed(1)} GB loaded',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: AstryxTokens.space2),
-                Text(
-                  'Nous does not estimate that a model will fit when device capacity is unavailable.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: context.astryx.textSecondary,
-                  ),
-                ),
-              ],
+          child: switch (hardware) {
+            AsyncData(:final value) => _HardwareSummary(
+              profile: value,
+              loadedRamMb: state.totalAllocatedRamMb,
+              onRefresh: () => ref.invalidate(hardwareProfileProvider),
             ),
-          ),
+            AsyncError() => AppSurface(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const StatusPill(
+                    label: 'Device check unavailable',
+                    status: AppStatus.warning,
+                  ),
+                  const SizedBox(height: AstryxTokens.space3),
+                  Text(
+                    'Nous will not recommend or load an unverified model. Refresh the check before choosing a download.',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: context.astryx.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: AstryxTokens.space4),
+                  AppButton(
+                    label: 'Refresh device check',
+                    variant: AppButtonVariant.outlined,
+                    onPressed: () => ref.invalidate(hardwareProfileProvider),
+                  ),
+                ],
+              ),
+            ),
+            _ => const AppSurface(
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  SizedBox(width: AstryxTokens.space3),
+                  Expanded(child: Text('Checking this device…')),
+                ],
+              ),
+            ),
+          },
         ),
         if (state.errorMessage != null) ...[
           const SizedBox(height: AstryxTokens.space4),
@@ -393,6 +432,121 @@ class _LocalModelsScreenState extends ConsumerState<LocalModelsScreen> {
       ],
     );
   }
+}
+
+class _HardwareSummary extends StatelessWidget {
+  const _HardwareSummary({
+    required this.profile,
+    required this.loadedRamMb,
+    required this.onRefresh,
+  });
+
+  final HardwareProfile profile;
+  final double loadedRamMb;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    const policy = ModelFitPolicy();
+    final compatible = ModelCatalog.artifacts
+        .map(
+          (artifact) =>
+              (artifact: artifact, fit: policy.evaluate(artifact, profile)),
+        )
+        .where((entry) => entry.fit.isDeviceCompatible)
+        .toList();
+    final ready = compatible.where((entry) => entry.fit.canLoadNow).toList();
+    final recommendation =
+        ready
+            .where(
+              (entry) => entry.artifact.roles.contains(ModelRole.assistant),
+            )
+            .firstOrNull ??
+        ready.firstOrNull;
+    final thermalPressure = switch (profile.thermalStatus) {
+      ThermalStatus.moderate ||
+      ThermalStatus.severe ||
+      ThermalStatus.critical ||
+      ThermalStatus.emergency ||
+      ThermalStatus.shutdown ||
+      ThermalStatus.unknown => true,
+      _ => false,
+    };
+    final (statusLabel, status) = compatible.isEmpty
+        ? ('No safe model match', AppStatus.error)
+        : thermalPressure
+        ? ('Let device cool', AppStatus.warning)
+        : profile.memory.lowMemory || recommendation == null
+        ? ('Close other apps first', AppStatus.warning)
+        : ('Ready for local AI', AppStatus.success);
+    final deviceName = [
+      profile.manufacturer,
+      profile.model,
+    ].where((value) => value.trim().isNotEmpty).join(' ');
+
+    return AppSurface(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: AstryxTokens.space2,
+            runSpacing: AstryxTokens.space2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatusPill(label: statusLabel, status: status),
+              Text(deviceName, style: Theme.of(context).textTheme.titleMedium),
+            ],
+          ),
+          const SizedBox(height: AstryxTokens.space3),
+          Text(
+            '${_gb(profile.memory.availableBytes)} GB RAM free of ${_gb(profile.memory.totalBytes)} GB · ${_gb(profile.storage.availableBytes)} GB storage free',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: context.astryx.textSecondary,
+            ),
+          ),
+          if (loadedRamMb > 0) ...[
+            const SizedBox(height: AstryxTokens.space1),
+            Text(
+              '${(loadedRamMb / 1024).toStringAsFixed(2)} GB currently used by a model',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: context.astryx.textSecondary,
+              ),
+            ),
+          ],
+          const SizedBox(height: AstryxTokens.space4),
+          Text(
+            compatible.isEmpty
+                ? 'No optional download is compatible with this device.'
+                : recommendation == null
+                ? 'No optional download is safe to recommend right now.'
+                : 'Recommended for everyday work: ${recommendation.artifact.displayName}',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AstryxTokens.space2),
+          Text(
+            compatible.isEmpty
+                ? 'Use a connected AI service instead; Nous will keep local model loading blocked.'
+                : recommendation == null
+                ? 'Free memory or let the device cool, then refresh the check.'
+                : recommendation.artifact.summary,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: context.astryx.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AstryxTokens.space4),
+          AppButton(
+            label: 'Refresh device check',
+            icon: Icons.refresh_rounded,
+            variant: AppButtonVariant.text,
+            onPressed: onRefresh,
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _gb(int bytes) =>
+      (bytes / (1024 * 1024 * 1024)).toStringAsFixed(1);
 }
 
 class _ModelCard extends StatelessWidget {

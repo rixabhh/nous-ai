@@ -22,11 +22,11 @@ in [DEVELOPMENT_STATE.md](DEVELOPMENT_STATE.md).
 
 ## Current status
 
-Phase 1 is in progress on `phase/01-foundation-ui`. The repository began from
-an inherited PocketStrike Flutter prototype. That code provides reusable chat,
-provider, local-model, MCP, Telegram, and Drift foundations, but it does not yet
-meet Nous identity, safety, resource, native-service, automation, or UI
-requirements.
+Phase 1 is merged and Phase 2 is complete on
+`phase/02-hardware-inference`, pending pull-request review. Nous now has the
+professional Astryx shell, native hardware profiling, fail-closed GGUF
+inspection and fit checks, guarded local inference, and a capability-aware
+cloud-to-local provider cascade.
 
 Do not treat the current app as production-ready. In particular, physical-device
 RAM, thermal, Accessibility, OEM background-survival, and 24-hour Telegram
@@ -55,7 +55,7 @@ claims remain unverified until Phase 7.
 
 ## Local verification
 
-Run the Phase 1 verification contract with:
+Run the current phase verification contract with:
 
 ```powershell
 flutter pub get

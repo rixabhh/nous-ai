@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -19,14 +20,33 @@ import '../../agent/domain/agent_tool.dart';
 import '../../conversations/application/conversations_controller.dart';
 import '../../mcp/application/mcp_controller.dart';
 import '../../mcp/data/mcp_connection_manager.dart';
+import '../data/bounded_provider_request.dart';
 import '../data/mock_provider.dart';
+import '../data/provider_failover.dart';
 import '../data/provider_registry.dart';
 import '../domain/ai_provider.dart';
+import '../domain/provider_config_policy.dart';
 import '../domain/provider_types.dart';
 
 /// Live list of configured providers (keys never included).
 final providerConfigsProvider = StreamProvider<List<ProviderConfig>>((ref) {
-  return ref.watch(appDatabaseProvider).providerConfigsDao.watchAll();
+  final store = ref.watch(secureKeyStoreProvider);
+  return ref
+      .watch(appDatabaseProvider)
+      .providerConfigsDao
+      .watchAll()
+      .asyncMap(
+        (configs) => Future.wait(
+          configs.map((config) async {
+            try {
+              final key = await store.readProviderKey(config.id);
+              return config.copyWith(hasKey: key?.isNotEmpty ?? false);
+            } catch (_) {
+              return config.copyWith(hasKey: false);
+            }
+          }),
+        ),
+      );
 });
 
 /// Default active provider config.
@@ -44,20 +64,93 @@ class ProviderResolver {
 
   /// Picks [configId] if given, otherwise the default provider.
   /// Returns null when nothing is configured.
-  Future<AIProvider?> resolve({String? configId}) async {
+  Future<AIProvider?> resolve({
+    String? configId,
+    bool requireEnabled = true,
+  }) async {
     final dao = _ref.read(appDatabaseProvider).providerConfigsDao;
     ProviderConfig? config;
     if (configId != null) {
       final all = await dao.getAll();
       config = all.where((c) => c.id == configId).firstOrNull;
+      if (config == null) return null;
+    } else {
+      config = await dao.getDefault();
     }
-    config ??= await dao.getDefault();
-    if (config == null) return null;
+    if (config == null || (requireEnabled && !config.isEnabled)) return null;
 
-    final key = await _ref
-        .read(secureKeyStoreProvider)
-        .readProviderKey(config.id);
-    return ProviderRegistry.build(config, key);
+    final type = ProviderTypeX.tryFromId(config.type);
+    if (type == null) return null;
+
+    try {
+      final key = await _ref
+          .read(secureKeyStoreProvider)
+          .readProviderKey(config.id);
+      if (!type.keyOptional && (key == null || key.trim().isEmpty)) {
+        return null;
+      }
+      return ProviderRegistry.build(config, key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<ResolvedProviderRoute?> resolveFailover({
+    required String configId,
+    bool needsVision = false,
+    bool needsJsonSchema = false,
+    int minContextTokens = 0,
+    LocalProviderFallback? localFallback,
+  }) async {
+    final dao = _ref.read(appDatabaseProvider).providerConfigsDao;
+    final all = await dao.getAll();
+    final selected = all.where((config) => config.id == configId).firstOrNull;
+    if (selected == null) return null;
+
+    final nowEpoch = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final ordered = [selected, ...all.where((config) => config.id != configId)];
+    final attempts = <ProviderAttempt>[];
+    for (final config in ordered) {
+      if (!config.isEnabled || config.cooldownUntilEpoch > nowEpoch) continue;
+      if (needsVision && !config.supportsVision) continue;
+      if (needsJsonSchema && !config.supportsJsonSchema) continue;
+      if (config.maxContextTokens < minContextTokens) continue;
+
+      final type = ProviderTypeX.tryFromId(config.type);
+      if (type == null) continue;
+      try {
+        final key = await _ref
+            .read(secureKeyStoreProvider)
+            .readProviderKey(config.id);
+        if (!type.keyOptional && (key == null || key.trim().isEmpty)) continue;
+        final provider = ProviderRegistry.build(config, key);
+        if (needsJsonSchema && !provider.supportsTools) continue;
+        final model = config.defaultModel.trim().isNotEmpty
+            ? config.defaultModel.trim()
+            : type.suggestedModels.firstOrNull;
+        if (model == null) continue;
+        attempts.add(
+          ProviderAttempt(
+            provider: provider,
+            model: model,
+            params: _paramsFromConfig(config),
+          ),
+        );
+      } catch (_) {
+        continue;
+      }
+    }
+
+    if (attempts.isEmpty && localFallback == null) return null;
+    return ResolvedProviderRoute(
+      provider: FailoverAIProvider(
+        attempts: attempts,
+        writeCooldown: dao.setCooldown,
+        localFallback: localFallback,
+      ),
+      model: selected.defaultModel,
+      params: _paramsFromConfig(selected),
+    );
   }
 
   /// The built-in offline demo provider (not persisted).
@@ -135,12 +228,57 @@ class ProviderResolver {
         .getAll();
     final config = all.where((c) => c.id == configId).firstOrNull;
     if (config == null) return const GenerationParams();
+    return _paramsFromConfig(config);
+  }
+
+  static GenerationParams _paramsFromConfig(ProviderConfig config) {
+    GenerationParams params;
     try {
-      return GenerationParams.fromJson(
-        jsonDecode(config.paramsJson) as Map<String, dynamic>,
-      );
+      final decoded = jsonDecode(config.paramsJson);
+      if (decoded is! Map<String, dynamic>) {
+        return const GenerationParams();
+      }
+      params = GenerationParams.fromJson(decoded);
     } on FormatException {
-      return const GenerationParams();
+      params = const GenerationParams();
+    } on TypeError {
+      params = const GenerationParams();
+    }
+    return ProviderConfigPolicy.normalizeParams(
+      params,
+      maxContextTokens: config.maxContextTokens,
+    );
+  }
+}
+
+class ResolvedProviderRoute {
+  const ResolvedProviderRoute({
+    required this.provider,
+    required this.model,
+    required this.params,
+  });
+
+  final AIProvider provider;
+  final String model;
+  final GenerationParams params;
+}
+
+class ProviderConnectionProbe {
+  const ProviderConnectionProbe({this.timeout = providerDiscoveryTimeout});
+
+  final Duration timeout;
+
+  Future<String?> call(AIProvider provider) async {
+    try {
+      final models = await provider.listModels().timeout(timeout);
+      if (models.isEmpty) {
+        return 'The service responded but did not return any models. Check the address and account access.';
+      }
+      return null;
+    } on TimeoutException {
+      return 'This service did not respond in time. Check the address and try again.';
+    } catch (_) {
+      return 'Nous could not verify this service. Check the address and key, then try again.';
     }
   }
 }
@@ -168,59 +306,180 @@ class ProviderActions {
     required GenerationParams params,
     String? apiKey, // null = keep existing / not set
     bool makeDefault = false,
+    bool? supportsVision,
+    bool? supportsJsonSchema,
+    int? maxContextTokens,
   }) async {
     final configId = id ?? _uuid.v4();
-    final hasNewKey = apiKey != null && apiKey.isNotEmpty;
-
-    final existing = (await _dao.getAll())
-        .where((c) => c.id == configId)
-        .firstOrNull;
-
-    await _dao.upsert(
-      ProviderConfigsCompanion.insert(
-        id: configId,
-        type: type.id,
-        name: name,
-        baseUrl: Value(baseUrl),
-        defaultModel: Value(defaultModel),
-        paramsJson: Value(jsonEncode(params.toJson())),
-        hasKey: Value(hasNewKey || (existing?.hasKey ?? false)),
-        createdAt: existing?.createdAt ?? DateTime.now(),
-        isDefault: Value(makeDefault || (existing?.isDefault ?? false)),
-      ),
+    final normalizedName = name.trim();
+    final normalizedModel = defaultModel.trim();
+    if (normalizedName.isEmpty) {
+      throw ArgumentError.value(name, 'name', 'must not be empty');
+    }
+    if (normalizedModel.isEmpty) {
+      throw ArgumentError.value(
+        defaultModel,
+        'defaultModel',
+        'must not be empty',
+      );
+    }
+    final normalizedBaseUrl = ProviderConfigPolicy.normalizeBaseUrl(
+      type,
+      baseUrl,
+    );
+    final allBeforeSave = await _dao.getAll();
+    final existing = allBeforeSave.where((c) => c.id == configId).firstOrNull;
+    final sameType = existing == null || existing.type == type.id;
+    final defaults = ProviderConfigPolicy.defaultsFor(type);
+    final normalizedContextTokens = ProviderConfigPolicy.normalizeContextLimit(
+      maxContextTokens ??
+          (sameType
+              ? existing?.maxContextTokens ?? defaults.maxContextTokens
+              : defaults.maxContextTokens),
+    );
+    final normalizedParams = ProviderConfigPolicy.normalizeParams(
+      params,
+      maxContextTokens: normalizedContextTokens,
+    );
+    final nextPriority = allBeforeSave.fold<int>(
+      0,
+      (next, config) =>
+          config.priorityOrder >= next ? config.priorityOrder + 1 : next,
     );
 
     final store = _ref.read(secureKeyStoreProvider);
+    final previousKey = await store.readProviderKey(configId);
+    final newKey = apiKey?.trim() ?? '';
+    final hasNewKey = newKey.isNotEmpty;
+    final effectiveHasKey =
+        hasNewKey || (sameType && (previousKey?.isNotEmpty ?? false));
+    if (!type.keyOptional && !effectiveHasKey) {
+      throw StateError('An API key is required for this service.');
+    }
+    final keyChanged =
+        hasNewKey || (!sameType && (previousKey?.isNotEmpty ?? false));
     if (hasNewKey) {
-      await store.writeProviderKey(configId, apiKey);
+      await store.writeProviderKey(configId, newKey);
+    } else if (!sameType) {
+      await store.deleteProviderKey(configId);
     }
 
+    try {
+      await _dao.upsert(
+        ProviderConfigsCompanion.insert(
+          id: configId,
+          type: type.id,
+          name: normalizedName,
+          baseUrl: Value(normalizedBaseUrl),
+          defaultModel: Value(normalizedModel),
+          paramsJson: Value(jsonEncode(normalizedParams.toJson())),
+          hasKey: Value(effectiveHasKey),
+          priorityOrder: Value(existing?.priorityOrder ?? nextPriority),
+          supportsVision: Value(
+            supportsVision ??
+                (sameType
+                    ? existing?.supportsVision ?? defaults.supportsVision
+                    : defaults.supportsVision),
+          ),
+          supportsJsonSchema: Value(
+            supportsJsonSchema ??
+                (sameType
+                    ? existing?.supportsJsonSchema ??
+                          defaults.supportsJsonSchema
+                    : defaults.supportsJsonSchema),
+          ),
+          maxContextTokens: Value(normalizedContextTokens),
+          cooldownUntilEpoch: Value(
+            sameType ? existing?.cooldownUntilEpoch ?? 0 : 0,
+          ),
+          isEnabled: Value(existing?.isEnabled ?? true),
+          createdAt: existing?.createdAt ?? DateTime.now(),
+          isDefault: Value(makeDefault || (existing?.isDefault ?? false)),
+        ),
+      );
+    } catch (_) {
+      if (keyChanged) {
+        if (previousKey != null && previousKey.isNotEmpty) {
+          await store.writeProviderKey(configId, previousKey);
+        } else {
+          await store.deleteProviderKey(configId);
+        }
+      }
+      rethrow;
+    }
+
+    await _dao.normalizePriorities();
     final all = await _dao.getAll();
     if (makeDefault || all.length == 1) {
-      await _dao.setDefault(configId);
+      await setDefault(configId);
     }
     return configId;
   }
 
   Future<void> deleteProvider(String configId) async {
-    await _ref.read(secureKeyStoreProvider).deleteProviderKey(configId);
-    await _dao.deleteById(configId);
-  }
-
-  Future<void> setDefault(String configId) => _dao.setDefault(configId);
-
-  /// Returns null on success, an error message on failure.
-  Future<String?> testConnection(AIProvider provider) async {
+    final store = _ref.read(secureKeyStoreProvider);
+    final previousKey = await store.readProviderKey(configId);
+    await store.deleteProviderKey(configId);
     try {
-      await provider.listModels();
-      return null;
-    } catch (e) {
-      return e.toString();
+      await _dao.deleteById(configId);
+    } catch (_) {
+      if (previousKey != null && previousKey.isNotEmpty) {
+        await store.writeProviderKey(configId, previousKey);
+      }
+      rethrow;
+    }
+    await _dao.normalizePriorities();
+    final remaining = await _dao.getAll();
+    if (remaining.isNotEmpty && !remaining.any((config) => config.isDefault)) {
+      await _dao.setDefault(remaining.first.id);
     }
   }
 
+  Future<void> setDefault(String configId) async {
+    final configs = await _dao.getAll();
+    if (!configs.any((config) => config.id == configId)) return;
+    final orderedIds = [
+      configId,
+      ...configs
+          .where((config) => config.id != configId)
+          .map((config) => config.id),
+    ];
+    await _dao.setOrder(orderedIds);
+  }
+
+  Future<void> moveProvider(int oldIndex, int targetIndex) async {
+    final configs = await _dao.getAll();
+    if (oldIndex < 0 || oldIndex >= configs.length) return;
+    final target = targetIndex.clamp(0, configs.length - 1);
+    final ids = configs.map((config) => config.id).toList();
+    final moved = ids.removeAt(oldIndex);
+    ids.insert(target, moved);
+    await _dao.setOrder(ids);
+  }
+
+  Future<void> setEnabled(String configId, bool enabled) =>
+      _dao.setEnabled(configId, enabled);
+
+  Future<void> retryNow(String configId) => _dao.setCooldown(configId, 0);
+
+  Future<String?> testSaved(String configId) async {
+    final provider = await _ref
+        .read(providerResolverProvider)
+        .resolve(configId: configId, requireEnabled: false);
+    if (provider == null) {
+      return 'This service needs a valid address and key before it can be tested.';
+    }
+    final error = await const ProviderConnectionProbe().call(provider);
+    if (error == null) await _dao.setCooldown(configId, 0);
+    return error;
+  }
+
+  /// Returns null on success, an error message on failure.
+  Future<String?> testConnection(AIProvider provider) =>
+      const ProviderConnectionProbe().call(provider);
+
   Future<List<String>> fetchModels(AIProvider provider) =>
-      provider.listModels();
+      provider.listModels().timeout(providerDiscoveryTimeout);
 }
 
 final providerActionsProvider = Provider<ProviderActions>(

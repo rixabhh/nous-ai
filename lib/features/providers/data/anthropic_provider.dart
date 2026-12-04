@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import '../../../core/models/chat_models.dart';
 import '../domain/ai_provider.dart';
 import '../domain/provider_types.dart';
+import 'bounded_provider_request.dart';
 import 'sse_parser.dart';
 
 /// Anthropic Messages API client (SSE streaming, tool_use blocks).
@@ -80,7 +81,8 @@ class AnthropicProvider implements AIProvider {
         yield const StreamDoneEvent();
         return;
       }
-      yield StreamErrorEvent(dioErrorMessage(e));
+      final message = await readDioErrorMessage(e);
+      yield providerStreamError(e, message);
       return;
     }
 
@@ -234,20 +236,21 @@ class AnthropicProvider implements AIProvider {
   @override
   Future<List<String>> listModels() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final data = await getBoundedProviderJson(
+        _dio,
         '$baseUrl/v1/models',
-        options: Options(headers: _headers),
+        headers: _headers,
       );
-      final data = response.data?['data'];
-      if (data is List) {
-        final models = data
+      final modelsData = data['data'];
+      if (modelsData is List) {
+        final models = modelsData
             .whereType<Map<String, dynamic>>()
             .map((m) => m['id'])
             .whereType<String>()
             .toList();
         if (models.isNotEmpty) return models;
       }
-      return ProviderType.anthropic.suggestedModels;
+      throw const FormatException('The service returned no models.');
     } on DioException catch (e) {
       throw Exception(dioErrorMessage(e));
     }

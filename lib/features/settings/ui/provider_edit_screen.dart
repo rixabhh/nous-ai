@@ -14,6 +14,7 @@ import '../../../shared/widgets/status_pill.dart';
 import '../../providers/application/providers_controller.dart';
 import '../../providers/data/provider_registry.dart';
 import '../../providers/domain/ai_provider.dart';
+import '../../providers/domain/provider_config_policy.dart';
 import '../../providers/domain/provider_types.dart';
 
 class ProviderEditScreen extends ConsumerStatefulWidget {
@@ -27,13 +28,18 @@ class ProviderEditScreen extends ConsumerStatefulWidget {
 
 class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
   ProviderType _type = ProviderType.openai;
+  ProviderType? _savedType;
   final _nameController = TextEditingController();
   final _urlController = TextEditingController();
   final _keyController = TextEditingController();
   final _modelController = TextEditingController();
   bool _makeDefault = false;
+  bool _supportsVision = true;
+  bool _supportsJsonSchema = true;
+  int _maxContextTokens = ProviderConfigPolicy.defaultMaxContextTokens;
   bool _busy = false;
   bool? _connectionWorks;
+  String? _connectionMessage;
 
   bool get _editing => widget.configId != null;
 
@@ -45,9 +51,21 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
   }
 
   void _setTypeDefaults(ProviderType type) {
+    final capabilities = ProviderConfigPolicy.defaultsFor(type);
     _nameController.text = type.displayName;
     _urlController.text = type.defaultBaseUrl;
     _modelController.text = type.suggestedModels.firstOrNull ?? '';
+    _supportsVision = capabilities.supportsVision;
+    _supportsJsonSchema = capabilities.supportsJsonSchema;
+    _maxContextTokens = capabilities.maxContextTokens;
+  }
+
+  void _clearConnectionResult() {
+    if (_connectionWorks == null && _connectionMessage == null) return;
+    setState(() {
+      _connectionWorks = null;
+      _connectionMessage = null;
+    });
   }
 
   Future<void> _loadExisting() async {
@@ -58,11 +76,15 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
         .firstOrNull;
     if (config == null || !mounted) return;
     setState(() {
-      _type = ProviderTypeX.fromId(config.type);
+      _type = ProviderTypeX.tryFromId(config.type) ?? ProviderType.custom;
+      _savedType = _type;
       _nameController.text = config.name;
       _urlController.text = config.baseUrl;
       _modelController.text = config.defaultModel;
       _makeDefault = config.isDefault;
+      _supportsVision = config.supportsVision;
+      _supportsJsonSchema = config.supportsJsonSchema;
+      _maxContextTokens = config.maxContextTokens;
     });
   }
 
@@ -77,11 +99,15 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
 
   String? _validationError() {
     if (_nameController.text.trim().isEmpty) return 'Add a service name.';
-    final uri = Uri.tryParse(_urlController.text.trim());
-    if (uri == null || !uri.hasScheme || !uri.hasAuthority) {
-      return 'Enter a complete service URL.';
+    try {
+      ProviderConfigPolicy.normalizeBaseUrl(_type, _urlController.text);
+    } on FormatException catch (error) {
+      return error.message;
     }
-    if (!_type.keyOptional && !_editing && _keyController.text.trim().isEmpty) {
+    final canReuseSavedKey = _editing && _type == _savedType;
+    if (!_type.keyOptional &&
+        !canReuseSavedKey &&
+        _keyController.text.trim().isEmpty) {
       return 'Enter the API key for this service.';
     }
     if (_modelController.text.trim().isEmpty) return 'Choose a model.';
@@ -97,7 +123,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       return null;
     }
     var key = _keyController.text.trim();
-    if (key.isEmpty && widget.configId != null) {
+    if (key.isEmpty && widget.configId != null && _type == _savedType) {
       key =
           await ref
               .read(secureKeyStoreProvider)
@@ -108,14 +134,17 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       id: widget.configId ?? 'preview',
       type: _type.id,
       name: _nameController.text.trim(),
-      baseUrl: _urlController.text.trim(),
+      baseUrl: ProviderConfigPolicy.normalizeBaseUrl(
+        _type,
+        _urlController.text,
+      ),
       defaultModel: _modelController.text.trim(),
       isDefault: false,
       hasKey: key.isNotEmpty,
       priorityOrder: 0,
-      supportsVision: false,
-      supportsJsonSchema: true,
-      maxContextTokens: 32768,
+      supportsVision: _supportsVision,
+      supportsJsonSchema: _supportsJsonSchema,
+      maxContextTokens: _maxContextTokens,
       cooldownUntilEpoch: 0,
       isEnabled: true,
       paramsJson: '{}',
@@ -130,6 +159,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
     setState(() {
       _busy = true;
       _connectionWorks = null;
+      _connectionMessage = null;
     });
     final error = await ref
         .read(providerActionsProvider)
@@ -138,6 +168,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
     setState(() {
       _busy = false;
       _connectionWorks = error == null;
+      _connectionMessage = error;
     });
   }
 
@@ -207,7 +238,13 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
         ),
       ),
     );
-    if (selected != null) setState(() => _modelController.text = selected);
+    if (selected != null) {
+      setState(() {
+        _modelController.text = selected;
+        _connectionWorks = null;
+        _connectionMessage = null;
+      });
+    }
   }
 
   Future<void> _save() async {
@@ -219,19 +256,34 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       return;
     }
     setState(() => _busy = true);
-    await ref
-        .read(providerActionsProvider)
-        .saveProvider(
-          id: widget.configId,
-          type: _type,
-          name: _nameController.text.trim(),
-          baseUrl: _urlController.text.trim(),
-          defaultModel: _modelController.text.trim(),
-          params: const GenerationParams(),
-          apiKey: _keyController.text.trim(),
-          makeDefault: _makeDefault,
-        );
-    if (mounted) context.pop();
+    try {
+      await ref
+          .read(providerActionsProvider)
+          .saveProvider(
+            id: widget.configId,
+            type: _type,
+            name: _nameController.text.trim(),
+            baseUrl: _urlController.text.trim(),
+            defaultModel: _modelController.text.trim(),
+            params: const GenerationParams(),
+            apiKey: _keyController.text.trim(),
+            makeDefault: _makeDefault,
+            supportsVision: _supportsVision,
+            supportsJsonSchema: _supportsJsonSchema,
+            maxContextTokens: _maxContextTokens,
+          );
+      if (mounted) context.pop();
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This service could not be saved. Check the details and try again.',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -248,13 +300,29 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
               children: [
                 DropdownButtonFormField<ProviderType>(
                   initialValue: _type,
+                  isExpanded: true,
                   decoration: const InputDecoration(labelText: 'Service type'),
-                  items: ProviderType.values
-                      .where((type) => type != ProviderType.mock)
+                  selectedItemBuilder: (context) => _visibleProviderTypes
+                      .map(
+                        (type) => Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            type.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  items: _visibleProviderTypes
                       .map(
                         (type) => DropdownMenuItem(
                           value: type,
-                          child: Text(type.displayName),
+                          child: Text(
+                            type.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                       .toList(),
@@ -264,6 +332,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                       _type = type;
                       _setTypeDefaults(type);
                       _connectionWorks = null;
+                      _connectionMessage = null;
                     });
                   },
                 ),
@@ -288,6 +357,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                   controller: _keyController,
                   obscureText: true,
                   autocorrect: false,
+                  onChanged: (_) => _clearConnectionResult(),
                   decoration: InputDecoration(
                     labelText: _type.keyOptional
                         ? 'API key (optional)'
@@ -301,6 +371,7 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
                 TextField(
                   controller: _modelController,
                   autocorrect: false,
+                  onChanged: (_) => _clearConnectionResult(),
                   decoration: const InputDecoration(labelText: 'Model'),
                 ),
                 const SizedBox(height: AstryxTokens.space3),
@@ -319,16 +390,73 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
           child: AppSurface(
             padding: EdgeInsets.zero,
             child: ExpansionTile(
-              title: const Text('Connection address'),
-              subtitle: const Text('Change only for a custom endpoint'),
+              title: const Text('Connection and model details'),
+              subtitle: const Text(
+                'Change only when your service documents it',
+              ),
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
                 TextField(
                   controller: _urlController,
                   keyboardType: TextInputType.url,
                   autocorrect: false,
+                  onChanged: (_) => _clearConnectionResult(),
                   decoration: const InputDecoration(labelText: 'Service URL'),
                 ),
+                const SizedBox(height: AstryxTokens.space4),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Model understands images'),
+                  subtitle: const Text(
+                    'Allows image requests to use this service',
+                  ),
+                  value: _supportsVision,
+                  onChanged: (value) => setState(() {
+                    _supportsVision = value;
+                    _connectionWorks = null;
+                    _connectionMessage = null;
+                  }),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Model supports structured actions'),
+                  subtitle: const Text(
+                    'Required for reliable tools and agent requests',
+                  ),
+                  value: _supportsJsonSchema,
+                  onChanged: (value) => setState(() {
+                    _supportsJsonSchema = value;
+                    _connectionWorks = null;
+                    _connectionMessage = null;
+                  }),
+                ),
+                const SizedBox(height: AstryxTokens.space2),
+                DropdownButtonFormField<int>(
+                  key: ValueKey(_maxContextTokens),
+                  initialValue: _maxContextTokens,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Maximum context',
+                    helperText: 'Choose the limit published for this model',
+                  ),
+                  items: _contextChoices
+                      .map(
+                        (tokens) => DropdownMenuItem(
+                          value: tokens,
+                          child: Text(_contextLabel(tokens)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value == null) return;
+                    setState(() {
+                      _maxContextTokens = value;
+                      _connectionWorks = null;
+                      _connectionMessage = null;
+                    });
+                  },
+                ),
+                const SizedBox(height: AstryxTokens.space2),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Use for new requests by default'),
@@ -341,14 +469,25 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
         ),
         if (_connectionWorks != null) ...[
           const SizedBox(height: AstryxTokens.space4),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: StatusPill(
-              label: _connectionWorks!
-                  ? 'Connection works'
-                  : 'Connection needs attention',
-              status: _connectionWorks! ? AppStatus.success : AppStatus.error,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StatusPill(
+                label: _connectionWorks!
+                    ? 'Connection works'
+                    : 'Connection needs attention',
+                status: _connectionWorks! ? AppStatus.success : AppStatus.error,
+              ),
+              if (_connectionMessage != null) ...[
+                const SizedBox(height: AstryxTokens.space2),
+                Text(
+                  _connectionMessage!,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.astryx.textSecondary,
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
         const SizedBox(height: AstryxTokens.space6),
@@ -368,4 +507,20 @@ class _ProviderEditScreenState extends ConsumerState<ProviderEditScreen> {
       ],
     );
   }
+
+  static const _contextOptions = [8192, 16384, 32768, 65536, 131072, 1048576];
+
+  static final _visibleProviderTypes = ProviderType.values
+      .where((type) => type != ProviderType.mock)
+      .toList(growable: false);
+
+  List<int> get _contextChoices {
+    final choices = {..._contextOptions, _maxContextTokens}.toList()..sort();
+    return choices;
+  }
+
+  static String _contextLabel(int tokens) => switch (tokens) {
+    1048576 => '1 million tokens',
+    _ => '${tokens ~/ 1024}K tokens',
+  };
 }

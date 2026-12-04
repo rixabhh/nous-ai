@@ -163,9 +163,25 @@ class StreamDoneEvent extends ChatStreamEvent {
   const StreamDoneEvent();
 }
 
+enum StreamErrorKind {
+  cancelled,
+  timeout,
+  rateLimited,
+  dailyQuota,
+  server,
+  permanent,
+}
+
 class StreamErrorEvent extends ChatStreamEvent {
-  const StreamErrorEvent(this.message);
+  const StreamErrorEvent(
+    this.message, {
+    this.kind = StreamErrorKind.permanent,
+    this.retryAfterSeconds,
+  });
+
   final String message;
+  final StreamErrorKind kind;
+  final int? retryAfterSeconds;
 }
 
 /// Generation parameters (per-provider sane defaults live in the

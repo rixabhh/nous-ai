@@ -6,8 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:nous/core/services/notification_service.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
+import 'package:nous/features/hardware/application/hardware_profile_provider.dart';
+import 'package:nous/features/local_models/data/gguf_inspector.dart';
 import 'package:nous/features/local_models/data/local_model_engine.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
+import 'package:nous/features/local_models/domain/gguf_metadata.dart';
+import 'package:nous/features/local_models/domain/local_inference_safety.dart';
+import 'package:nous/features/local_models/domain/model_fit.dart';
+import 'package:nous/features/local_models/domain/model_catalog.dart';
 import 'package:uuid/uuid.dart';
 
 class LocalModelState {
@@ -97,176 +103,66 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
   static const _kActiveLocalModelIdKey = 'nous_active_local_model_id';
   static const _uuid = Uuid();
   final Map<String, CancelToken> _cancelTokens = {};
+  final GgufInspector _ggufInspector = GgufInspector();
+  static const _safetyPolicy = LocalInferenceSafetyPolicy();
 
-  static List<LocalModelInfo> get defaultPresetModels => [
-    // ==================== 🔥 UNCENSORED & ABLITERATED SLMS ====================
-    LocalModelInfo(
-      id: 'preset_smollm2_135m_uncensored',
-      name: 'SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
-      filePath:
-          '/storage/emulated/0/Download/SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
-      downloadUrl:
-          'https://huggingface.co/mradermacher/SmolLM2-135M-Instruct-heretic-GGUF/resolve/main/SmolLM2-135M-Instruct-heretic.Q4_K_M.gguf',
-      fileSizeBytes: 105455104, // ~100 MB
-      type: LocalModelType.uncensoredGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 150,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          '🔥 Uncensored & abliterated 135M SLM (100MB). Complete freedom with near-zero RAM footprint.',
-      isDefault: true,
-      importedAt: DateTime.now(),
-    ),
+  static List<LocalModelInfo> get defaultPresetModels => ModelCatalog.artifacts
+      .where((artifact) => artifact.runtimeReady)
+      .map(
+        (artifact) => LocalModelInfo(
+          id: artifact.id,
+          name: artifact.fileName,
+          filePath: '/storage/emulated/0/Download/${artifact.fileName}',
+          fileSizeBytes: artifact.fileSizeBytes,
+          type: LocalModelType.chatGguf,
+          quantization: artifact.quantization,
+          downloadUrl: artifact.downloadUrl,
+          description: artifact.summary,
+          architecture: artifact.architecture,
+          promptFormat: artifact.promptFormat,
+          ramUsageMb: artifact.fileSizeBytes / (1024 * 1024) * 1.5,
+          contextSize: artifact.defaultContextTokens,
+          isDefault: artifact.id == 'preset_smollm2_360m',
+          importedAt: DateTime.now(),
+        ),
+      )
+      .toList(growable: false);
 
-    LocalModelInfo(
-      id: 'preset_smollm2_360m_uncensored',
-      name: 'SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
-      filePath:
-          '/storage/emulated/0/Download/SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
-      downloadUrl:
-          'https://huggingface.co/mradermacher/SmolLM2-360M-Instruct-Heretic-GGUF/resolve/main/SmolLM2-360M-Instruct-Heretic.Q4_K_M.gguf',
-      fileSizeBytes: 270591936, // ~258 MB
-      type: LocalModelType.uncensoredGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 350,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          '🔥 Uncensored 360M parameter powerhouse. Higher reasoning without guardrail refusals.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-
-    LocalModelInfo(
-      id: 'preset_llama_1b_uncensored',
-      name: 'abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
-      filePath:
-          '/storage/emulated/0/Download/abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
-      downloadUrl:
-          'https://huggingface.co/ElectricLMA/Abliterated-Llama-3.2-1B-Instruct-Q4_K_M-GGUF/resolve/main/abliterated-llama-3.2-1b-instruct-q4_k_m.gguf',
-      fileSizeBytes: 807690720, // ~770 MB
-      type: LocalModelType.uncensoredGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 950,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          '🔥 Abliterated Meta Llama 3.2 1B. Fully uncensored instruction-following and creative tasks.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-
-    // ==================== 💬 STANDARD CHAT & REASONING SLMS ====================
-    LocalModelInfo(
-      id: 'preset_qwen25_05b',
-      name: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
-      filePath:
-          '/storage/emulated/0/Download/qwen2.5-0.5b-instruct-q4_k_m.gguf',
-      downloadUrl:
-          'https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf',
-      fileSizeBytes: 491400032, // ~468 MB
-      type: LocalModelType.chatGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 450,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          'Compact 0.5B model with exceptional reasoning & multilingual abilities.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-
-    LocalModelInfo(
-      id: 'preset_llama_32_1b',
-      name: 'Llama-3.2-1B-Instruct-Q4_K_M.gguf',
-      filePath:
-          '/storage/emulated/0/Download/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
-      downloadUrl:
-          'https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf',
-      fileSizeBytes: 807694464, // ~770 MB
-      type: LocalModelType.chatGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 950,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          'Official Meta 1B model. High quality reasoning, coding, and formatting.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-
-    LocalModelInfo(
-      id: 'preset_deepseek_r1',
-      name: 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-      filePath:
-          '/storage/emulated/0/Download/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-      downloadUrl:
-          'https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF/resolve/main/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-      fileSizeBytes: 1117320800, // ~1.06 GB
-      type: LocalModelType.chatGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 1420,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          'Open reasoning model distilled with deep chain-of-thought logic.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-
-    LocalModelInfo(
-      id: 'preset_llama_32',
-      name: 'Llama-3.2-3B-Instruct-Q4_K_M.gguf',
-      filePath:
-          '/storage/emulated/0/Download/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
-      downloadUrl:
-          'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
-      fileSizeBytes: 2013265920, // ~1.9 GB
-      type: LocalModelType.chatGguf,
-      quantization: 'Q4_K_M',
-      isLoadedInRam: false,
-      ramUsageMb: 2350,
-      contextSize: 2048,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          'Full 3B powerhouse for advanced reasoning, creative prose, and tool execution.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-
-    // ==================== 🎨 IMAGE GENERATION MODEL ====================
-    LocalModelInfo(
-      id: 'preset_sd_turbo',
-      name: 'SD-Turbo-Image-Gen.gguf',
-      filePath: '/storage/emulated/0/Download/SD-Turbo-Image-Gen.gguf',
-      fileSizeBytes: 1717986918,
-      type: LocalModelType.imageModel,
-      quantization: 'FP16',
-      isLoadedInRam: false,
-      ramUsageMb: 1800,
-      contextSize: 512,
-      threads: 4,
-      gpuLayers: 0,
-      description:
-          'Neural image generator for on-device and local procedural image synthesis.',
-      isDefault: false,
-      importedAt: DateTime.now(),
-    ),
-  ];
+  static List<LocalModelInfo> reconcilePresets(
+    List<LocalModelInfo> savedModels,
+  ) {
+    final presets = {
+      for (final preset in defaultPresetModels) preset.id: preset,
+    };
+    final reconciled = savedModels
+        .where(
+          (model) =>
+              !model.id.startsWith('preset_') ||
+              presets.containsKey(model.id) ||
+              model.isDownloaded,
+        )
+        .map((model) {
+          final preset = presets[model.id];
+          if (preset == null) return model;
+          return model.copyWith(
+            name: preset.name,
+            downloadUrl: preset.downloadUrl,
+            fileSizeBytes: preset.fileSizeBytes,
+            quantization: preset.quantization,
+            description: preset.description,
+            architecture: preset.architecture,
+            promptFormat: preset.promptFormat,
+            type: preset.type,
+            contextSize: preset.contextSize,
+          );
+        })
+        .toList();
+    final existingIds = reconciled.map((model) => model.id).toSet();
+    return [
+      ...presets.values.where((preset) => !existingIds.contains(preset.id)),
+      ...reconciled,
+    ];
+  }
 
   @override
   LocalModelState build() {
@@ -288,38 +184,20 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       } catch (_) {}
     }
 
-    // Auto-update presets with working download URLs
-    final presetMap = {for (final p in defaultPresetModels) p.id: p};
-    models = models.map((m) {
-      if (presetMap.containsKey(m.id)) {
-        final preset = presetMap[m.id]!;
-        return m.copyWith(
-          name: preset.name,
-          downloadUrl: preset.downloadUrl,
-          fileSizeBytes: preset.fileSizeBytes,
-          quantization: preset.quantization,
-          description: preset.description,
-          type: preset.type,
-        );
-      }
-      return m;
-    }).toList();
-
-    // Merge missing default presets
-    final existingIds = models.map((m) => m.id).toSet();
-    final missingPresets = defaultPresetModels
-        .where((preset) => !existingIds.contains(preset.id))
-        .toList();
-
-    if (missingPresets.isNotEmpty || models.isEmpty) {
-      models = [...missingPresets, ...models];
+    final reconciledModels = reconcilePresets(models);
+    if (!_sameModelIds(models, reconciledModels)) {
+      models = reconciledModels;
       _saveModels(models);
     }
+
+    final validActiveId = models.any((model) => model.id == activeId)
+        ? activeId
+        : null;
 
     return LocalModelState(
       models: models,
       activeModelId:
-          activeId ??
+          validActiveId ??
           models.where((m) => m.isLoadedInRam).firstOrNull?.id ??
           models.where((m) => m.isDownloaded).firstOrNull?.id ??
           models.firstOrNull?.id,
@@ -332,10 +210,13 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
     await prefs.setString(_kLocalModelsKey, rawJson);
   }
 
-  /// Imports a local GGUF / image model file from storage.
+  /// Imports a local GGUF model after validating its real header.
   Future<LocalModelInfo?> importModelFromFile() async {
     try {
-      final files = await FilePicker.pickFiles(type: FileType.any);
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['gguf'],
+      );
 
       if (files.isEmpty) return null;
       final file = files.first;
@@ -343,45 +224,23 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       if (path == null) return null;
 
       final name = file.name;
-      int size = 0;
-      try {
-        size = File(path).lengthSync();
-      } catch (_) {}
-
-      // Detect model type & quantization
-      final lowerName = name.toLowerCase();
-      final isImage =
-          lowerName.endsWith('.safetensors') ||
-          lowerName.endsWith('.ckpt') ||
-          lowerName.endsWith('.pt') ||
-          lowerName.endsWith('.bin') ||
-          lowerName.contains('sd') ||
-          lowerName.contains('diffusion') ||
-          lowerName.contains('flux') ||
-          lowerName.contains('realistic') ||
-          lowerName.contains('cyber') ||
-          lowerName.contains('vision') ||
-          lowerName.contains('checkpoint') ||
-          lowerName.contains('lora') ||
-          lowerName.contains('image');
-      final type = isImage
-          ? LocalModelType.imageModel
-          : LocalModelType.chatGguf;
-
-      var quant = 'Q4_K_M';
-      final nameUpper = name.toUpperCase();
-      if (nameUpper.contains('Q4_K_M')) {
-        quant = 'Q4_K_M';
-      } else if (nameUpper.contains('Q4_0')) {
-        quant = 'Q4_0';
-      } else if (nameUpper.contains('Q5_K_M')) {
-        quant = 'Q5_K_M';
-      } else if (nameUpper.contains('Q8_0')) {
-        quant = 'Q8_0';
-      } else if (nameUpper.contains('FP16') || nameUpper.contains('F16')) {
-        quant = 'FP16';
-      } else if (nameUpper.contains('Q2_K')) {
-        quant = 'Q2_K';
+      final inspection = await _ggufInspector.inspectLocal(path);
+      final size = inspection.fileSizeBytes;
+      final hardware = await ref.read(hardwareProfileProvider.future);
+      final loadPlan = _safetyPolicy.evaluate(
+        metadata: inspection.metadata,
+        fileSizeBytes: size,
+        modelName: name,
+        requestedContextTokens: inspection.metadata.contextLength.clamp(
+          1,
+          4096,
+        ),
+        hardware: hardware,
+      );
+      final compatibilityProblem = _compatibilityProblem(loadPlan);
+      if (compatibilityProblem != null) {
+        state = state.copyWith(errorMessage: compatibilityProblem);
+        return null;
       }
 
       final model = LocalModelInfo(
@@ -389,13 +248,15 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         name: name,
         filePath: path,
         fileSizeBytes: size,
-        type: type,
-        quantization: quant,
+        type: LocalModelType.chatGguf,
+        quantization: inspection.metadata.quantization,
+        architecture: inspection.metadata.architecture,
+        promptFormat: loadPlan.promptFormat,
         isLoadedInRam: false,
         ramUsageMb: (size / (1024 * 1024) * 1.15),
-        contextSize: 2048,
-        threads: 4,
-        gpuLayers: 16,
+        contextSize: loadPlan.contextTokens,
+        threads: loadPlan.threads,
+        gpuLayers: 0,
         isDefault: state.models.isEmpty,
         importedAt: DateTime.now(),
       );
@@ -404,8 +265,17 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       state = state.copyWith(models: updated);
       await _saveModels(updated);
       return model;
-    } catch (e) {
-      state = state.copyWith(errorMessage: 'Failed to import model: $e');
+    } on GgufFormatException {
+      state = state.copyWith(
+        errorMessage:
+            'That file is not a supported GGUF model. Choose a complete GGUF v2 or v3 file.',
+      );
+      return null;
+    } catch (_) {
+      state = state.copyWith(
+        errorMessage:
+            'Nous could not open that model file. Try choosing it again.',
+      );
       return null;
     }
   }
@@ -457,10 +327,27 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       final docDir = await getApplicationDocumentsDirectory();
       targetPath = '${docDir.path}/${model.name}';
     }
+    targetPath = _availableModelPath(targetPath);
 
     final tempPath = '$targetPath.part';
 
     try {
+      final remoteInspection = await _ggufInspector.inspectRemote(
+        Uri.parse(url),
+      );
+      final hardware = await ref.read(hardwareProfileProvider.future);
+      final downloadPlan = _safetyPolicy.evaluate(
+        metadata: remoteInspection.metadata,
+        fileSizeBytes: remoteInspection.fileSizeBytes,
+        modelName: model.name,
+        requestedContextTokens: model.contextSize,
+        hardware: hardware,
+        enforceStorageHeadroom: true,
+      );
+      final compatibilityProblem = _compatibilityProblem(downloadPlan);
+      if (compatibilityProblem != null) {
+        throw _LocalModelSafetyException(compatibilityProblem);
+      }
       final dio = Dio(
         BaseOptions(
           followRedirects: true,
@@ -482,9 +369,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         cancelToken: cancelToken,
         onReceiveProgress: (received, total) {
           if (total <= 0) {
-            total = model.fileSizeBytes > 0
-                ? model.fileSizeBytes
-                : 150 * 1024 * 1024;
+            total = remoteInspection.fileSizeBytes;
           }
           final progress = (received / total).clamp(0.0, 1.0);
           final recMb = (received / (1024 * 1024)).toStringAsFixed(1);
@@ -512,13 +397,25 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         },
       );
 
-      // Finalize file
       final tempFile = File(tempPath);
-      if (tempFile.existsSync()) {
-        final finalFile = File(targetPath);
-        if (finalFile.existsSync()) finalFile.deleteSync();
-        tempFile.renameSync(targetPath);
+      final localInspection = await _ggufInspector.inspectLocal(tempPath);
+      if (localInspection.fileSizeBytes != remoteInspection.fileSizeBytes) {
+        throw const GgufFormatException(
+          'The downloaded GGUF size does not match its remote metadata.',
+        );
       }
+      final localPlan = _safetyPolicy.evaluate(
+        metadata: localInspection.metadata,
+        fileSizeBytes: localInspection.fileSizeBytes,
+        modelName: model.name,
+        requestedContextTokens: model.contextSize,
+        hardware: hardware,
+      );
+      final localCompatibilityProblem = _compatibilityProblem(localPlan);
+      if (localCompatibilityProblem != null) {
+        throw _LocalModelSafetyException(localCompatibilityProblem);
+      }
+      tempFile.renameSync(targetPath);
 
       // Success notification
       await notifService.showNotification(
@@ -527,17 +424,19 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         body: '${model.name} saved to Downloads folder! Tap to load into RAM.',
       );
 
-      int fileSize = model.fileSizeBytes;
-      try {
-        final f = File(targetPath);
-        if (f.existsSync()) fileSize = f.lengthSync();
-      } catch (_) {}
+      final fileSize = localInspection.fileSizeBytes;
 
       final updated = state.models.map((m) {
         if (m.id == model.id) {
           return m.copyWith(
             filePath: targetPath,
             fileSizeBytes: fileSize > 0 ? fileSize : m.fileSizeBytes,
+            quantization: localInspection.metadata.quantization,
+            architecture: localInspection.metadata.architecture,
+            promptFormat: localPlan.promptFormat,
+            contextSize: localPlan.contextTokens,
+            threads: localPlan.threads,
+            gpuLayers: 0,
           );
         }
         return m;
@@ -551,7 +450,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       );
 
       await _saveModels(updated);
-    } catch (e) {
+    } catch (error) {
       if (cancelToken.isCancelled) {
         state = state.copyWith(
           clearDownloadingId: true,
@@ -560,7 +459,11 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
       } else {
         state = state.copyWith(
           clearDownloadingId: true,
-          errorMessage: 'Download failed: $e',
+          errorMessage: error is _LocalModelSafetyException
+              ? error.message
+              : error is GgufFormatException
+              ? 'This download is not a complete, supported GGUF model.'
+              : 'The model could not be downloaded. Check the connection and try again.',
           downloadStatus: {...state.downloadStatus, model.id: 'Failed'},
         );
       }
@@ -584,6 +487,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
 
   /// Loads the selected model into RAM memory.
   Future<void> loadModelIntoRam(String modelId) async {
+    if (state.isLoadingModel) return;
     state = state.copyWith(
       isLoadingModel: true,
       loadingModelId: modelId,
@@ -602,6 +506,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
 
     try {
       final effectivePath = targetModel.effectiveFilePath;
+      LocalModelInfo? validatedModel;
       final isImageFile =
           targetModel.type == LocalModelType.imageModel ||
           effectivePath.toLowerCase().endsWith('.safetensors') ||
@@ -620,20 +525,69 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
             isLoadingModel: false,
             clearLoadingModelId: true,
             errorMessage:
-                'GGUF file not found at "$effectivePath". Please download or import the model first.',
+                'The model file is missing. Download it again or choose another model.',
           );
           return;
         }
 
-        final success = await LocalLlamaNativeService.instance.loadModel(
-          targetModel.copyWith(filePath: effectivePath),
-        );
-        if (!success) {
+        try {
+          final inspection = await _ggufInspector.inspectLocal(effectivePath);
+          final hardware = await ref.read(hardwareProfileProvider.future);
+          final loadPlan = _safetyPolicy.evaluate(
+            metadata: inspection.metadata,
+            fileSizeBytes: inspection.fileSizeBytes,
+            modelName: targetModel.name,
+            requestedContextTokens: targetModel.contextSize,
+            hardware: hardware,
+            enforceStorageHeadroom: false,
+          );
+          final loadProblem = _loadProblem(loadPlan);
+          if (loadProblem != null) {
+            state = state.copyWith(
+              isLoadingModel: false,
+              clearLoadingModelId: true,
+              errorMessage: loadProblem,
+            );
+            return;
+          }
+          final safeModel = targetModel.copyWith(
+            filePath: effectivePath,
+            fileSizeBytes: inspection.fileSizeBytes,
+            quantization: inspection.metadata.quantization,
+            architecture: inspection.metadata.architecture,
+            promptFormat: loadPlan.promptFormat,
+            contextSize: loadPlan.contextTokens,
+            threads: loadPlan.threads,
+            gpuLayers: 0,
+          );
+          validatedModel = safeModel;
+          final success = await ref
+              .read(localInferenceEngineProvider)
+              .loadModel(safeModel);
+          if (!success) {
+            final unloadedModels = state.models
+                .map(
+                  (model) => model.isLoadedInRam
+                      ? model.copyWith(isLoadedInRam: false)
+                      : model,
+                )
+                .toList();
+            state = state.copyWith(
+              models: unloadedModels,
+              isLoadingModel: false,
+              clearLoadingModelId: true,
+              errorMessage:
+                  'The compatible model still could not start. Download it again or try a smaller model.',
+            );
+            await _saveModels(unloadedModels);
+            return;
+          }
+        } on GgufFormatException {
           state = state.copyWith(
             isLoadingModel: false,
             clearLoadingModelId: true,
             errorMessage:
-                'Failed to initialize GGUF model weights into RAM. Ensure file is a valid .gguf format.',
+                'This file is not a complete, supported GGUF model. Download it again or choose another model.',
           );
           return;
         }
@@ -649,6 +603,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
 
       final updated = state.models.map((m) {
         if (m.id == modelId) {
+          final source = validatedModel ?? m;
           var realSize = m.fileSizeBytes;
           try {
             final f = File(effectivePath);
@@ -657,7 +612,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
           final ramUsage = realSize > 0
               ? (realSize / (1024 * 1024) * 1.15)
               : m.ramUsageMb;
-          return m.copyWith(
+          return source.copyWith(
             filePath: effectivePath,
             type: isImageFile ? LocalModelType.imageModel : m.type,
             isLoadedInRam: true,
@@ -665,7 +620,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
             fileSizeBytes: realSize > 0 ? realSize : m.fileSizeBytes,
           );
         }
-        return m;
+        return m.isLoadedInRam ? m.copyWith(isLoadedInRam: false) : m;
       }).toList();
 
       final prefs = ref.read(sharedPreferencesProvider);
@@ -678,11 +633,12 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
         clearLoadingModelId: true,
       );
       await _saveModels(updated);
-    } catch (e) {
+    } catch (_) {
       state = state.copyWith(
         isLoadingModel: false,
         clearLoadingModelId: true,
-        errorMessage: 'Error loading model into RAM: $e',
+        errorMessage:
+            'The model could not be loaded. Try a smaller compatible model or download it again.',
       );
     }
   }
@@ -690,7 +646,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
   /// Unloads the model from RAM memory.
   Future<void> unloadModelFromRam(String modelId) async {
     try {
-      await LocalLlamaNativeService.instance.unload();
+      await ref.read(localInferenceEngineProvider).unload();
     } catch (_) {}
 
     final updated = state.models.map((m) {
@@ -708,7 +664,7 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
   Future<void> deleteModel(String modelId) async {
     if (state.activeModelId == modelId) {
       try {
-        await LocalLlamaNativeService.instance.unload();
+        await ref.read(localInferenceEngineProvider).unload();
       } catch (_) {}
     }
 
@@ -845,4 +801,67 @@ class LocalModelStoreNotifier extends Notifier<LocalModelState> {
     final prefs = ref.read(sharedPreferencesProvider);
     prefs.setString(_kActiveLocalModelIdKey, modelId);
   }
+}
+
+bool _sameModelIds(List<LocalModelInfo> left, List<LocalModelInfo> right) {
+  if (left.length != right.length) return false;
+  for (var index = 0; index < left.length; index++) {
+    if (left[index].id != right[index].id) return false;
+  }
+  return true;
+}
+
+String _availableModelPath(String preferredPath) {
+  if (!File(preferredPath).existsSync()) return preferredPath;
+  final separatorIndex = preferredPath.lastIndexOf(Platform.pathSeparator);
+  final extensionIndex = preferredPath.lastIndexOf('.');
+  final hasExtension = extensionIndex > separatorIndex;
+  final stem = hasExtension
+      ? preferredPath.substring(0, extensionIndex)
+      : preferredPath;
+  final extension = hasExtension ? preferredPath.substring(extensionIndex) : '';
+  for (var suffix = 2; suffix < 1000; suffix++) {
+    final candidate = '$stem ($suffix)$extension';
+    if (!File(candidate).existsSync()) return candidate;
+  }
+  return '$stem-${DateTime.now().millisecondsSinceEpoch}$extension';
+}
+
+String? _compatibilityProblem(LocalLoadPlan plan) {
+  if (plan.runtimeBlockers.contains(
+    LocalRuntimeBlocker.functionGemmaTemplate,
+  )) {
+    return 'FunctionGemma needs a stricter tool-call format that this build does not enable yet.';
+  }
+  if (plan.runtimeBlockers.isNotEmpty) {
+    return 'This model type or quantization is not supported safely in this build.';
+  }
+  if (plan.fit.issues.contains(ModelFitIssue.arm64Required)) {
+    return 'On-device models require an ARM64 Android device.';
+  }
+  if (plan.fit.issues.contains(ModelFitIssue.insufficientStorage)) {
+    return 'There is not enough free space for this model and its safe download headroom.';
+  }
+  if (plan.fit.issues.contains(ModelFitIssue.insufficientMemory)) {
+    return 'This model needs more memory than this device can safely provide.';
+  }
+  return null;
+}
+
+String? _loadProblem(LocalLoadPlan plan) {
+  final compatibilityProblem = _compatibilityProblem(plan);
+  if (compatibilityProblem != null) return compatibilityProblem;
+  if (plan.fit.issues.contains(ModelFitIssue.thermalPressure)) {
+    return 'The device is too warm to load a local model safely. Let it cool, then try again.';
+  }
+  if (plan.fit.issues.contains(ModelFitIssue.memoryPressure)) {
+    return 'The device is low on available memory. Close other apps, then try again.';
+  }
+  return null;
+}
+
+class _LocalModelSafetyException implements Exception {
+  const _LocalModelSafetyException(this.message);
+
+  final String message;
 }

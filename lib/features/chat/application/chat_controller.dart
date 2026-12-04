@@ -16,8 +16,8 @@ import 'package:nous/features/local_models/data/local_model_info.dart';
 import 'package:nous/features/local_models/data/local_model_store.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 import 'package:nous/features/providers/data/mock_provider.dart';
+import 'package:nous/features/providers/data/provider_failover.dart';
 import 'package:nous/features/providers/domain/ai_provider.dart';
-import 'package:nous/features/providers/domain/provider_types.dart';
 import 'package:nous/shared/widgets/confirm_action_sheet.dart';
 import 'package:uuid/uuid.dart';
 
@@ -199,14 +199,32 @@ class ChatController extends StateNotifier<ChatState> {
         : (isSlashImageCommand || isNaturalImageCommand);
 
     if (state.localMode || isExplicitImage) {
-      final localStore = ref.read(localModelStoreProvider);
-      final activeLocal = localStore.activeModel;
-      provider = LocalAIProvider(activeModel: activeLocal);
-      model = activeLocal?.name ?? 'local-gguf-default';
-      params = GenerationParams(
-        temperature: 0.7,
-        maxTokens: activeLocal?.contextSize ?? 2048,
+      var localStore = ref.read(localModelStoreProvider);
+      var activeLocal = localStore.activeModel;
+      if (state.localMode &&
+          activeLocal != null &&
+          !activeLocal.isLoadedInRam) {
+        await ref
+            .read(localModelStoreProvider.notifier)
+            .loadModelIntoRam(activeLocal.id);
+        if (!isActive()) return;
+        localStore = ref.read(localModelStoreProvider);
+        activeLocal = localStore.activeModel;
+        if (activeLocal == null || !activeLocal.isLoadedInRam) {
+          state = state.copyWith(
+            error:
+                localStore.errorMessage ??
+                'The on-device model could not be prepared safely.',
+          );
+          return;
+        }
+      }
+      provider = LocalAIProvider(
+        activeModel: activeLocal,
+        engine: ref.read(localInferenceEngineProvider),
       );
+      model = activeLocal?.name ?? 'local-gguf-default';
+      params = GenerationParams(temperature: 0.7, maxTokens: 512);
     } else if (state.demoMode) {
       provider = const MockProvider();
       model = 'mock-v1';
@@ -223,21 +241,26 @@ class ChatController extends StateNotifier<ChatState> {
       }
       final resolved = await ref
           .read(providerResolverProvider)
-          .resolve(configId: activeConfig.id);
+          .resolveFailover(
+            configId: activeConfig.id,
+            needsVision: attachments.any((attachment) => attachment.isImage),
+            needsJsonSchema: state.agentMode,
+            minContextTokens: 512,
+            localFallback: () => _resolveLocalFallback(
+              needsVision: attachments.any((attachment) => attachment.isImage),
+            ),
+          );
       if (!isActive()) return;
       if (resolved == null) {
-        state = state.copyWith(error: 'Failed to initialize AI provider.');
+        state = state.copyWith(
+          error:
+              'No compatible AI service is ready. Check Providers or download an on-device model.',
+        );
         return;
       }
-      provider = resolved;
-      model = activeConfig.defaultModel;
-      if (model.isEmpty) {
-        model = ProviderTypeX.fromId(activeConfig.type).suggestedModels.first;
-      }
-      params = await ref
-          .read(providerResolverProvider)
-          .paramsFor(provider.configId);
-      if (!isActive()) return;
+      provider = resolved.provider;
+      model = resolved.model;
+      params = resolved.params;
     }
 
     // 3. Persist the user message.
@@ -303,6 +326,37 @@ class ChatController extends StateNotifier<ChatState> {
       );
       _cancelToken = null;
     }
+  }
+
+  Future<ProviderAttempt?> _resolveLocalFallback({
+    required bool needsVision,
+  }) async {
+    if (needsVision) return null;
+    var model = ref.read(localModelStoreProvider).activeModel;
+    if (model == null ||
+        model.type == LocalModelType.imageModel ||
+        !model.isDownloaded) {
+      return null;
+    }
+    if (!model.isLoadedInRam) {
+      await ref
+          .read(localModelStoreProvider.notifier)
+          .loadModelIntoRam(model.id);
+      model = ref.read(localModelStoreProvider).activeModel;
+    }
+    if (model == null || !model.isLoadedInRam) return null;
+    return ProviderAttempt(
+      provider: LocalAIProvider(
+        activeModel: model,
+        engine: ref.read(localInferenceEngineProvider),
+      ),
+      model: model.name,
+      params: GenerationParams(
+        temperature: 0.7,
+        maxTokens: model.contextSize.clamp(1, 512),
+      ),
+      isLocal: true,
+    );
   }
 
   /// Cancels in-flight generation or agent execution.
