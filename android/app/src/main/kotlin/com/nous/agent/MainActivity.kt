@@ -97,6 +97,7 @@ class MainActivity : FlutterActivity() {
         }
 
         val safetyGate = AutomationSafetyRegistry.get(applicationContext)
+        val intentDispatcher = AndroidIntentDispatcher(applicationContext, safetyGate)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, automationSafetyChannel)
             .setMethodCallHandler { call, result ->
                 val decision = when (call.method) {
@@ -115,6 +116,12 @@ class MainActivity : FlutterActivity() {
                     "finishRun" -> safetyGate.finishRun(call.argument("runId"))
                     "emergencyStop" -> safetyGate.emergencyStop(call.argument("reason"))
                     "status" -> safetyGate.status()
+                    "executeIntent" -> intentDispatcher.execute(
+                        runId = call.argument("runId"),
+                        operation = call.argument("operation"),
+                        arguments = call.argument("arguments"),
+                        userApproved = call.argument<Boolean>("userApproved") ?: false,
+                    )
                     else -> {
                         result.notImplemented()
                         return@setMethodCallHandler

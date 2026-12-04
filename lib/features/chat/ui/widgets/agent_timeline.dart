@@ -202,6 +202,7 @@ class _StepRow extends StatelessWidget {
 }
 
 String _toolLabel(String? toolName) {
+  if (toolName == 'android_action') return 'Android action';
   final label = (toolName ?? 'an action').replaceAll('_', ' ').trim();
   return label.isEmpty ? 'an action' : label;
 }

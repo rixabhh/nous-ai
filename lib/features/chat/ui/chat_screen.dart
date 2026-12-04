@@ -48,7 +48,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ref.read(chatControllerProvider.notifier).confirmHandler = (tool, call) =>
         ConfirmActionSheet.show(
           context,
-          title: 'Run ${tool.name}?',
+          title: tool.name == 'android_action'
+              ? 'Allow this Android action?'
+              : 'Run ${tool.name.replaceAll('_', ' ')}?',
           description: tool.description,
           arguments: _decodeArgs(call.argumentsJson),
         );

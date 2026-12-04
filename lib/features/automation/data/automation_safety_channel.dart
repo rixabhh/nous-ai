@@ -43,6 +43,18 @@ class AutomationSafetyChannel {
 
   Future<AutomationSafetyDecision> status() => _invoke('status');
 
+  Future<AutomationSafetyDecision> executeIntent({
+    required String runId,
+    required String operation,
+    required Map<String, Object?> arguments,
+    bool userApproved = true,
+  }) => _invoke('executeIntent', {
+    'runId': runId,
+    'operation': operation,
+    'arguments': arguments,
+    'userApproved': userApproved,
+  });
+
   Future<AutomationSafetyDecision> _invoke(
     String method, [
     Map<String, Object?>? arguments,

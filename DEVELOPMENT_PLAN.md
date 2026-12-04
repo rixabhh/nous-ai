@@ -38,6 +38,11 @@ The intended request path is:
   in the native bridge.
 - Autonomous execution is bounded by step, scroll, retry, and stall limits.
 - Runtime and performance claims require device evidence, not build success.
+- Rust is reserved for measured hotspots such as tree compression, hostile-input
+  parsers, signature verification, or a shared deterministic runtime. Every Rust
+  adoption must define a Dart/Kotlin baseline first and demonstrate a material
+  latency, peak-memory, battery/CPU, binary-size, or safety gain that justifies
+  the FFI and build cost; ordinary Android APIs and product UI stay Kotlin/Dart.
 
 ## Git and review workflow
 

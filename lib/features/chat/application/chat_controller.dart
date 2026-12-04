@@ -12,6 +12,7 @@ import 'package:nous/features/agent/data/markdown_memory_store.dart';
 import 'package:nous/features/agent/domain/agent_event.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 import 'package:nous/features/automation/data/automation_safety_channel.dart';
+import 'package:nous/features/automation/data/android_intent_tools.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'package:nous/features/local_models/data/local_model_engine.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
@@ -302,13 +303,24 @@ class ChatController extends StateNotifier<ChatState> {
 
     try {
       if (state.agentMode) {
-        await _runAgent(
-          conversationId: conversationId,
-          provider: provider,
-          model: model,
-          params: params,
-          history: history,
-        );
+        final runId = _uuid.v4();
+        final safety = ref.read(automationSafetyProvider);
+        final safetyDecision = await safety.beginRun(runId: runId);
+        try {
+          await _runAgent(
+            conversationId: conversationId,
+            provider: provider,
+            model: model,
+            params: params,
+            history: history,
+            runId: runId,
+            automationTools: safetyDecision.allowed
+                ? AndroidIntentTools.all(runId: runId, channel: safety)
+                : const [],
+          );
+        } finally {
+          if (safetyDecision.allowed) await safety.finishRun(runId);
+        }
       } else {
         await _runPlainChat(
           conversationId: conversationId,
@@ -527,11 +539,15 @@ class ChatController extends StateNotifier<ChatState> {
     required String model,
     required GenerationParams params,
     required List<ChatMessage> history,
+    required String runId,
+    required List<AgentTool> automationTools,
   }) async {
-    final tools = await _availableTools(conversationId);
+    final tools = [
+      ...await _availableTools(conversationId),
+      ...automationTools,
+    ];
     final forceConfirm = await _forcedMcpConfirmations(conversationId);
 
-    final runId = _uuid.v4();
     await ref
         .read(appDatabaseProvider)
         .agentRunsDao

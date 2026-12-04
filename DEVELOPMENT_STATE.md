@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/03-android-automation`
 Base: `main` at `a4c91df`
 Phase: 3 — Six-layer Android automation
-Subphase: 3.1 — Native safety gate and emergency stop
+Subphase: 3.2 — Layer 1 intents and deep links
 Previous phase merge: `a4c91df`
 
 ## Completed through this subphase
@@ -502,13 +502,40 @@ Previous phase merge: `a4c91df`
   cover the native contract and fail-closed malformed/unavailable responses.
 - The Phase 3.1 debug APK built at 215,688,154 bytes with SHA-256
   `4FAF64ED316384671FB239EED5CE2C224EFB92F9742232A83A66415EF07B4D12`.
+- Phase 3.2 exposes one approval-gated Android action instead of a confusing set
+  of overlapping tools. Its fixed native operation allowlist covers app launch,
+  web/deep links, email/SMS drafts, the dialer, system settings, alarm/timer
+  confirmation, maps, media, and explicit package-scoped broadcasts.
+- Android intent inputs are validated and bounded before platform APIs see them:
+  no arbitrary actions or flags, no direct calls or message sending, no alarm
+  UI bypass, no file/content/intent URI schemes, and no system-wide broadcasts.
+- Agent runs now arm the native safety gate before Android tools are exposed,
+  reuse the database run ID across the Dart/Kotlin boundary, consume the shared
+  action/time budget, and always finish the native run when generation exits.
+- The user approval sheet and activity timeline use plain “Android action” copy
+  while keeping normalized technical details available behind disclosure.
+- Rust adoption is now benchmark-gated in the development plan. Kotlin remains
+  the Android API boundary and Dart remains the product layer; tree compression,
+  hostile-input parsing, signatures, and shared deterministic execution are the
+  first candidates only when measurements justify FFI and binary cost.
+- Phase 3.2 analysis is clean and all 103 Flutter tests plus the native Kotlin
+  safety/intent tests pass. The debug APK built at 215,688,154 bytes with
+  SHA-256
+  `A9A0A2C9009775585D06BF38673C74B6289C8B1DCB6BE78DF8039BBEE3112AB3`.
+- That exact APK installed and launched on the connected Galaxy Tab SM-X115;
+  `MainActivity` became the resumed activity with no sampled fatal exception.
+  A native 800×1340 screenshot confirms the existing command-first layout.
+- Device package resolution found real handlers for HTTPS/deep links, Maps,
+  email and SMS drafts, dialer, alarm, timer, and Wi-Fi settings. App launch
+  uses a validated package-scoped launcher intent so Android 11+ package
+  visibility does not require broad installed-app enumeration.
 
 ## Current limitations and risks
 
 - The release artifact is intentionally unsigned until production keystore
   values are supplied through the documented environment-only contract.
-- Android actuation services and Power mode remain unimplemented after the
-  Phase 3.1 safety foundation; the Home common path does not advertise them.
+- Layer 1 Android intents are implemented; content-provider, Accessibility,
+  listener/hardware, vision, and optional Power Mode actuation remain pending.
 - Skills intentionally shows truthful pre-compiler/community guidance until
   later phases implement real compiled and signed community routines.
 - Engineering similarity screening is not a substitute for formal trademark
@@ -554,17 +581,12 @@ Previous phase merge: `a4c91df`
   names are not a complete security oracle; Phase 3 perception must supply the
   actual foreground package and deny capture when the OS will not provide a
   trustworthy frame rather than trusting model input.
-- ADB still lists no device after the exact Phase 2 acceptance builds. The
-  profiler, compatibility recommendations, cloud-to-cloud recovery, and
-  cloud-to-local fallback are contract-tested and compile-verified but still
-  need refreshed TalkBack, thermal, landscape, split-screen, keyboard-inset,
-  and long-generation observation on the Galaxy Tab.
-- ADB and Windows device enumeration still show no Android device after an ADB
-  daemon restart during Phase 3.1, so the new native gate is APK-, Kotlin-, and
-  channel-tested but not yet exercised on the connected Galaxy Tab.
+- The Galaxy Tab is visible to ADB again and now covers install, cold launch,
+  activity-resume, intent-handler resolution, and a native Home screenshot.
+  It does not yet cover a live model-driven intent because the preserved app
+  state currently reports that no AI service is configured.
 
 ## Next action
 
-Complete Phase 3.2 by routing explicit Android intents and deep links through
-the native safety run, target verification, risk classification, and shared
-emergency-stop contract established in Phase 3.1.
+Complete Phase 3.3 with allowlisted content-provider projections and operations,
+runtime permission handling, and explicit approval for every provider write.

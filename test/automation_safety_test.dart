@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nous/features/automation/data/automation_safety_channel.dart';
+import 'package:nous/features/automation/data/android_intent_tools.dart';
 import 'package:nous/features/automation/domain/automation_safety.dart';
 
 void main() {
@@ -90,5 +91,53 @@ void main() {
     expect(decision.allowed, isFalse);
     expect(decision.stopped, isTrue);
     expect(decision.code, 'UNAVAILABLE');
+  });
+
+  test('sends only normalized intent operation data to native', () async {
+    const channel = MethodChannel('com.nous.agent/intent-test');
+    MethodCall? captured;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          captured = call;
+          return {
+            'allowed': true,
+            'code': 'INTENT_STARTED',
+            'message': 'Opened the map.',
+            'stopped': false,
+            'runId': 'run-2',
+            'remainingActions': 14,
+            'deadlineEpochMs': 1796270520000,
+          };
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+
+    final result = await const AutomationSafetyChannel(channel: channel)
+        .executeIntent(
+          runId: 'run-2',
+          operation: 'openMap',
+          arguments: const {'query': 'Bengaluru airport'},
+        );
+
+    expect(result.allowed, isTrue);
+    expect(captured?.method, 'executeIntent');
+    expect(captured?.arguments, {
+      'runId': 'run-2',
+      'operation': 'openMap',
+      'arguments': {'query': 'Bengaluru airport'},
+      'userApproved': true,
+    });
+
+    final tool = AndroidIntentTools.all(
+      runId: 'run-2',
+      channel: const AutomationSafetyChannel(channel: channel),
+    ).single;
+    expect(tool.risk.name, 'destructive');
+    expect(
+      await tool.run({'operation': 'openMap', 'query': 'Bengaluru airport'}),
+      'Opened the map.',
+    );
   });
 }
