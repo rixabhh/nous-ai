@@ -1,11 +1,11 @@
 # Development state
 
-Updated: 2026-12-03
+Updated: 2026-12-04
 Repository: `rixabhh/nous-ai`  
 Branch: `phase/02-hardware-inference`
 Base: `main` at `e72faed`
 Phase: 2 — Hardware safety and hybrid inference
-Subphase: 2.4 — Local inference safety boundary
+Subphase: 2.5 — Provider configuration normalization
 Previous phase merge: `e72faed`
 
 ## Completed through this subphase
@@ -231,6 +231,24 @@ Previous phase merge: `e72faed`
 - Bounded local replies to 512 output tokens inside the native runtime's 2,048
   token context ceiling and replaced raw native generation exceptions with a
   plain-language recovery path.
+- Added a version-3 data migration that converts legacy duplicate provider
+  priorities into a stable order and keeps the order contiguous after saves and
+  removals.
+- Centralized provider endpoint, capability, context, and generation-parameter
+  normalization. Hosted services require HTTPS; custom and Ollama endpoints may
+  use local HTTP; credentials, query text, fragments, unknown provider types,
+  and out-of-range parameters fail closed.
+- Made secure storage the source of truth for provider keys instead of trusting
+  the database hint. Changing provider type clears the previous service's key,
+  failed database writes restore the prior key, and removal restores it if the
+  database deletion fails.
+- Replaced unbounded/raw connection tests with a non-billable model-discovery
+  probe: 12-second total timeout, 1 MiB response cap, redirects disabled, no
+  prompt or generation request, non-empty live model evidence, and sanitized
+  recovery messages.
+- Updated provider setup readiness so key-optional local endpoints can be ready,
+  missing required secure keys cannot appear ready, and changing the key, model,
+  address, or service type invalidates stale connection evidence.
 
 ## Checks
 
@@ -404,6 +422,14 @@ Previous phase merge: `e72faed`
   `C35B7F35C7A807968B4AAA5A9B2D582AE2544E87385A4F24B772D96EDD3FE64C`;
   `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
   compile API 37.
+- Phase 2.5 Flutter analysis reports no issues and all 90 tests pass. New tests
+  cover version-1-to-3 priority migration, endpoint and parameter normalization,
+  secure-key preservation/reset, actual-key readiness, safe timeouts, response
+  byte bounds, redirect refusal, error redaction, and keyless custom endpoints.
+- The exact Phase 2.5 debug APK built at 215,688,154 bytes with SHA-256
+  `547B98FD860685869A25F5B2F1CC05770B55B3EE6B6C1E4B7E35116C5B99FD91`;
+  `aapt2` reports package `com.nous.agent`, minimum API 26, target API 36, and
+  compile API 37.
 
 ## Current limitations and risks
 
@@ -436,6 +462,10 @@ Previous phase merge: `e72faed`
 - FunctionGemma remains intentionally undiscoverable and unload-before-actuate
   remains a fit-policy decision until the Phase 3 actuation path exists to consume
   it; neither behavior is simulated in the interface.
+- Provider capabilities currently use conservative family defaults at creation;
+  Subphase 2.7 still needs user-visible model-specific capability controls and
+  must not imply that every model behind a capable service supports vision or
+  structured JSON.
 - The OpenMP repair currently targets the plugin's only supported native ABI,
   ARM64. The release still needs low-memory, thermal, long-generation, and
   background-interruption acceptance on representative devices.
@@ -450,11 +480,12 @@ Previous phase merge: `e72faed`
 - ADB still exposed no device during Subphase 2.1, so the native profiler is
   compile-verified and contract-tested but its exact Galaxy Tab snapshot has
   not yet been calibrated against `dumpsys` and `/proc` evidence.
-- ADB still lists no device after the Subphase 2.4 build, so validated import,
-  download, and pre-load recovery must be exercised on the Galaxy Tab when its
-  USB debugging connection becomes visible again.
+- ADB still lists no device after the Subphase 2.5 build, so validated local-model
+  recovery and provider setup/test journeys must be exercised on the Galaxy Tab
+  when its USB debugging connection becomes visible again.
 
 ## Next action
 
-Complete Subphase 2.5 by normalizing provider configuration: priority,
-capabilities, context limits, secure key references, and safe test requests.
+Complete Subphase 2.6 by implementing the capability-aware provider cascade:
+cooldowns, timeouts, 429 and 5xx classification, capability skipping, and local
+fallback after cloud exhaustion.

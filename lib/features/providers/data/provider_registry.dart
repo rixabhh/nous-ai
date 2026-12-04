@@ -1,5 +1,6 @@
 import '../../../core/db/app_database.dart';
 import '../domain/ai_provider.dart';
+import '../domain/provider_config_policy.dart';
 import '../domain/provider_types.dart';
 import 'anthropic_provider.dart';
 import 'gemini_provider.dart';
@@ -11,10 +12,11 @@ class ProviderRegistry {
   const ProviderRegistry._();
 
   static AIProvider build(ProviderConfig config, String? apiKey) {
-    final type = ProviderTypeX.fromId(config.type);
-    final baseUrl = config.baseUrl.isNotEmpty
-        ? config.baseUrl
-        : type.defaultBaseUrl;
+    final type = ProviderTypeX.tryFromId(config.type);
+    if (type == null) {
+      throw FormatException('Unsupported provider type: ${config.type}');
+    }
+    final baseUrl = ProviderConfigPolicy.normalizeBaseUrl(type, config.baseUrl);
 
     return switch (type) {
       ProviderType.anthropic => AnthropicProvider(

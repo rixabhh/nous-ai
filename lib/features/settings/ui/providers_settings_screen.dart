@@ -9,6 +9,7 @@ import '../../../shared/widgets/app_settings_page.dart';
 import '../../../shared/widgets/app_surface.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../../providers/application/providers_controller.dart';
+import '../../providers/domain/provider_types.dart';
 
 class ProvidersSettingsScreen extends ConsumerWidget {
   const ProvidersSettingsScreen({super.key});
@@ -89,71 +90,84 @@ class ProvidersSettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 for (var index = 0; index < configs.length; index++) ...[
-                  ListTile(
-                    minTileHeight: 76,
-                    contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                    leading: Icon(
-                      Icons.cloud_done_outlined,
-                      color: configs[index].hasKey
-                          ? context.astryx.textSuccess
-                          : context.astryx.textSecondary,
-                    ),
-                    title: Wrap(
-                      spacing: AstryxTokens.space2,
-                      runSpacing: AstryxTokens.space1,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(configs[index].name),
-                        if (configs[index].isDefault)
-                          const StatusPill(
-                            label: 'Used by default',
-                            status: AppStatus.info,
-                          ),
-                      ],
-                    ),
-                    subtitle: Text(
-                      configs[index].defaultModel.isEmpty
-                          ? 'Service chooses the model'
-                          : configs[index].defaultModel,
-                    ),
-                    trailing: PopupMenuButton<String>(
-                      tooltip: 'More options for ${configs[index].name}',
-                      onSelected: (value) async {
-                        if (value == 'edit') {
-                          context.push(
-                            AppRoutes.settingsProviderEdit,
-                            extra: configs[index].id,
-                          );
-                        } else if (value == 'default') {
-                          await ref
-                              .read(providerActionsProvider)
-                              .setDefault(configs[index].id);
-                        } else if (value == 'delete') {
-                          await _delete(
-                            context,
-                            ref,
-                            configs[index].id,
-                            configs[index].name,
-                          );
-                        }
-                      },
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                        if (!configs[index].isDefault)
-                          const PopupMenuItem(
-                            value: 'default',
-                            child: Text('Use by default'),
-                          ),
-                        const PopupMenuItem(
-                          value: 'delete',
-                          child: Text('Remove service'),
+                  Builder(
+                    builder: (context) {
+                      final type = ProviderTypeX.tryFromId(configs[index].type);
+                      final isReady =
+                          configs[index].isEnabled &&
+                          (type?.keyOptional == true || configs[index].hasKey);
+                      return ListTile(
+                        minTileHeight: 76,
+                        contentPadding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                        leading: Icon(
+                          isReady
+                              ? Icons.cloud_done_outlined
+                              : Icons.cloud_off_outlined,
+                          color: isReady
+                              ? context.astryx.textSuccess
+                              : context.astryx.textSecondary,
                         ),
-                      ],
-                    ),
-                    onTap: () => context.push(
-                      AppRoutes.settingsProviderEdit,
-                      extra: configs[index].id,
-                    ),
+                        title: Wrap(
+                          spacing: AstryxTokens.space2,
+                          runSpacing: AstryxTokens.space1,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(configs[index].name),
+                            if (configs[index].isDefault)
+                              const StatusPill(
+                                label: 'Used by default',
+                                status: AppStatus.info,
+                              ),
+                          ],
+                        ),
+                        subtitle: Text(
+                          configs[index].defaultModel.isEmpty
+                              ? 'Service chooses the model'
+                              : configs[index].defaultModel,
+                        ),
+                        trailing: PopupMenuButton<String>(
+                          tooltip: 'More options for ${configs[index].name}',
+                          onSelected: (value) async {
+                            if (value == 'edit') {
+                              context.push(
+                                AppRoutes.settingsProviderEdit,
+                                extra: configs[index].id,
+                              );
+                            } else if (value == 'default') {
+                              await ref
+                                  .read(providerActionsProvider)
+                                  .setDefault(configs[index].id);
+                            } else if (value == 'delete') {
+                              await _delete(
+                                context,
+                                ref,
+                                configs[index].id,
+                                configs[index].name,
+                              );
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Text('Edit'),
+                            ),
+                            if (!configs[index].isDefault)
+                              const PopupMenuItem(
+                                value: 'default',
+                                child: Text('Use by default'),
+                              ),
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Text('Remove service'),
+                            ),
+                          ],
+                        ),
+                        onTap: () => context.push(
+                          AppRoutes.settingsProviderEdit,
+                          extra: configs[index].id,
+                        ),
+                      );
+                    },
                   ),
                   if (index != configs.length - 1)
                     Divider(

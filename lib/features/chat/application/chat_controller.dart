@@ -250,7 +250,16 @@ class ChatController extends StateNotifier<ChatState> {
       provider = resolved;
       model = activeConfig.defaultModel;
       if (model.isEmpty) {
-        model = ProviderTypeX.fromId(activeConfig.type).suggestedModels.first;
+        final fallbackModel = ProviderTypeX.tryFromId(
+          activeConfig.type,
+        )?.suggestedModels.firstOrNull;
+        if (fallbackModel == null) {
+          state = state.copyWith(
+            error: 'Choose a model for the active AI service in Settings.',
+          );
+          return;
+        }
+        model = fallbackModel;
       }
       params = await ref
           .read(providerResolverProvider)

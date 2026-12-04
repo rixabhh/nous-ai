@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:nous/app/theme/app_theme.dart';
+import 'package:nous/core/db/app_database.dart';
 import 'package:nous/core/storage/prefs_provider.dart';
 import 'package:nous/features/agent/data/markdown_memory_store.dart';
 import 'package:nous/features/local_models/data/local_model_store.dart';
 import 'package:nous/features/onboarding/onboarding_screen.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 import 'package:nous/features/settings/ui/settings_screen.dart';
+import 'package:nous/features/settings/ui/providers_settings_screen.dart';
 import 'package:nous/features/telegram/telegram_service.dart';
 
 class _DisabledTelegramNotifier extends TelegramServiceNotifier {
@@ -119,6 +121,54 @@ void main() {
       container.read(markdownMemoryProvider.notifier).buildTools(),
       isEmpty,
     );
+  });
+
+  testWidgets('provider list treats a keyless custom endpoint as ready', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final config = ProviderConfig(
+      id: 'local',
+      type: 'custom',
+      name: 'Home server',
+      baseUrl: 'http://192.168.1.5:11434/v1',
+      defaultModel: 'qwen3',
+      paramsJson: '{}',
+      isDefault: true,
+      hasKey: false,
+      priorityOrder: 0,
+      supportsVision: false,
+      supportsJsonSchema: false,
+      maxContextTokens: 32768,
+      cooldownUntilEpoch: 0,
+      isEnabled: true,
+      createdAt: DateTime.utc(2026),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          providerConfigsProvider.overrideWith((ref) => Stream.value([config])),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: const ProvidersSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byIcon(Icons.cloud_done_outlined), findsOneWidget);
+    expect(find.text('Home server'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   test(

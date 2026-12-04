@@ -154,9 +154,25 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
     with _$ProviderConfigsDaoMixin {
   ProviderConfigsDao(super.db);
 
-  Stream<List<ProviderConfig>> watchAll() => select(providerConfigs).watch();
+  Stream<List<ProviderConfig>> watchAll() {
+    final query = select(providerConfigs)
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.priorityOrder),
+        (t) => OrderingTerm.asc(t.createdAt),
+        (t) => OrderingTerm.asc(t.id),
+      ]);
+    return query.watch();
+  }
 
-  Future<List<ProviderConfig>> getAll() => select(providerConfigs).get();
+  Future<List<ProviderConfig>> getAll() {
+    final query = select(providerConfigs)
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.priorityOrder),
+        (t) => OrderingTerm.asc(t.createdAt),
+        (t) => OrderingTerm.asc(t.id),
+      ]);
+    return query.get();
+  }
 
   Future<ProviderConfig?> getDefault() async {
     final explicit = await (select(
@@ -185,6 +201,18 @@ class ProviderConfigsDao extends DatabaseAccessor<AppDatabase>
       (update(providerConfigs)..where((t) => t.id.equals(id))).write(
         ProviderConfigsCompanion(hasKey: Value(hasKey)),
       );
+
+  Future<void> normalizePriorities() async {
+    final configs = await getAll();
+    await transaction(() async {
+      for (var index = 0; index < configs.length; index++) {
+        if (configs[index].priorityOrder == index) continue;
+        await (update(providerConfigs)
+              ..where((table) => table.id.equals(configs[index].id)))
+            .write(ProviderConfigsCompanion(priorityOrder: Value(index)));
+      }
+    });
+  }
 
   Future<int> deleteById(String id) =>
       (delete(providerConfigs)..where((t) => t.id.equals(id))).go();

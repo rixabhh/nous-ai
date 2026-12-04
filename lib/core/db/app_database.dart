@@ -36,7 +36,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -71,6 +71,17 @@ class AppDatabase extends _$AppDatabase {
           providerConfigs.cooldownUntilEpoch,
         );
         await migrator.addColumn(providerConfigs, providerConfigs.isEnabled);
+      }
+      if (from < 3) {
+        await customStatement('''
+          UPDATE provider_configs AS current
+          SET priority_order = (
+            SELECT COUNT(*)
+            FROM provider_configs AS other
+            WHERE other.created_at < current.created_at
+               OR (other.created_at = current.created_at AND other.id < current.id)
+          )
+        ''');
       }
     },
     beforeOpen: (_) async {

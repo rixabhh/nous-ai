@@ -39,7 +39,7 @@ extension ProviderTypeX on ProviderType {
     ProviderType.mock => 'mock',
   };
 
-  static ProviderType fromId(String id) => switch (id) {
+  static ProviderType? tryFromId(String id) => switch (id) {
     'openai' => ProviderType.openai,
     'anthropic' => ProviderType.anthropic,
     'gemini' => ProviderType.gemini,
@@ -49,7 +49,8 @@ extension ProviderTypeX on ProviderType {
     'opencode' => ProviderType.opencode,
     'nvidia' => ProviderType.nvidia,
     'custom' => ProviderType.custom,
-    _ => ProviderType.mock,
+    'mock' => ProviderType.mock,
+    _ => null,
   };
 
   /// Default API base URL (user-overridable).
@@ -106,9 +107,11 @@ extension ProviderTypeX on ProviderType {
     ProviderType.mock => ['nous-demo-1'],
   };
 
-  /// Ollama and the offline mock work without an API key.
+  /// Local and user-managed endpoints may work without an API key.
   bool get keyOptional =>
-      this == ProviderType.ollama || this == ProviderType.mock;
+      this == ProviderType.ollama ||
+      this == ProviderType.custom ||
+      this == ProviderType.mock;
 
   /// Whether to send OpenAI-style penalties (Anthropic/Gemini reject them).
   bool get supportsPenalties => switch (this) {
