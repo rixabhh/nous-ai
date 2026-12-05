@@ -13,6 +13,7 @@ import 'package:nous/features/agent/domain/agent_event.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 import 'package:nous/features/automation/data/automation_safety_channel.dart';
 import 'package:nous/features/automation/data/android_intent_tools.dart';
+import 'package:nous/features/automation/data/provider_access_tools.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
 import 'package:nous/features/local_models/data/local_model_engine.dart';
 import 'package:nous/features/local_models/data/local_model_info.dart';
@@ -315,7 +316,10 @@ class ChatController extends StateNotifier<ChatState> {
             history: history,
             runId: runId,
             automationTools: safetyDecision.allowed
-                ? AndroidIntentTools.all(runId: runId, channel: safety)
+                ? [
+                    ...AndroidIntentTools.all(runId: runId, channel: safety),
+                    ...ProviderAccessTools.all(runId: runId, channel: safety),
+                  ]
                 : const [],
           );
         } finally {

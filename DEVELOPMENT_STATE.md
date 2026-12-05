@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/03-android-automation`
 Base: `main` at `a4c91df`
 Phase: 3 — Six-layer Android automation
-Subphase: 3.2 — Layer 1 intents and deep links
+Subphase: 3.3 — Layer 2 bounded device records
 Previous phase merge: `a4c91df`
 
 ## Completed through this subphase
@@ -554,6 +554,18 @@ Previous phase merge: `a4c91df`
   `com.sec.android.app.popupcalculator/.Calculator` became the resumed
   activity. The verified debug APK is 215,688,154 bytes with SHA-256
   `5D7FD6AA181D948C80F731B7FC83096D43C3319B8EBC665096470BCE7A08FBBD`.
+- Phase 3.3 adds one bounded device-record tool for contacts, calendar events,
+  image metadata, calls, and SMS, plus approved calendar-event creation. Every
+  native operation has a fixed projection, a 20-row ceiling, bounded text and
+  time ranges, and permission checks before its shared safety-budget charge.
+- Runtime permission requests accept only the manifest-declared allowlist and
+  retry the same normalized operation after Android grants access. Malformed
+  native responses, denied permissions, unsupported operations, and provider
+  failures all fail closed without exposing platform errors.
+- On the connected Galaxy Tab, NVIDIA NIM chose `listImages`, Android presented
+  its one-time photo-access grant, and the retried tool returned 12 real image
+  records. The UI rendered those records as a table while preserving the active
+  run and emergency stop.
 
 ## Current limitations and risks
 
@@ -574,6 +586,10 @@ Previous phase merge: `a4c91df`
   security configuration is still preferable before public release.
 - Direct `/Download/Nous` access may still be denied by Android scoped storage;
   the app workspace remains available until a scoped-storage bridge is built.
+- Android 14 photo access can be limited by the user to selected media, and SMS
+  and call-log access are installer-restricted permissions. Nous reports those
+  states honestly; Power setup must pre-grant every capability the device and
+  installation channel permit before unattended Telegram execution.
 - Phone-gallery copies are deliberately preserved because Nous does not yet
   persist exact owned MediaStore URIs; saved-state detection is not reliable.
 - The identity migration is an intentional clean break: legacy PocketStrike
@@ -618,5 +634,6 @@ Previous phase merge: `a4c91df`
 
 ## Next action
 
-Complete Phase 3.3 with allowlisted content-provider projections and operations,
-runtime permission handling, and explicit approval for every provider write.
+Complete Phase 3.4 with the native Accessibility service, compressed semantic
+screen state, bounded gestures/text actions, screenshot capture, and one-time
+Power setup required for unattended full-access operation.

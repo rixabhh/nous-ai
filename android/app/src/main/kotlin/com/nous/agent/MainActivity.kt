@@ -11,11 +11,14 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     private val galleryChannel = "com.nous.agent/gallery"
     private val hardwareChannel = "com.nous.agent/hardware"
     private val automationSafetyChannel = "com.nous.agent/automation-safety"
+    private val providerExecutor = Executors.newSingleThreadExecutor()
+    private var pendingPermissionResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -98,8 +101,25 @@ class MainActivity : FlutterActivity() {
 
         val safetyGate = AutomationSafetyRegistry.get(applicationContext)
         val intentDispatcher = AndroidIntentDispatcher(applicationContext, safetyGate)
+        val providerDispatcher = ProviderAccessDispatcher(applicationContext, safetyGate)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, automationSafetyChannel)
             .setMethodCallHandler { call, result ->
+                if (call.method == "accessProvider") {
+                    providerExecutor.execute {
+                        val response = providerDispatcher.access(
+                            runId = call.argument("runId"),
+                            operation = call.argument("operation"),
+                            arguments = call.argument("arguments"),
+                            userApproved = call.argument<Boolean>("userApproved") ?: false,
+                        )
+                        runOnUiThread { result.success(response) }
+                    }
+                    return@setMethodCallHandler
+                }
+                if (call.method == "requestProviderPermissions") {
+                    requestProviderPermissions(call.argument<List<String>>("permissions").orEmpty(), result)
+                    return@setMethodCallHandler
+                }
                 val decision = when (call.method) {
                     "beginRun" -> safetyGate.beginRun(
                         runId = call.argument("runId"),
@@ -129,6 +149,45 @@ class MainActivity : FlutterActivity() {
                 }
                 result.success(decision)
             }
+    }
+
+    private fun requestProviderPermissions(permissions: List<String>, result: MethodChannel.Result) {
+        val requested = permissions
+            .filter(ALLOWED_PROVIDER_PERMISSIONS::contains)
+            .filter { checkSelfPermission(it) != android.content.pm.PackageManager.PERMISSION_GRANTED }
+            .distinct()
+        if (requested.isEmpty()) {
+            result.success(true)
+            return
+        }
+        if (pendingPermissionResult != null) {
+            result.error("PERMISSION_BUSY", "Another permission request is already open", null)
+            return
+        }
+        pendingPermissionResult = result
+        requestPermissions(requested.toTypedArray(), PROVIDER_PERMISSION_REQUEST)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != PROVIDER_PERMISSION_REQUEST) return
+        val result = pendingPermissionResult ?: return
+        pendingPermissionResult = null
+        result.success(
+            grantResults.isNotEmpty() &&
+                grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED },
+        )
+    }
+
+    override fun onDestroy() {
+        pendingPermissionResult?.error("ACTIVITY_CLOSED", "Permission request was interrupted", null)
+        pendingPermissionResult = null
+        providerExecutor.shutdownNow()
+        super.onDestroy()
     }
 
     private fun saveImageToMediaStore(bytes: ByteArray, fileName: String): String? {
@@ -193,5 +252,18 @@ class MainActivity : FlutterActivity() {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(file.path, options)
         return options.outMimeType?.takeIf { it.startsWith("image/") }
+    }
+
+    private companion object {
+        const val PROVIDER_PERMISSION_REQUEST = 7301
+        val ALLOWED_PROVIDER_PERMISSIONS = setOf(
+            android.Manifest.permission.READ_CONTACTS,
+            android.Manifest.permission.READ_CALENDAR,
+            android.Manifest.permission.WRITE_CALENDAR,
+            android.Manifest.permission.READ_CALL_LOG,
+            android.Manifest.permission.READ_SMS,
+            android.Manifest.permission.READ_MEDIA_IMAGES,
+            android.Manifest.permission.READ_EXTERNAL_STORAGE,
+        )
     }
 }
