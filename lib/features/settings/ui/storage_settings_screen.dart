@@ -38,6 +38,33 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
     await prefs.setString('confirm_policy', _policy.id);
   }
 
+  Future<void> _setPolicy(ConfirmationPolicy policy) async {
+    if (policy == ConfirmationPolicy.fullAccess) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Turn on full access?'),
+          content: const Text(
+            'Nous will run every enabled tool without asking again, including work sent from your authorized Telegram chat. Android may still require one-time system permissions. Keep the emergency stop available and use this only on a device you control.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep asking'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Turn on full access'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    setState(() => _policy = policy);
+    await _save();
+  }
+
   Future<void> _pickFolder() async {
     final path = await FilePicker.getDirectoryPath();
     if (path == null || _allowedFolders.contains(path)) return;
@@ -53,22 +80,21 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return AppSettingsPage(
-      title: 'File access and approvals',
+      title: 'Control and permissions',
       description:
-          'Nous can work only inside its private workspace and folders you explicitly add.',
+          'Choose when Nous pauses. Android system access is granted separately during setup.',
       children: [
         AppSection(
-          title: 'Before an action runs',
+          title: 'Approval mode',
           description:
-              'Sensitive and destructive work is never allowed silently.',
+              'Full access removes Nous prompts for local and authorized Telegram work.',
           child: AppSurface(
             padding: EdgeInsets.zero,
             child: RadioGroup<ConfirmationPolicy>(
               groupValue: _policy,
               onChanged: (value) {
                 if (value == null) return;
-                setState(() => _policy = value);
-                _save();
+                _setPolicy(value);
               },
               child: Column(
                 children: [
@@ -83,12 +109,14 @@ class _StorageSettingsScreenState extends ConsumerState<StorageSettingsScreen> {
                         vertical: AstryxTokens.space1,
                       ),
                       title: Text(ConfirmationPolicy.values[index].label),
-                      subtitle: Text(
-                        ConfirmationPolicy.values[index] ==
-                                ConfirmationPolicy.alwaysAsk
-                            ? 'Pause before every tool is used'
-                            : 'Pause before external or destructive actions',
-                      ),
+                      subtitle: Text(switch (ConfirmationPolicy.values[index]) {
+                        ConfirmationPolicy.alwaysAsk =>
+                          'Pause before every tool is used',
+                        ConfirmationPolicy.destructiveOnly =>
+                          'Pause before external or destructive actions',
+                        ConfirmationPolicy.fullAccess =>
+                          'Run enabled tools without Nous approval prompts',
+                      }),
                       value: ConfirmationPolicy.values[index],
                     ),
                     if (index != ConfirmationPolicy.values.length - 1)

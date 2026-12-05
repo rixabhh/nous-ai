@@ -114,7 +114,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 620),
                         child: Text(
-                          'Start with the outcome. Nous will show any permission or approval before it acts.',
+                          'Start with the outcome. Nous follows the control mode you choose in Settings.',
                           style: Theme.of(context).textTheme.bodyLarge
                               ?.copyWith(color: context.astryx.textSecondary),
                         ),
@@ -141,7 +141,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(width: AstryxTokens.space2),
                           Expanded(
                             child: Text(
-                              'You stay in control. Sensitive actions always pause for approval.',
+                              'You can review progress and stop active work at any time.',
                               style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     color: context.astryx.textSecondary,

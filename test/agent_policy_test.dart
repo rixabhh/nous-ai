@@ -38,6 +38,10 @@ void main() {
       ConfirmationPolicyX.fromId('alwaysAsk'),
       ConfirmationPolicy.alwaysAsk,
     );
+    expect(
+      ConfirmationPolicyX.fromId('fullAccess'),
+      ConfirmationPolicy.fullAccess,
+    );
   });
 
   test('MCP tools are never classified as locally safe', () {
@@ -140,6 +144,30 @@ void main() {
         .toList();
 
     expect(confirmations, 1);
+    expect(executions, 1);
+  });
+
+  test('full access runs forced risky tools without confirmation', () async {
+    var confirmations = 0;
+    var executions = 0;
+
+    await AgentEngine()
+        .run(
+          provider: _ScriptedProvider(toolTurns: 1),
+          history: history,
+          model: 'test',
+          params: params,
+          tools: [tool(ToolRisk.destructive, () => executions++)],
+          policy: ConfirmationPolicy.fullAccess,
+          forceConfirm: const {'test_tool'},
+          requestConfirmation: (_, _) async {
+            confirmations++;
+            return ConfirmResult.deny;
+          },
+        )
+        .toList();
+
+    expect(confirmations, 0);
     expect(executions, 1);
   });
 

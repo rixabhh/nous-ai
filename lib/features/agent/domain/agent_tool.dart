@@ -19,21 +19,27 @@ enum ConfirmationPolicy {
 
   /// Confirm only `external` and `destructive` tools (default).
   destructiveOnly,
+
+  /// Run enabled tools without Nous confirmation prompts.
+  fullAccess,
 }
 
 extension ConfirmationPolicyX on ConfirmationPolicy {
   String get id => switch (this) {
     ConfirmationPolicy.alwaysAsk => 'alwaysAsk',
     ConfirmationPolicy.destructiveOnly => 'destructiveOnly',
+    ConfirmationPolicy.fullAccess => 'fullAccess',
   };
 
   String get label => switch (this) {
     ConfirmationPolicy.alwaysAsk => 'Always ask',
     ConfirmationPolicy.destructiveOnly => 'Ask for risky actions only',
+    ConfirmationPolicy.fullAccess => 'Full access',
   };
 
   static ConfirmationPolicy fromId(String? id) => switch (id) {
     'alwaysAsk' => ConfirmationPolicy.alwaysAsk,
+    'fullAccess' => ConfirmationPolicy.fullAccess,
     _ => ConfirmationPolicy.destructiveOnly,
   };
 }

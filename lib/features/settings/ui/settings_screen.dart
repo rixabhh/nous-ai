@@ -127,8 +127,8 @@ class SettingsScreen extends ConsumerWidget {
                       ),
                       _SettingsRow(
                         icon: Icons.folder_outlined,
-                        title: 'File access and approvals',
-                        subtitle: 'Control folders and sensitive actions',
+                        title: 'Control and permissions',
+                        subtitle: 'Choose approval mode and allowed folders',
                         onTap: () => context.push(AppRoutes.settingsStorage),
                       ),
                       _SettingsRow(

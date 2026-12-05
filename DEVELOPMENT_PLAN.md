@@ -278,27 +278,33 @@ operations.
 Allowlisted projections/operations, runtime permission handling, and HITL for
 writes.
 
-### 3.4 Layer 4 Accessibility perception
+### 3.4 Full-access approval profile
+
+A locally confirmed mode that removes repeated Nous and MCP approval prompts
+for enabled tools, including commands from the authorized Telegram owner. Keep
+the emergency stop, run bounds, owner allowlist, and one-time Android grants.
+
+### 3.5 Layer 4 Accessibility perception
 
 Service lifecycle, fresh snapshots, indexed tree compression, prompt-data
 sandbox, and token-reduction measurement.
 
-### 3.5 Semantic Accessibility actions
+### 3.6 Semantic Accessibility actions
 
 Click, text, scroll, global action, gesture, check-before-act batching, and
 stale-node prevention.
 
-### 3.6 Layer 5 listeners, files, clipboard, and hardware
+### 3.7 Layer 5 listeners, files, clipboard, and hardware
 
 Notification listener/reply, scoped Nous files, clipboard, torch/location, and
 truthful telemetry.
 
-### 3.7 Optional Power Mode
+### 3.8 Optional Power Mode
 
 Shizuku and loopback ADB with explicit setup, capability detection, and
 graceful Standard Mode fallback.
 
-### 3.8 Layer 6 vision and guardrails
+### 3.9 Layer 6 vision and guardrails
 
 Screenshot cooldown, 720p/quality-70 compression, immediate buffer disposal,
 Set-of-Mark IDs, stall hashing, and hard budgets.

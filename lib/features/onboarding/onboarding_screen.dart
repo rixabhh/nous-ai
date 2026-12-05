@@ -39,10 +39,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     (
       icon: Icons.verified_user_outlined,
       eyebrow: 'YOU STAY IN CONTROL',
-      title: 'Important actions always pause',
+      title: 'Choose how actions are approved',
       body:
-          'Nous can prepare and explain work, but sensitive or destructive actions wait for your approval before they run.',
-      note: 'You can stop active work from Home at any time.',
+          'Nous asks before risky work by default. On a dedicated device, you can enable Full access after the one-time Android setup.',
+      note:
+          'You can review progress and stop active work from Home at any time.',
     ),
     (
       icon: Icons.home_outlined,

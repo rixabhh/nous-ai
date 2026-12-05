@@ -18,6 +18,7 @@ import 'package:nous/features/settings/ui/settings_screen.dart';
 import 'package:nous/features/settings/ui/provider_edit_screen.dart';
 import 'package:nous/features/settings/ui/providers_settings_screen.dart';
 import 'package:nous/features/settings/ui/local_models_screen.dart';
+import 'package:nous/features/settings/ui/storage_settings_screen.dart';
 import 'package:nous/features/telegram/telegram_service.dart';
 
 class _DisabledTelegramNotifier extends TelegramServiceNotifier {
@@ -107,6 +108,34 @@ void main() {
       await tester.pump();
     },
   );
+
+  testWidgets('full access requires one local confirmation then persists', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp(
+          theme: AppTheme.dark(),
+          home: const StorageSettingsScreen(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Full access'));
+    await tester.tap(find.text('Full access'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Turn on full access?'), findsOneWidget);
+    await tester.tap(find.text('Turn on full access'));
+    await tester.pumpAndSettle();
+
+    expect(prefs.getString('confirm_policy'), 'fullAccess');
+    expect(tester.takeException(), isNull);
+  });
 
   test('turning off memory updates removes memory mutation tools', () async {
     SharedPreferences.setMockInitialValues({});

@@ -128,7 +128,7 @@ class AboutExportScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AstryxTokens.space2),
                     const Text(
-                      'A local-first workspace for guided AI tasks with explicit approvals.',
+                      'A local-first workspace for guided and autonomous AI tasks.',
                     ),
                   ],
                 ),

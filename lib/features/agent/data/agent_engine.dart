@@ -154,12 +154,14 @@ class AgentEngine {
         } else {
           // --- Confirmation gate ---
           final needsConfirm =
-              forceConfirm.contains(tool.name) ||
-              switch (policy) {
-                ConfirmationPolicy.alwaysAsk => true,
-                ConfirmationPolicy.destructiveOnly =>
-                  tool.risk != ToolRisk.safe,
-              };
+              policy != ConfirmationPolicy.fullAccess &&
+              (forceConfirm.contains(tool.name) ||
+                  switch (policy) {
+                    ConfirmationPolicy.alwaysAsk => true,
+                    ConfirmationPolicy.destructiveOnly =>
+                      tool.risk != ToolRisk.safe,
+                    ConfirmationPolicy.fullAccess => false,
+                  });
 
           if (needsConfirm) {
             final decision = await requestConfirmation(tool, call);

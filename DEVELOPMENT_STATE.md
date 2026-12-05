@@ -5,7 +5,7 @@ Repository: `rixabhh/nous-ai`
 Branch: `phase/03-android-automation`
 Base: `main` at `a4c91df`
 Phase: 3 — Six-layer Android automation
-Subphase: 3.3 — Layer 2 bounded device records
+Subphase: 3.4 — Full-access approval profile
 Previous phase merge: `a4c91df`
 
 ## Completed through this subphase
@@ -566,6 +566,16 @@ Previous phase merge: `a4c91df`
   its one-time photo-access grant, and the retried tool returned 12 real image
   records. The UI rendered those records as a table while preserving the active
   run and emergency stop.
+- Phase 3.4 adds a locally confirmed Full access policy alongside Always ask
+  and Ask for risky actions. Full access bypasses every Nous and forced MCP
+  confirmation for enabled tools, including commands from the one authorized
+  Telegram chat, while preserving native run bounds and emergency stop.
+- Settings explains that Android system grants remain separate and requires a
+  one-time warning before persisting Full access. Home, onboarding, Settings,
+  and About no longer claim every sensitive action must always pause.
+- On the connected Galaxy Tab, Full access persisted through the settings
+  flow. A fresh NVIDIA NIM `Open calculator` request launched Samsung Calculator
+  in about 25 seconds with no Nous approval sheet or repeated prompt.
 
 ## Current limitations and risks
 
@@ -634,6 +644,6 @@ Previous phase merge: `a4c91df`
 
 ## Next action
 
-Complete Phase 3.4 with the native Accessibility service, compressed semantic
+Complete Phase 3.5 with the native Accessibility service, compressed semantic
 screen state, bounded gestures/text actions, screenshot capture, and one-time
 Power setup required for unattended full-access operation.
