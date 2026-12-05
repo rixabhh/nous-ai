@@ -6,6 +6,18 @@ import org.junit.Test
 
 class IntentRequestValidatorTest {
     @Test
+    fun `common calculator alias follows the device manufacturer`() {
+        assertEquals(
+            "com.sec.android.app.popupcalculator",
+            commonAppPackage("calculator", "samsung"),
+        )
+        assertEquals(
+            "com.google.android.calculator",
+            commonAppPackage("calculator", "Google"),
+        )
+    }
+
+    @Test
     fun `accepts package scoped broadcasts with bounded text extras`() {
         val packageName = IntentRequestValidator.requirePackage("com.example.automation")
         assertEquals(

@@ -11,7 +11,7 @@ class AndroidIntentTools {
     AgentTool(
       name: 'android_action',
       description:
-          'Opens an Android app, link, draft, dialer, settings page, alarm/timer confirmation, map, media link, or an explicit package-scoped broadcast. It never sends a message or places a call automatically.',
+          'Opens an Android app, link, draft, dialer, settings page, alarm/timer confirmation, map, media link, or an explicit package-scoped broadcast. For Calculator, use launchApp with appName "calculator" instead of guessing package names. It never sends a message or places a call automatically.',
       inputSchema: const {
         'type': 'object',
         'properties': {
@@ -31,7 +31,17 @@ class AndroidIntentTools {
               'sendBroadcast',
             ],
           },
-          'packageName': {'type': 'string'},
+          'appName': {
+            'type': 'string',
+            'enum': ['calculator'],
+            'description':
+                'A supported common app name. Prefer this over packageName when available.',
+          },
+          'packageName': {
+            'type': 'string',
+            'description':
+                'The exact Android package ID for apps without a supported appName.',
+          },
           'uri': {'type': 'string'},
           'target': {'type': 'string'},
           'subject': {'type': 'string'},

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/features/agent/data/agent_engine.dart';
+import 'package:nous/features/agent/domain/agent_event.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 import 'package:nous/features/local_models/data/local_model_store.dart';
 import 'package:nous/features/mcp/data/mcp_connection_manager.dart';
@@ -159,13 +160,37 @@ void main() {
 
     expect(executions, 0);
   });
+
+  test('empty action response never reports successful completion', () async {
+    final events = await AgentEngine()
+        .run(
+          provider: _ScriptedProvider(toolTurns: 0, emptyFinal: true),
+          history: history,
+          model: 'test',
+          params: params,
+          tools: [tool(ToolRisk.safe, () {})],
+          policy: ConfirmationPolicy.destructiveOnly,
+          requestConfirmation: (_, _) async => ConfirmResult.deny,
+        )
+        .toList();
+
+    final answer = events.whereType<AgentAssistantMessageEvent>().single;
+    final error = events.whereType<AgentRunErrorEvent>().single;
+    expect(answer.message.content, contains('No action was executed'));
+    expect(error.message, answer.message.content);
+  });
 }
 
 class _ScriptedProvider implements AIProvider {
-  _ScriptedProvider({required this.toolTurns, this.toolCallsPerTurn = 1});
+  _ScriptedProvider({
+    required this.toolTurns,
+    this.toolCallsPerTurn = 1,
+    this.emptyFinal = false,
+  });
 
   final int toolTurns;
   final int toolCallsPerTurn;
+  final bool emptyFinal;
   int requests = 0;
 
   @override
@@ -196,7 +221,7 @@ class _ScriptedProvider implements AIProvider {
           ),
       ]);
     } else {
-      yield const TextDeltaEvent('done');
+      if (!emptyFinal) yield const TextDeltaEvent('done');
     }
     yield const StreamDoneEvent();
   }

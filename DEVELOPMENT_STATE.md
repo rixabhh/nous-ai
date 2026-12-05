@@ -1,6 +1,6 @@
 # Development state
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 Repository: `rixabhh/nous-ai`  
 Branch: `phase/03-android-automation`
 Base: `main` at `a4c91df`
@@ -542,6 +542,18 @@ Previous phase merge: `a4c91df`
   provider already in cooldown. Analysis is clean and all 106 Flutter tests
   pass; the final debug APK is 215,688,154 bytes with SHA-256
   `8EBFF7960385FE09DEDA0B3A262B1D82418DB0C23C9410FDF299E0AFD1848EB7`.
+- NVIDIA Nemotron 3 Ultra action turns now send the provider-required thinking
+  and non-empty-content template controls, require a tool on the first action
+  turn, and return to automatic tool selection after an observation. An empty
+  action response is reported as a failure instead of false completion.
+- Android app launch now uses the API 33+ package launch intent sender, with a
+  package-scoped launcher fallback on older devices. A small common-app alias
+  prevents models from guessing OEM calculator package names.
+- On the connected Galaxy Tab, NVIDIA NIM produced
+  `launchApp(appName: "calculator")`; after approval, Samsung Calculator
+  `com.sec.android.app.popupcalculator/.Calculator` became the resumed
+  activity. The verified debug APK is 215,688,154 bytes with SHA-256
+  `5D7FD6AA181D948C80F731B7FC83096D43C3319B8EBC665096470BCE7A08FBBD`.
 
 ## Current limitations and risks
 
@@ -595,9 +607,14 @@ Previous phase merge: `a4c91df`
   actual foreground package and deny capture when the OS will not provide a
   trustworthy frame rather than trusting model input.
 - The Galaxy Tab is visible to ADB again and now covers install, cold launch,
-  activity-resume, intent-handler resolution, a real OpenCode Zen completion
-  probe, provider cooldown behavior, and native Home/chat screenshots. A live
-  model-driven Android intent still awaits an AI model that is not rate limited.
+  activity-resume, intent-handler resolution, real OpenCode Zen and NVIDIA NIM
+  completion probes, provider cooldown behavior, native Home/chat screenshots,
+  and a live model-driven launch of Samsung Calculator.
+- The aggregate Gradle `testDebugUnitTest` task is blocked on Windows because a
+  third-party Flutter plugin creates test paths across the `D:` project and
+  `C:` pub-cache roots. Focused Flutter tests and the full APK build pass; the
+  Kotlin logic remains covered by its existing JVM tests but that aggregate
+  task could not be rerun in this checkout.
 
 ## Next action
 

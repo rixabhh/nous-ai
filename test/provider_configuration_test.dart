@@ -11,6 +11,7 @@ import 'package:nous/core/models/chat_models.dart';
 import 'package:nous/core/storage/secure_keys.dart';
 import 'package:nous/features/providers/application/providers_controller.dart';
 import 'package:nous/features/providers/data/bounded_provider_request.dart';
+import 'package:nous/features/providers/data/openai_compatible_provider.dart';
 import 'package:nous/features/providers/domain/ai_provider.dart';
 import 'package:nous/features/providers/domain/provider_config_policy.dart';
 import 'package:nous/features/providers/domain/provider_types.dart';
@@ -233,6 +234,111 @@ void main() {
         getBoundedProviderJson(dio, '$origin/redirect', headers: const {}),
         throwsA(isA<DioException>()),
       );
+    },
+  );
+
+  test(
+    'Nemotron action requests include NVIDIA tool parsing controls',
+    () async {
+      final requests = <Map<String, dynamic>>[];
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) async {
+        requests.add(
+          jsonDecode(await utf8.decoder.bind(request).join())
+              as Map<String, dynamic>,
+        );
+        request.response.headers.contentType = ContentType(
+          'text',
+          'event-stream',
+        );
+        request.response.write(
+          'data: ${jsonEncode({
+            'choices': [
+              {
+                'delta': {
+                  'tool_calls': [
+                    {
+                      'index': 0,
+                      'id': 'call-1',
+                      'function': {'name': 'open_app', 'arguments': '{}'},
+                    },
+                  ],
+                },
+                'finish_reason': 'tool_calls',
+              },
+            ],
+          })}\n\n',
+        );
+        request.response.write('data: [DONE]\n\n');
+        await request.response.close();
+      });
+
+      final provider = OpenAiCompatibleProvider(
+        configId: 'nim',
+        type: ProviderType.nvidia,
+        baseUrl: 'http://${server.address.address}:${server.port}/v1',
+        apiKey: 'test-key',
+      );
+      const tool = ProviderToolSpec(
+        name: 'open_app',
+        description: 'Open an app',
+        parameters: {'type': 'object'},
+      );
+      const user = ChatMessage(
+        id: 'user',
+        role: MessageRole.user,
+        content: 'Open calculator',
+      );
+
+      await provider
+          .streamMessage(
+            const ChatRequest(
+              messages: [user],
+              model: 'nvidia/nemotron-3-ultra-550b-a55b',
+              params: GenerationParams(),
+              tools: [tool],
+            ),
+          )
+          .drain<void>();
+      await provider
+          .streamMessage(
+            const ChatRequest(
+              messages: [
+                user,
+                ChatMessage(
+                  id: 'assistant',
+                  role: MessageRole.assistant,
+                  content: '',
+                  toolCalls: [
+                    ToolCallInfo(
+                      id: 'call-1',
+                      name: 'open_app',
+                      argumentsJson: '{}',
+                    ),
+                  ],
+                ),
+                ChatMessage(
+                  id: 'tool',
+                  role: MessageRole.tool,
+                  content: 'Opened',
+                  toolCallId: 'call-1',
+                ),
+              ],
+              model: 'nvidia/nemotron-3-ultra-550b-a55b',
+              params: GenerationParams(),
+              tools: [tool],
+            ),
+          )
+          .drain<void>();
+
+      expect(requests, hasLength(2));
+      expect(requests.first['tool_choice'], 'required');
+      expect(requests.last['tool_choice'], 'auto');
+      expect(requests.first['chat_template_kwargs'], {
+        'enable_thinking': true,
+        'force_nonempty_content': true,
+      });
     },
   );
 

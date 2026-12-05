@@ -107,6 +107,18 @@ class AgentEngine {
 
       // No tool calls → final answer.
       if (toolCalls.isEmpty) {
+        if (tools.isNotEmpty && textBuffer.isEmpty) {
+          final message = ChatMessage(
+            id: _uuid.v4(),
+            role: MessageRole.assistant,
+            content:
+                'No action was executed because the selected model returned no usable action. Try again or choose another action-capable model.',
+            createdAt: DateTime.now(),
+          );
+          yield AgentAssistantMessageEvent(message);
+          yield AgentRunErrorEvent(message.content);
+          break;
+        }
         yield AgentAssistantMessageEvent(assistantMessage);
         break;
       }

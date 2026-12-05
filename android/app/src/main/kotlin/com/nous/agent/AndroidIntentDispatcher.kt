@@ -3,7 +3,10 @@ package com.nous.agent
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.AlarmClock
 import android.provider.Settings
 
@@ -30,9 +33,11 @@ internal class AndroidIntentDispatcher(
             if (decision["allowed"] != true) return decision
 
             if (prepared.broadcast) {
-                context.sendBroadcast(prepared.intent)
+                context.sendBroadcast(requireNotNull(prepared.intent))
+            } else if (prepared.intentSender != null) {
+                prepared.intentSender.sendIntent(context, 0, null, null, null)
             } else {
-                context.startActivity(prepared.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                context.startActivity(requireNotNull(prepared.intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             decision + mapOf(
                 "code" to "INTENT_STARTED",
@@ -42,6 +47,10 @@ internal class AndroidIntentDispatcher(
             failure("INVALID_REQUEST", error.message ?: "The Android action is invalid.")
         } catch (_: ActivityNotFoundException) {
             failure("NO_HANDLER", "No installed app can handle this action.")
+        } catch (_: PackageManager.NameNotFoundException) {
+            failure("NO_HANDLER", "That app is not installed on this device.")
+        } catch (_: IntentSender.SendIntentException) {
+            failure("NO_HANDLER", "Android could not start that app.")
         } catch (_: SecurityException) {
             failure("NOT_ALLOWED", "Android did not allow this action.")
         }
@@ -49,11 +58,32 @@ internal class AndroidIntentDispatcher(
 
     private fun prepare(operation: String?, args: Map<*, *>): PreparedIntent = when (operation) {
         "launchApp" -> {
-            val packageName = IntentRequestValidator.requirePackage(args["packageName"] as? String)
-            val intent = Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_LAUNCHER)
-                .setPackage(packageName)
-            PreparedIntent(intent, packageName, AutomationRisk.INTERACT, "Opened the requested app.")
+            val appName = IntentRequestValidator.optionalText(args["appName"], "App name", 80)
+            val packageName = if (appName == null) {
+                IntentRequestValidator.requirePackage(args["packageName"] as? String)
+            } else {
+                commonAppPackage(appName, Build.MANUFACTURER)
+            }
+            val sender = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getLaunchIntentSenderForPackage(packageName)
+            } else {
+                null
+            }
+            val fallback = if (sender == null) {
+                context.packageManager.getLaunchIntentForPackage(packageName)
+                    ?: Intent(Intent.ACTION_MAIN)
+                        .addCategory(Intent.CATEGORY_LAUNCHER)
+                        .setPackage(packageName)
+            } else {
+                null
+            }
+            PreparedIntent(
+                fallback,
+                packageName,
+                AutomationRisk.INTERACT,
+                "Opened the requested app.",
+                intentSender = sender,
+            )
         }
         "openLink" -> viewUri(
             uri = requireUri(args["uri"], setOf("http", "https")),
@@ -180,11 +210,12 @@ internal class AndroidIntentDispatcher(
     )
 
     private data class PreparedIntent(
-        val intent: Intent,
+        val intent: Intent?,
         val targetPackage: String,
         val risk: AutomationRisk,
         val successMessage: String,
         val broadcast: Boolean = false,
+        val intentSender: IntentSender? = null,
     )
 
     private companion object {
@@ -200,3 +231,13 @@ internal class AndroidIntentDispatcher(
         )
     }
 }
+
+internal fun commonAppPackage(appName: String, manufacturer: String): String =
+    when (appName.trim().lowercase()) {
+        "calculator" -> if (manufacturer.contains("samsung", ignoreCase = true)) {
+            "com.sec.android.app.popupcalculator"
+        } else {
+            "com.google.android.calculator"
+        }
+        else -> throw IllegalArgumentException("That common app is not supported.")
+    }

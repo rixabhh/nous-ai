@@ -123,6 +123,12 @@ class OpenAiCompatibleProvider implements AIProvider {
 
   @override
   Stream<ChatStreamEvent> streamMessage(ChatRequest request) async* {
+    final isNemotron3Ultra =
+        type == ProviderType.nvidia &&
+        request.model.toLowerCase().contains('nemotron-3-ultra');
+    final hasToolResult = request.messages.any(
+      (message) => message.role == MessageRole.tool,
+    );
     final body = <String, dynamic>{
       'model': request.model,
       'messages': convertMessages(request.messages),
@@ -139,7 +145,12 @@ class OpenAiCompatibleProvider implements AIProvider {
       },
       if (request.tools.isNotEmpty) ...{
         'tools': convertTools(request.tools),
-        'tool_choice': 'auto',
+        'tool_choice': isNemotron3Ultra && !hasToolResult ? 'required' : 'auto',
+        if (isNemotron3Ultra)
+          'chat_template_kwargs': {
+            'enable_thinking': true,
+            'force_nonempty_content': true,
+          },
       },
     };
 
