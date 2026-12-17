@@ -28,6 +28,7 @@ internal class AccessibilityDispatcher(private val safetyGate: AutomationSafetyG
         if (decision["allowed"] != true) return decision + emptySnapshot()
         if (operation == "snapshot") return decision + snapshot
 
+        val previousUiVersion = service.uiVersion()
         val action = service.perform(operation, arguments.orEmpty(), displayId)
         if (action["ok"] != true) {
             return decision + failure(
@@ -35,6 +36,7 @@ internal class AccessibilityDispatcher(private val safetyGate: AutomationSafetyG
                 action["message"] as? String ?: "The screen action failed.",
             )
         }
+        service.awaitUiChange(previousUiVersion)
         return decision + service.semanticSnapshot(displayId) + mapOf(
             "code" to "ACTION_COMPLETED",
             "message" to (action["message"] ?: "Completed the screen action."),

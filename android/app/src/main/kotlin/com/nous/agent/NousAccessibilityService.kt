@@ -13,8 +13,12 @@ import android.view.accessibility.AccessibilityWindowInfo
 import java.util.ArrayDeque
 
 class NousAccessibilityService : AccessibilityService() {
+    private val uiChanges = UiChangeAwaiter()
+
     override fun onServiceConnected() = NousAccessibilityRegistry.attach(this)
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (event != null) uiChanges.markChanged()
+    }
     override fun onInterrupt() = Unit
 
     override fun onDestroy() {
@@ -127,6 +131,13 @@ class NousAccessibilityService : AccessibilityService() {
         }
             else -> actionFailure("INVALID_REQUEST", "That screen action is not supported.")
         }
+    }
+
+    internal fun uiVersion(): Long = uiChanges.version()
+
+    internal fun awaitUiChange(afterVersion: Long) {
+        // shortcut: event delivery is the settle signal; add visual-diff settling for animated canvases.
+        uiChanges.awaitAfter(afterVersion, 800L)
     }
 
     private fun withTarget(
@@ -257,6 +268,28 @@ class NousAccessibilityService : AccessibilityService() {
     private companion object {
         const val MAX_VISITED_NODES = 512
         const val MAX_ACTIONABLE_NODES = 120
+    }
+}
+
+internal class UiChangeAwaiter(private val nowMs: () -> Long = System::currentTimeMillis) {
+    private val monitor = Object()
+    private var version = 0L
+
+    fun version(): Long = synchronized(monitor) { version }
+
+    fun markChanged() = synchronized(monitor) {
+        version += 1
+        monitor.notifyAll()
+    }
+
+    fun awaitAfter(previousVersion: Long, timeoutMs: Long): Boolean = synchronized(monitor) {
+        val deadline = nowMs() + timeoutMs
+        while (version <= previousVersion) {
+            val remainingMs = deadline - nowMs()
+            if (remainingMs <= 0L) return false
+            monitor.wait(remainingMs)
+        }
+        true
     }
 }
 
