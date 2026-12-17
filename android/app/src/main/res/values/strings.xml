@@ -1,0 +1,4 @@
+<resources>
+    <string name="accessibility_service_label">Nous device control</string>
+    <string name="accessibility_service_description">Lets Nous read and control the current screen for tasks you start.</string>
+</resources>

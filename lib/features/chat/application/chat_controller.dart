@@ -12,6 +12,7 @@ import 'package:nous/features/agent/data/markdown_memory_store.dart';
 import 'package:nous/features/agent/domain/agent_event.dart';
 import 'package:nous/features/agent/domain/agent_tool.dart';
 import 'package:nous/features/automation/data/automation_safety_channel.dart';
+import 'package:nous/features/automation/data/accessibility_tools.dart';
 import 'package:nous/features/automation/data/android_intent_tools.dart';
 import 'package:nous/features/automation/data/provider_access_tools.dart';
 import 'package:nous/features/conversations/application/conversations_controller.dart';
@@ -319,6 +320,7 @@ class ChatController extends StateNotifier<ChatState> {
                 ? [
                     ...AndroidIntentTools.all(runId: runId, channel: safety),
                     ...ProviderAccessTools.all(runId: runId, channel: safety),
+                    ...AccessibilityTools.all(runId: runId, channel: safety),
                   ]
                 : const [],
           );

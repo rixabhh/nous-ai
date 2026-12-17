@@ -198,11 +198,11 @@ internal class AutomationSafetyGate(
     }
 
     private companion object {
-        const val DEFAULT_ACTION_LIMIT = 15
-        const val MAX_ACTION_LIMIT = 15
-        const val DEFAULT_DURATION_MS = 120_000L
+        const val DEFAULT_ACTION_LIMIT = 30
+        const val MAX_ACTION_LIMIT = 100
+        const val DEFAULT_DURATION_MS = 300_000L
         const val MIN_DURATION_MS = 1_000L
-        const val MAX_DURATION_MS = 120_000L
+        const val MAX_DURATION_MS = 900_000L
         const val MAX_RUN_ID_LENGTH = 128
         const val MAX_REASON_LENGTH = 160
     }

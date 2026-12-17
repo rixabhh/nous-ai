@@ -102,6 +102,7 @@ class MainActivity : FlutterActivity() {
         val safetyGate = AutomationSafetyRegistry.get(applicationContext)
         val intentDispatcher = AndroidIntentDispatcher(applicationContext, safetyGate)
         val providerDispatcher = ProviderAccessDispatcher(applicationContext, safetyGate)
+        val accessibilityDispatcher = AccessibilityDispatcher(safetyGate)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, automationSafetyChannel)
             .setMethodCallHandler { call, result ->
                 if (call.method == "accessProvider") {
@@ -120,12 +121,29 @@ class MainActivity : FlutterActivity() {
                     requestProviderPermissions(call.argument<List<String>>("permissions").orEmpty(), result)
                     return@setMethodCallHandler
                 }
+                if (call.method == "accessAccessibility") {
+                    providerExecutor.execute {
+                        val response = accessibilityDispatcher.access(
+                            runId = call.argument("runId"),
+                            operation = call.argument("operation"),
+                            arguments = call.argument("arguments"),
+                            userApproved = call.argument<Boolean>("userApproved") ?: false,
+                        )
+                        runOnUiThread { result.success(response) }
+                    }
+                    return@setMethodCallHandler
+                }
                 val decision = when (call.method) {
-                    "beginRun" -> safetyGate.beginRun(
-                        runId = call.argument("runId"),
-                        requestedActionLimit = call.argument<Number>("actionLimit")?.toInt(),
-                        requestedDurationMs = call.argument<Number>("durationMs")?.toLong(),
-                    )
+                    "beginRun" -> {
+                        val durationMs = call.argument<Number>("durationMs")?.toLong() ?: 300_000L
+                        safetyGate.beginRun(
+                            runId = call.argument("runId"),
+                            requestedActionLimit = call.argument<Number>("actionLimit")?.toInt(),
+                            requestedDurationMs = durationMs,
+                        ).also {
+                            if (it["allowed"] == true) AutomationWakeLease.acquire(applicationContext, durationMs)
+                        }
+                    }
                     "authorizeAction" -> safetyGate.authorizeAction(
                         runId = call.argument("runId"),
                         riskName = call.argument("risk"),
@@ -133,8 +151,8 @@ class MainActivity : FlutterActivity() {
                         declaredSensitive = call.argument<Boolean>("declaredSensitive") ?: false,
                         userApproved = call.argument<Boolean>("userApproved") ?: false,
                     )
-                    "finishRun" -> safetyGate.finishRun(call.argument("runId"))
-                    "emergencyStop" -> safetyGate.emergencyStop(call.argument("reason"))
+                    "finishRun" -> safetyGate.finishRun(call.argument("runId")).also { AutomationWakeLease.release() }
+                    "emergencyStop" -> safetyGate.emergencyStop(call.argument("reason")).also { AutomationWakeLease.release() }
                     "status" -> safetyGate.status()
                     "executeIntent" -> intentDispatcher.execute(
                         runId = call.argument("runId"),

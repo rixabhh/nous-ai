@@ -12,8 +12,8 @@ class AutomationSafetyChannel {
 
   Future<AutomationSafetyDecision> beginRun({
     required String runId,
-    int actionLimit = 15,
-    Duration duration = const Duration(minutes: 2),
+    int actionLimit = 30,
+    Duration duration = const Duration(minutes: 5),
   }) => _invoke('beginRun', {
     'runId': runId,
     'actionLimit': actionLimit,

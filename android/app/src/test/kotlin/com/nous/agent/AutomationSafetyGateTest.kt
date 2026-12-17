@@ -30,18 +30,18 @@ class AutomationSafetyGateTest {
         var now = 1_000L
         val gate = AutomationSafetyGate(isDeviceLocked = { false }, nowMs = { now })
         val started = gate.beginRun("run-1", 99, 999_999)
-        assertEquals(15, started["remainingActions"])
-        assertEquals(121_000L, started["deadlineEpochMs"])
+        assertEquals(99, started["remainingActions"])
+        assertEquals(901_000L, started["deadlineEpochMs"])
 
         val denied = gate.authorizeAction("run-1", "highImpact", "com.example.notes", false, false)
         assertEquals("APPROVAL_REQUIRED", denied["code"])
-        assertEquals(15, denied["remainingActions"])
+        assertEquals(99, denied["remainingActions"])
 
         val allowed = gate.authorizeAction("run-1", "highImpact", "com.example.notes", false, true)
         assertTrue(allowed["allowed"] as Boolean)
-        assertEquals(14, allowed["remainingActions"])
+        assertEquals(98, allowed["remainingActions"])
 
-        repeat(14) {
+        repeat(98) {
             assertTrue(gate.authorizeAction("run-1", "interact", "com.example.notes", false, false)["allowed"] as Boolean)
         }
         val actionBound = gate.authorizeAction("run-1", "observe", "com.example.notes", false, false)
@@ -49,7 +49,7 @@ class AutomationSafetyGateTest {
         assertTrue(actionBound["stopped"] as Boolean)
 
         gate.beginRun("run-2", 1, 999_999)
-        now = 121_000L
+        now = 1_021_000L
         val expired = gate.status()
         assertEquals("TIME_LIMIT", expired["code"])
         assertTrue(expired["stopped"] as Boolean)
